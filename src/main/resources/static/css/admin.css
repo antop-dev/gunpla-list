@@ -782,6 +782,82 @@ body {
 
 /* ---- Dashboard: 판매제품 수집 상태 ---- */
 /* 출처마다 한 줄 — 왼쪽 띠 색으로 정상(초록)/문제(빨강)를 구분하고, 클릭하면 수집 이력 팝업을 연다 */
+.dash-card-action {
+    margin-left: auto;
+    align-self: center;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.dash-card-action:hover {
+    color: var(--text-primary);
+}
+
+/* 판매제품 수집 설정 톱니 — 켜짐 녹색, 꺼짐 빨간색 */
+.dash-card-action.on { color: #2ecc71; }
+.dash-card-action.off { color: var(--danger); }
+.dash-card-action.on:hover,
+.dash-card-action.off:hover { filter: brightness(1.25); }
+
+.onsale-sync-switch {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.onsale-sync-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.onsale-sync-slider {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    background: var(--text-muted);
+    transition: background 0.2s;
+}
+
+.onsale-sync-slider::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    transition: transform 0.2s;
+}
+
+.onsale-sync-switch input:checked + .onsale-sync-slider {
+    background: #2ecc71;
+}
+
+.onsale-sync-switch input:checked + .onsale-sync-slider::after {
+    transform: translateX(14px);
+}
+
+.onsale-sync-switch input:disabled + .onsale-sync-slider {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.onsale-sync-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 .onsale-sources {
     flex: 1;
     min-height: 0;

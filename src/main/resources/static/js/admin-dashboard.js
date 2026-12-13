@@ -166,7 +166,7 @@
             : `적재 ${numberFormat(s.storedCount)}건`;
 
         let note = '';
-        if (s.stale) note = '10분 넘게 수집 기록이 없습니다 — 서버/배치 확인 필요';
+        if (s.stale) note = '수집 주기보다 한참 오래 수집 기록이 없습니다 — 서버/배치 확인 필요';
         else if (latest?.status === 'EMPTY') note = '0건 수집 — 사이트 구조 변경 의심';
         else if (latest?.errorMessage) note = latest.errorMessage;
         if (note && s.consecutiveProblems > 1) note = `연속 ${s.consecutiveProblems}회 · ${note}`;
@@ -179,7 +179,64 @@
             </div>`;
     }
 
+    // ---- 판매제품 수집 설정 팝업 (켜기/끄기, 주기) ----
+
+    const syncSettingModal = document.getElementById('modal-onsale-sync-setting');
+    const syncEnabledField = document.getElementById('field-onsale-sync-enabled');
+    const syncIntervalField = document.getElementById('field-onsale-sync-interval');
+
+    function renderSyncEnabledLabel() {
+        document.getElementById('field-onsale-sync-enabled-label').textContent = syncEnabledField.checked ? '켜짐' : '꺼짐';
+    }
+
+    async function openSyncSetting() {
+        try {
+            const setting = await Api.get('/api/admin/on-sale/sync-setting');
+            syncEnabledField.checked = setting.enabled;
+            syncIntervalField.value = setting.intervalMinutes;
+            renderSyncEnabledLabel();
+            syncSettingModal.classList.add('active');
+            PopupNav.open(closeSyncSetting);
+            syncIntervalField.focus();
+        } catch (e) {
+            Toast.error(e.message || '오류가 발생했습니다.');
+        }
+    }
+
+    function closeSyncSetting() {
+        if (!syncSettingModal.classList.contains('active')) return;
+        syncSettingModal.classList.remove('active');
+        PopupNav.close();
+    }
+
+    async function saveSyncSetting() {
+        const enabled = syncEnabledField.checked;
+        const intervalMinutes = Number(syncIntervalField.value);
+        if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 1440) {
+            Toast.error('수집 주기는 1~1440분 사이로 입력해주세요.');
+            syncIntervalField.focus();
+            return;
+        }
+        const btnSave = document.getElementById('btn-onsale-sync-setting-save');
+        btnSave.disabled = true;
+        try {
+            await Api.put('/api/admin/on-sale/sync-setting', { enabled, intervalMinutes });
+            closeSyncSetting();
+            Toast.success('수집 설정을 저장했습니다.');
+            renderOnSaleStatus(await Api.get('/api/admin/on-sale/status'));
+        } catch (e) {
+            Toast.error(e.message || '오류가 발생했습니다.');
+        } finally {
+            btnSave.disabled = false;
+        }
+    }
+
     function renderOnSaleStatus(status) {
+        // 톱니 버튼 색으로 수집 켜짐(녹색)/꺼짐(빨간색) 표시
+        const btnSetting = document.getElementById('btn-onsale-sync-setting');
+        btnSetting.classList.toggle('on', status.enabled);
+        btnSetting.classList.toggle('off', !status.enabled);
+        btnSetting.title = `수집 설정 (${status.enabled ? '켜짐' : '꺼짐'})`;
         const box = document.getElementById('onsale-sources');
         box.innerHTML = status.sources.length
             ? status.sources.map(onSaleSourceHtml).join('')
@@ -396,6 +453,17 @@
     document.getElementById('onsale-sources').addEventListener('click', e => {
         const item = e.target.closest('.onsale-source');
         if (item) openOnSaleLogs(item.dataset.source);
+    });
+    document.getElementById('btn-onsale-sync-setting').addEventListener('click', openSyncSetting);
+    document.getElementById('modal-onsale-sync-setting-close').addEventListener('click', closeSyncSetting);
+    document.getElementById('btn-onsale-sync-setting-cancel').addEventListener('click', closeSyncSetting);
+    document.getElementById('btn-onsale-sync-setting-save').addEventListener('click', saveSyncSetting);
+    syncSettingModal.addEventListener('click', e => {
+        if (e.target === syncSettingModal) closeSyncSetting();
+    });
+    syncEnabledField.addEventListener('change', renderSyncEnabledLabel);
+    syncIntervalField.addEventListener('keypress', e => {
+        if (e.key === 'Enter') saveSyncSetting();
     });
     document.getElementById('btn-refresh').addEventListener('click', load);
 

@@ -15,8 +15,8 @@ import java.util.concurrent.locks.ReentrantLock
 private val log = KotlinLogging.logger {}
 
 // OnSaleScraperService 구현체를 스크래핑해 결과를 on_sale_product 테이블에 upsert(OnSaleUpsertService) 하는 배치 — 매 요청마다
-// 대상 사이트를 스크래핑하던 기존 방식 대신, 서버 기동 직후 1회 + 이후 2분 간격(매시 0/2/4/.../58분)으로만 스크래핑해 사이트 부하를 줄임
-// 스케줄과 기동 직후 실행이 겹칠 수 있어(예: 00:59:58 기동 스크래핑 중 01:00:00 배치 트리거) ReentrantLock.tryLock()으로
+// 대상 사이트를 스크래핑하던 기존 방식 대신, 서버 기동 직후 1회 + 이후 관리자가 설정한 주기(분, 기본 1분)로만 스크래핑해 사이트 부하를 줄임
+// 스케줄과 기동 직후 실행이 겹칠 수 있어(예: 00:59:58 기동 스크래핑 중 01:00:00 배치 트리거, 또는 수집이 주기보다 오래 걸리는 경우) ReentrantLock.tryLock()으로
 // 동시 실행을 막음 — 이미 실행 중이면 새 트리거는 대기하지 않고 그냥 건너뜀(스케줄 자체가 촘촘해 다음 트리거에서 다시 시도됨)
 // 출처별 결과(성공/0건/실패, 건수, 소요 시간)는 on_sale_scrape_log 에 남겨 관리자 대시보드에서 확인한다
 // 기동 직후/주기 실행 트리거는 prd 프로파일에서만 동작한다 (OnSaleSyncScheduler 참고)
@@ -99,7 +99,7 @@ class OnSaleSyncService(
     }
 
     companion object {
-        // 2분 간격 × 출처 수만큼 쌓이므로 최근 7일만 보관
+        // 수집 주기(기본 1분) × 출처 수만큼 쌓이므로 최근 7일만 보관
         val LOG_RETENTION: Duration = Duration.ofDays(7)
         private const val ERROR_MESSAGE_MAX_LENGTH = 1000
     }
