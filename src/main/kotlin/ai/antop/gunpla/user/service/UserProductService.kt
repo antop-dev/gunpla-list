@@ -37,9 +37,9 @@ class UserProductService(
         // grade/categoryId 는 DB 에서 먼저 걸러 결과 셋을 줄인 후 나머지를 메모리에서 처리
         val products =
             if (!keyword.isNullOrBlank()) {
-                productService.search(null, grade, null, categoryId)
+                productService.search(null, grade, null, categoryId, excludeFutureRelease = true)
             } else {
-                productService.search(name, grade, modelNumber, categoryId)
+                productService.search(name, grade, modelNumber, categoryId, excludeFutureRelease = true)
             }
         val userProductMap =
             userProductRepository

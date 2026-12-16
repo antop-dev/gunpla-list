@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query
 interface ProductRepository :
     JpaRepository<Product, Long>,
     JpaSpecificationExecutor<Product> {
+    // maxReleaseYear/maxReleaseMonth 가 주어지면 발매년월이 그보다 미래인 제품은 제외한다 (발매년월 미입력 제품은 포함)
     // keyword 는 name/modelNumber 를 모두 검색하는 통합 키워드, name 은 제품명 전용 파라미터
     // LOWER() + LIKE 를 사용하는 이유: SQLite 기본 LIKE 는 ASCII 만 대소문자 무시하므로 명시적으로 LOWER() 적용
     @Query(
@@ -21,6 +22,8 @@ interface ProductRepository :
           AND (:grade IS NULL OR p.grade = :grade)
           AND (:modelNumber IS NULL OR LOWER(p.modelNumber) LIKE LOWER(CONCAT('%', :modelNumber, '%')))
           AND (:categoryId IS NULL OR p.categoryId = :categoryId)
+          AND (:maxReleaseYear IS NULL OR p.releaseYear IS NULL OR p.releaseYear < :maxReleaseYear
+               OR (p.releaseYear = :maxReleaseYear AND (p.releaseMonth IS NULL OR p.releaseMonth <= :maxReleaseMonth)))
         ORDER BY p.createdAt DESC
         """,
     )
@@ -30,6 +33,8 @@ interface ProductRepository :
         grade: String?,
         modelNumber: String?,
         categoryId: Long?,
+        maxReleaseYear: Int? = null,
+        maxReleaseMonth: Int? = null,
     ): List<Product>
 
     // 카테고리 삭제 전 사용 중인 제품이 있는지 확인 (소프트 딜리트된 제품은 제외)

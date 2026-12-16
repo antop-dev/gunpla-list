@@ -34,6 +34,8 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse.BodyHandlers
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.UUID
 
 private val log = KotlinLogging.logger {}
@@ -57,7 +59,10 @@ class ProductService(
         modelNumber: String? = null,
         categoryId: Long? = null,
         keyword: String? = null,
+        excludeFutureRelease: Boolean = false,
     ): List<ProductResponseDto> {
+        // 사용자 화면용: 발매년월이 이번 달(한국 시간 기준)보다 미래인 제품은 DB 조회 단계에서 제외
+        val now = if (excludeFutureRelease) YearMonth.now(ZoneId.of("Asia/Seoul")) else null
         val products =
             productRepository.search(
                 keyword = keyword?.takeIf { it.isNotBlank() },
@@ -65,6 +70,8 @@ class ProductService(
                 grade = grade?.takeIf { it.isNotBlank() },
                 modelNumber = modelNumber?.takeIf { it.isNotBlank() },
                 categoryId = categoryId,
+                maxReleaseYear = now?.year,
+                maxReleaseMonth = now?.monthValue,
             )
         return toDtos(products)
     }
