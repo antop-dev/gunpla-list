@@ -1,4 +1,4 @@
-/* 제품 출시 정보 — gunpla.fyi + 반다이 하비 글로벌 발매 스케줄 등급별 리스트와 DB를 비교한 후보 목록을 보여주고,
+/* 제품 출시 정보 — gunpla.fyi + 반다이 하비 글로벌 발매 스케줄 + 건담베이스 등급별 리스트와 DB를 비교한 후보 목록을 보여주고,
  * 각 행에서 바로 제품 추가 팝업(product-modal.js)을 프리필로 띄우거나 박스아트를 구글 이미지에서 검색할 수 있게 함
  * 페이지 진입 시 자동으로 목록을 조회하며, 등급/제품명/확인여부 검색은 콤보 변경 시 즉시,
  * 텍스트 입력은 300ms 디바운스 후 이미 가져온 결과 내에서 필터링됨(재조회 없음, isExternalFilterPresent/doesExternalFilterPass 패턴)
@@ -109,6 +109,7 @@
     const SOURCE_LINKS = {
         'gunpla.fyi': 'https://gunpla.fyi/?grade=HG%2HGUC%2CRG%2CPG%2CMG%2CMGSD%2CMGEX',
         '반다이 하비 글로벌': 'https://global.bandai-hobby.net/kr/schedule/',
+        '건담베이스': 'https://www.gundam-base.net/products/index.php',
     };
 
     function SourceRenderer() {}
