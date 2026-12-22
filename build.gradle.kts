@@ -37,6 +37,7 @@ dependencyManagement {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-aspectj")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-mail")
@@ -53,7 +54,7 @@ dependencies {
     implementation("com.github.cage:cage:1.0")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.3")
     // 반다이 하비 사이트 누락 제품 스크래핑용 HTML 파서
-    implementation("org.jsoup:jsoup:1.18.1")
+    implementation("org.jsoup:jsoup:1.23.2")
     // 바리에이션 구성도 테이블 PK — 시간순 정렬되는 ULID 문자열
     implementation("com.github.f4b6a3:ulid-creator:5.2.3")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
