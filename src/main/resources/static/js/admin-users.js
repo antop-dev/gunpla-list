@@ -197,7 +197,7 @@
         icon.className = 'fa-solid fa-spinner fa-spin';
         try {
             ['search-name', 'search-email', 'search-notify', 'search-share', 'search-blocked'].forEach(id => {
-                document.getElementById(id).value = '';
+                setSelectValue(document.getElementById(id), '');
             });
             suppressSortEvent = true;
             gridApi.applyColumnState({

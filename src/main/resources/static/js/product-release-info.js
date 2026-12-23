@@ -350,6 +350,8 @@
             document.getElementById('search-grade')?.value ||
             document.getElementById('search-source')?.value ||
             document.getElementById('search-name')?.value.trim() ||
+            document.getElementById('search-release-from')?.value ||
+            document.getElementById('search-release-to')?.value ||
             document.getElementById('search-checked')?.value
         );
     }
@@ -359,9 +361,14 @@
         const source = document.getElementById('search-source')?.value;
         const name = document.getElementById('search-name')?.value.trim().toLowerCase();
         const checkedFilter = document.getElementById('search-checked')?.value;
+        const yearFrom = parseInt(document.getElementById('search-release-from')?.value, 10);
+        const yearTo = parseInt(document.getElementById('search-release-to')?.value, 10);
         if (grade && node.data.grade !== grade) return false;
         if (source && node.data.source !== source) return false;
         if (checkedFilter !== '' && String(node.data.checked) !== checkedFilter) return false;
+        // 출시년도 범위를 지정하면 출시년도가 없는 행은 제외한다
+        if (!Number.isNaN(yearFrom) && !(node.data.releaseYear >= yearFrom)) return false;
+        if (!Number.isNaN(yearTo) && !(node.data.releaseYear <= yearTo)) return false;
         if (name) {
             const hit = [node.data.nameKo, node.data.nameEn, node.data.nameJp]
                 .some(v => v && v.toLowerCase().includes(name));
@@ -378,6 +385,7 @@
         select.innerHTML = '<option value="">출처 전체</option>' +
             sources.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
         select.value = sources.includes(selected) ? selected : '';
+        syncSelectOptions(select);
     }
 
     // ---- Search ----
@@ -513,6 +521,9 @@
         document.getElementById('search-name').addEventListener('keypress', e => { if (e.key === 'Enter') applyFilter(); });
         ['search-grade', 'search-source', 'search-checked'].forEach(id => {
             document.getElementById(id).addEventListener('change', applyFilter);
+        });
+        ['search-release-from', 'search-release-to'].forEach(id => {
+            document.getElementById(id).addEventListener('input', debounce(applyFilter, 300));
         });
         document.getElementById('lightbox-overlay').addEventListener('click', closeLightbox);
         document.getElementById('lightbox-copy').addEventListener('click', e => {

@@ -85,6 +85,8 @@ class ProductService(
         name: String?,
         modelNumber: String?,
         series: String?,
+        releaseYearFrom: Int?,
+        releaseYearTo: Int?,
         hasBoxArt: Boolean?,
         hasManual: Boolean?,
         sortBy: String?,
@@ -110,6 +112,9 @@ class ProductService(
                 series?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let {
                     predicates += cb.like(cb.lower(root.get("series")), "%$it%")
                 }
+                // 출시년도 범위 — 출시년도가 없는 제품은 범위 비교에서 제외된다
+                releaseYearFrom?.let { predicates += cb.greaterThanOrEqualTo(root.get("releaseYear"), it) }
+                releaseYearTo?.let { predicates += cb.lessThanOrEqualTo(root.get("releaseYear"), it) }
                 hasBoxArt?.let {
                     val sub = query.subquery(Long::class.java)
                     val boxArt = sub.from(ProductBoxArt::class.java)

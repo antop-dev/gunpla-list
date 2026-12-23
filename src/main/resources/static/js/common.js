@@ -173,6 +173,57 @@ const Api = {
     }
 };
 
+// ---- 관리자 검색 콤보박스 (Tom Select 단일 선택) ----
+// 브라우저 기본 select 는 펼친 목록을 OS 가 그려 사이트 스타일과 맞지 않으므로 Tom Select 로 바꾼다
+// 값 읽기(select.value)와 change 이벤트는 Tom Select 가 원본 select 에 반영하므로 기존 코드 그대로 동작한다
+function initSearchSelect(el) {
+    if (!el || el.tomselect || typeof TomSelect === 'undefined') return null;
+    return new TomSelect(el, {
+        controlInput: null,      // 검색 입력칸 없이 목록에서 고르기만 한다
+        allowEmptyOption: true,  // "등급 전체" 같은 빈 값 옵션도 항목으로 유지
+        maxOptions: null,
+    });
+}
+
+// 코드에서 값을 바꿀 때 사용 — Tom Select 가 붙어 있으면 화면 표시도 함께 바꾼다 (change 이벤트는 발생시키지 않음)
+function setSelectValue(el, value) {
+    if (el?.tomselect) el.tomselect.setValue(value, true);
+    else if (el) el.value = value;
+}
+
+// select 의 option 을 innerHTML 로 다시 그린 뒤 호출 — Tom Select 의 목록과 선택값을 원본 select 에 맞춘다
+function syncSelectOptions(el) {
+    el?.tomselect?.sync();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.admin-main .toolbar select.search-select').forEach(initSearchSelect);
+});
+
+// 출시년도 FROM-TO 처럼 입력칸 두 개를 하나로 묶은 .search-range 입력창 동작
+// 숫자만 4자리까지 받고, FROM 을 4자리 채우면 TO 로, 빈 TO 에서 Backspace 를 누르면 FROM 으로 이동한다
+document.addEventListener('input', e => {
+    const input = e.target;
+    if (!input.classList?.contains('search-range-input')) return;
+    const digits = input.value.replace(/\D/g, '').slice(0, 4);
+    if (input.value !== digits) {
+        input.value = digits;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+    }
+    const inputs = [...input.closest('.search-range').querySelectorAll('.search-range-input')];
+    if (digits.length === 4 && input === inputs[0] && e.inputType?.startsWith('insert')) inputs[1].focus();
+});
+document.addEventListener('keydown', e => {
+    const input = e.target;
+    if (e.key !== 'Backspace' || !input.classList?.contains('search-range-input') || input.value) return;
+    const inputs = [...input.closest('.search-range').querySelectorAll('.search-range-input')];
+    if (input === inputs[1]) {
+        e.preventDefault();
+        inputs[0].focus();
+    }
+});
+
 function debounce(fn, delay) {
     let timer;
     return (...args) => {

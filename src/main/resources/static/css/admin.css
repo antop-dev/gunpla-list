@@ -169,6 +169,25 @@ body {
 
 .admin-main .toolbar {
     padding: 0 10px;
+    /* 화면 폭이 좁으면 검색 컴포넌트를 여러 줄로 내려 보여준다 */
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.admin-main .toolbar-left {
+    flex-wrap: wrap;
+}
+
+/* 검색 영역의 묶음을 풀어 컴포넌트를 왼쪽부터 차례로 나열하고, 넘치면 다음 줄 왼쪽부터 이어서 보여준다
+   (바리에이션 편집 보드의 저장/삭제 버튼은 검색 영역이 아니므로 오른쪽 정렬을 유지한다) */
+.admin-main .toolbar:not(.vr-editor-toolbar) .toolbar-right {
+    display: contents;
+}
+
+/* 줄바꿈 대신 입력창이 찌그러지지 않도록 각 컴포넌트는 원래 폭을 유지한다 */
+.admin-main .toolbar > *,
+.admin-main .toolbar-right > * {
+    flex-shrink: 0;
 }
 
 /* Grid container */

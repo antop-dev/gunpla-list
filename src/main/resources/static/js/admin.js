@@ -283,6 +283,8 @@
             name: val('search-name'),
             modelNumber: val('search-model'),
             series: val('search-series'),
+            releaseYearFrom: val('search-release-from'),
+            releaseYearTo: val('search-release-to'),
             hasBoxArt: val('search-boxart'),
             hasManual: val('search-manual'),
         };
@@ -296,6 +298,8 @@
         if (c.name) params.set('name', c.name);
         if (c.modelNumber) params.set('modelNumber', c.modelNumber);
         if (c.series) params.set('series', c.series);
+        if (c.releaseYearFrom) params.set('releaseYearFrom', c.releaseYearFrom);
+        if (c.releaseYearTo) params.set('releaseYearTo', c.releaseYearTo);
         if (c.hasBoxArt) params.set('hasBoxArt', c.hasBoxArt === 'Y');
         if (c.hasManual) params.set('hasManual', c.hasManual === 'Y');
         const sorted = gridApi.getColumnState().find(s => s.sort);
@@ -318,6 +322,7 @@
         if (!sel) return;
         sel.innerHTML = `<option value="">구분 전체</option>` +
             allCategories.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+        syncSelectOptions(sel);
     }
 
     // 적용된 검색 조건 + 현재 정렬로 서버에서 목록을 가져온다
@@ -350,8 +355,8 @@
         btn.disabled = true;
         icon.className = 'fa-solid fa-spinner fa-spin';
         try {
-            ['search-category', 'search-grade', 'search-model', 'search-name', 'search-series', 'search-boxart', 'search-manual'].forEach(id => {
-                document.getElementById(id).value = '';
+            ['search-category', 'search-grade', 'search-model', 'search-name', 'search-series', 'search-release-from', 'search-release-to', 'search-boxart', 'search-manual'].forEach(id => {
+                setSelectValue(document.getElementById(id), '');
             });
             suppressSortEvent = true;
             gridApi.applyColumnState({
@@ -568,7 +573,7 @@
         // 조건을 바꿔도 바로 검색하지 않고, 검색 버튼이나 Enter 를 눌렀을 때만 조회한다
         const guardedSearch = ignoreWhileRunning(searchProducts);
         document.getElementById('btn-search').addEventListener('click', guardedSearch);
-        ['search-name', 'search-model', 'search-series'].forEach(id => {
+        ['search-name', 'search-model', 'search-series', 'search-release-from', 'search-release-to'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', e => {
                 if (e.key === 'Enter' && !e.isComposing) guardedSearch();
             });
