@@ -46,8 +46,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: 15MB
+      max-request-size: 15MB
 
   mail:
     # SMTP 서버. 비어 있으면 신규 판매제품 알림 메일 발송을 건너뛴다(운영 값은 배포 워크플로가 준다)

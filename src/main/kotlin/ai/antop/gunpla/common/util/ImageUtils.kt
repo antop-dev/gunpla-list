@@ -17,8 +17,8 @@ object ImageUtils {
     // 파일명 확장자는 클라이언트가 마음대로 정할 수 있으므로(.html 등) 믿지 않고, 실제 내용으로 판별한 포맷만 쓴다
     private val ALLOWED_FORMATS = mapOf("jpeg" to "jpg", "png" to "png", "gif" to "gif", "webp" to "webp")
 
-    // 디컴프레션 폭탄 방지 — 헤더의 가로×세로가 이 값을 넘으면 디코딩하지 않는다 (2,500만 px ≈ ARGB 100MB)
-    private const val MAX_PIXELS = 25_000_000L
+    // 디컴프레션 폭탄 방지 — 헤더의 가로×세로가 이 값을 넘으면 디코딩하지 않는다 (4,000만 px ≈ ARGB 160MB)
+    private const val MAX_PIXELS = 40_000_000L
 
     // 중간 크기 이미지의 가로 (px)
     private const val MEDIUM_WIDTH = 400
