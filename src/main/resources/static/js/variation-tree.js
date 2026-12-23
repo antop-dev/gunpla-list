@@ -132,8 +132,8 @@ const VariationTree = (function () {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'vt-trash';
-            btn.title = '삭제';
-            btn.setAttribute('aria-label', '삭제');
+            btn.title = t('common.delete');
+            btn.setAttribute('aria-label', t('common.delete'));
             btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
             // Drawflow 가 mousedown 으로 선택/드래그를 시작하지 않도록 막고, 클릭만 직접 처리한다
             ['mousedown', 'touchstart', 'pointerdown'].forEach(type => btn.addEventListener(type, e => e.stopPropagation()));
@@ -192,25 +192,25 @@ const VariationTree = (function () {
     function cardHtml(product, { current = false, owned = false } = {}) {
         const imageUrl = product.boxArtUrl || product.boxArtThumbUrl;
         const image = imageUrl
-            ? `<img src="${escHtml(imageUrl)}" alt="${escHtml(product.name)}" loading="lazy" draggable="false">`
+            ? `<img src="${escHtml(imageUrl)}" alt="${escHtml(productDisplayName(product))}" loading="lazy" draggable="false">`
             : `<div class="vt-card-noimage">NO IMAGE</div>`;
         const release = formatReleaseDate(product.releaseYear, product.releaseMonth);
         const meta = [
-            release ? `<div><dt>발매</dt><dd>${escHtml(release)}</dd></div>` : '',
-            product.series ? `<div><dt>출연작</dt><dd>${escHtml(product.series)}</dd></div>` : '',
+            release ? `<div><dt>${t('field.releaseShort')}</dt><dd>${escHtml(release)}</dd></div>` : '',
+            product.series ? `<div><dt>${t('field.series')}</dt><dd>${escHtml(product.series)}</dd></div>` : '',
         ].join('');
         return `
             <div class="vt-card${current ? ' vt-card-current' : ''}">
                 <div class="vt-card-image">
                     ${image}
-                    ${owned ? '<span class="vt-card-owned"><i class="fa-solid fa-check"></i> 보유</span>' : ''}
+                    ${owned ? `<span class="vt-card-owned"><i class="fa-solid fa-check"></i> ${t('products.owned')}</span>` : ''}
                 </div>
                 <div class="vt-card-body">
                     <div class="vt-card-head">
                         <span class="chip vt-grade" data-grade="${escHtml(product.grade || '')}">${escHtml(product.grade || '')}</span>
                         ${product.modelNumber ? `<span class="vt-model">${escHtml(product.modelNumber)}</span>` : ''}
                     </div>
-                    <div class="vt-name">${escHtml(product.name)}</div>
+                    <div class="vt-name">${escHtml(productDisplayName(product))}</div>
                     ${meta ? `<dl class="vt-meta">${meta}</dl>` : ''}
                 </div>
             </div>`;
@@ -413,9 +413,9 @@ const VariationTree = (function () {
         const box = document.createElement('div');
         box.className = 'vt-zoom';
         box.innerHTML = `
-            <button type="button" class="gtm-modal-variation-zoom" data-zoom="in" data-gtm-zoom="in" title="확대" aria-label="확대"><i class="fa-solid fa-plus"></i></button>
-            <button type="button" class="gtm-modal-variation-zoom" data-zoom="out" data-gtm-zoom="out" title="축소" aria-label="축소"><i class="fa-solid fa-minus"></i></button>
-            <button type="button" class="gtm-modal-variation-zoom" data-zoom="fit" data-gtm-zoom="fit" title="전체 보기" aria-label="전체 보기"><i class="fa-solid fa-expand"></i></button>`;
+            <button type="button" class="gtm-modal-variation-zoom" data-zoom="in" data-gtm-zoom="in" title="${t('variation.zoom.in')}" aria-label="${t('variation.zoom.in')}"><i class="fa-solid fa-plus"></i></button>
+            <button type="button" class="gtm-modal-variation-zoom" data-zoom="out" data-gtm-zoom="out" title="${t('variation.zoom.out')}" aria-label="${t('variation.zoom.out')}"><i class="fa-solid fa-minus"></i></button>
+            <button type="button" class="gtm-modal-variation-zoom" data-zoom="fit" data-gtm-zoom="fit" title="${t('variation.zoom.fit')}" aria-label="${t('variation.zoom.fit')}"><i class="fa-solid fa-expand"></i></button>`;
         // Drawflow 가 컨테이너의 pointerdown 으로 화면 이동을 시작하므로 버튼 위에서는 막는다
         box.addEventListener('pointerdown', e => e.stopPropagation());
         box.addEventListener('mousedown', e => e.stopPropagation());

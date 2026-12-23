@@ -198,6 +198,8 @@ class ProductRequestService(
 
                 ProductRequestType.MODIFY -> {
                     val targetId = productRequest.productId ?: throw BadRequestException("수정할 제품이 지정되지 않았습니다.")
+                    // 요청에는 영어/일본어 제품명이 없으므로 제품에 입력해 둔 값을 그대로 유지한다
+                    val target = findProduct(targetId)
                     productService
                         .update(
                             targetId,
@@ -205,6 +207,8 @@ class ProductRequestService(
                                 grade = request.grade,
                                 modelNumber = request.modelNumber,
                                 name = request.name,
+                                nameEn = target.nameEn,
+                                nameJa = target.nameJa,
                                 releaseYear = request.releaseYear,
                                 releaseMonth = request.releaseMonth,
                                 currency = request.currency,

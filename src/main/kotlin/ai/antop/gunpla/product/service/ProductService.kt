@@ -21,6 +21,7 @@ import ai.antop.gunpla.variation.repository.VariationNodeRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.persistence.criteria.Predicate
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.http.HttpHeaders
@@ -94,9 +95,14 @@ class ProductService(
                 val predicates = mutableListOf<Predicate>(cb.isFalse(root.get("deleted")))
                 grade?.takeIf { it.isNotBlank() }?.let { predicates += cb.equal(root.get<String>("grade"), it) }
                 categoryId?.let { predicates += cb.equal(root.get<Long>("categoryId"), it) }
-                // 제품명은 공백으로 나눈 단어가 모두 (순서 무관) 포함돼야 한다
+                // 제품명은 공백으로 나눈 단어가 모두 (순서 무관) 포함돼야 한다 — 단어마다 한국어/영어/일본어 제품명 중 하나에 있으면 된다
                 name?.trim()?.lowercase()?.split(Regex("""\s+"""))?.filter { it.isNotEmpty() }?.forEach {
-                    predicates += cb.like(cb.lower(root.get("name")), "%$it%")
+                    predicates +=
+                        cb.or(
+                            cb.like(cb.lower(root.get("name")), "%$it%"),
+                            cb.like(cb.lower(root.get("nameEn")), "%$it%"),
+                            cb.like(cb.lower(root.get("nameJa")), "%$it%"),
+                        )
                 }
                 modelNumber?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let {
                     predicates += cb.like(cb.lower(root.get("modelNumber")), "%$it%")
@@ -178,6 +184,8 @@ class ProductService(
                 grade = request.grade,
                 modelNumber = request.modelNumber?.takeIf { it.isNotBlank() },
                 name = request.name,
+                nameEn = request.nameEn?.trim()?.takeIf { it.isNotEmpty() },
+                nameJa = request.nameJa?.trim()?.takeIf { it.isNotEmpty() },
                 productNo = request.productNo?.trim()?.takeIf { it.isNotEmpty() },
                 jan = request.jan?.trim()?.takeIf { it.isNotEmpty() },
                 releaseYear = request.releaseYear,
@@ -206,6 +214,8 @@ class ProductService(
         product.grade = request.grade
         product.modelNumber = request.modelNumber?.takeIf { it.isNotBlank() }
         product.name = request.name
+        product.nameEn = request.nameEn?.trim()?.takeIf { it.isNotEmpty() }
+        product.nameJa = request.nameJa?.trim()?.takeIf { it.isNotEmpty() }
         product.productNo = request.productNo?.trim()?.takeIf { it.isNotEmpty() }
         product.jan = request.jan?.trim()?.takeIf { it.isNotEmpty() }
         product.releaseYear = request.releaseYear
@@ -506,6 +516,15 @@ class ProductService(
     private fun ProductBoxArt.mediumServingUrl(): String =
         boxArtMediumPath?.let { boxArtServingUrl("medium", it) } ?: boxArtServingUrl("original", boxArtPath)
 
+    // 화면 언어에 맞는 제품명 — 해당 언어 제품명이 없으면 영어, 그것도 없으면 한국어 제품명으로 대신한다
+    // 어드민 화면은 LocaleConfig 가 언제나 한국어로 정하므로 한국어 제품명이 된다
+    private fun Product.localizedName(): String =
+        when (LocaleContextHolder.getLocale().language) {
+            "ko" -> name
+            "ja" -> nameJa ?: nameEn ?: name
+            else -> nameEn ?: name
+        }
+
     // variationId / boxArts 를 넘기지 않으면 제품 한 건을 직접 조회한다 — 목록 조회는 Map 으로 일괄 조회한 값을 넘긴다
     private fun Product.toDto(
         category: CategoryResponseDto?,
@@ -520,6 +539,9 @@ class ProductService(
         boxArts = boxArts.map { it.toDto() },
         modelNumber = modelNumber,
         name = name,
+        nameEn = nameEn,
+        nameJa = nameJa,
+        displayName = localizedName(),
         productNo = productNo,
         jan = jan,
         releaseYear = releaseYear,

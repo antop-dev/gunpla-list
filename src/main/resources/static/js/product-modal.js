@@ -62,10 +62,10 @@ const ProductModal = (function () {
         if (notice) notice.style.display = isRequestMode() ? '' : 'none';
         const btnSave = document.getElementById('btn-product-save');
         btnSave.innerHTML = isRequestMode()
-            ? '<i class="fa-solid fa-paper-plane"></i> 요청하기'
-            : '<i class="fa-solid fa-floppy-disk"></i> 저장';
+            ? `<i class="fa-solid fa-paper-plane"></i> ${t('productModal.submitRequest')}`
+            : `<i class="fa-solid fa-floppy-disk"></i> ${t('common.save')}`;
         btnSave.style.display = isReviewMode() ? 'none' : '';
-        document.getElementById('btn-product-cancel').textContent = isReviewMode() ? '닫기' : '취소';
+        document.getElementById('btn-product-cancel').textContent = isReviewMode() ? t('common.close') : t('common.cancel');
         // 품번 / JAN은 제품 요청(product_request)에 없는 항목이라 관리자 모드에서만 보여준다
         document.querySelectorAll('#form-product .admin-only-field').forEach(el => {
             el.style.display = isAdminMode() ? '' : 'none';
@@ -82,7 +82,7 @@ const ProductModal = (function () {
     function openAdd(prefill) {
         editingProductId = null;
         editingProduct = null;
-        document.getElementById('modal-product-title').textContent = isRequestMode() ? '제품 등록 요청' : '제품 추가';
+        document.getElementById('modal-product-title').textContent = isRequestMode() ? t('productModal.title.registerRequest') : t('productModal.title.add');
         resetProductForm();
         if (prefill) fillProductForm(prefill);
         if (prefill && prefill.imageUrl) {
@@ -96,7 +96,7 @@ const ProductModal = (function () {
     function openEdit(product) {
         editingProductId = product.id;
         editingProduct = product;
-        document.getElementById('modal-product-title').textContent = isRequestMode() ? '제품 수정 요청' : '제품 수정';
+        document.getElementById('modal-product-title').textContent = isRequestMode() ? t('productModal.title.modifyRequest') : t('productModal.title.edit');
         resetProductForm();
         fillProductForm(product);
         boxArtItems = boxArtItemsOf(product, isRequestMode());
@@ -126,8 +126,8 @@ const ProductModal = (function () {
         editingProduct = null;
 
         const pending = request.status === 'PENDING';
-        const typeLabel = request.type === 'MODIFY' ? '수정' : '등록';
-        document.getElementById('modal-product-title').textContent = `제품 ${typeLabel} 요청`;
+        const typeLabel = request.type === 'MODIFY' ? t('request.type.modify') : t('request.type.register');
+        document.getElementById('modal-product-title').textContent = t('productModal.title.review', typeLabel);
 
         resetProductForm();
         fillProductForm(request.requested);
@@ -159,13 +159,13 @@ const ProductModal = (function () {
     function renderReviewMeta(request) {
         // 격자(라벨 | 값 | 라벨 | 값)에 채워지므로 왼쪽 열 -> 오른쪽 열 순서로 나열한다
         const rows = [
-            ['요청자', escHtml(request.requesterName || '(알 수 없음)')],
-            ['상태', productRequestStatusHtml(request.status)],
-            ['요청일시', formatRequestDateTime(request.createdAt)],
+            [t('field.requester'), escHtml(request.requesterName || t('common.unknown'))],
+            [t('field.status'), productRequestStatusHtml(request.status)],
+            [t('field.requestedAt'), formatRequestDateTime(request.createdAt)],
         ];
         if (request.processedAt) {
             const by = request.processedBy ? `${escHtml(request.processedBy)} · ` : '';
-            rows.push(['처리', `${by}${formatRequestDateTime(request.processedAt)}`]);
+            rows.push([t('field.processed'), `${by}${formatRequestDateTime(request.processedAt)}`]);
         }
         const metaEl = document.getElementById('product-modal-meta');
         metaEl.innerHTML = rows
@@ -176,7 +176,7 @@ const ProductModal = (function () {
 
         const rejectEl = document.getElementById('product-modal-reject');
         if (request.status === 'REJECTED') {
-            rejectEl.innerHTML = `<b>반려 사유</b><br>${escHtml(request.rejectReason || '-')}`;
+            rejectEl.innerHTML = `<b>${t('field.rejectReason')}</b><br>${escHtml(request.rejectReason || '-')}`;
             rejectEl.style.display = '';
         } else {
             rejectEl.style.display = 'none';
@@ -211,7 +211,7 @@ const ProductModal = (function () {
             group.classList.add('req-changed');
             const hint = document.createElement('div');
             hint.className = 'req-from-hint';
-            hint.innerHTML = `기존: <b>${before ? escHtml(before).replace(/\n/g, '<br>') : '없음'}</b>`;
+            hint.innerHTML = `${t('request.compare.current')}: <b>${before ? escHtml(before).replace(/\n/g, '<br>') : t('common.none')}</b>`;
             group.appendChild(hint);
         });
     }
@@ -224,8 +224,8 @@ const ProductModal = (function () {
             return;
         }
         el.innerHTML = `<div class="req-boxart-item">
-            <span class="req-boxart-label">기존 박스아트</span>
-            <img src="${escHtml(current.boxArtThumbUrl)}" alt="기존 박스아트">
+            <span class="req-boxart-label">${t('productModal.boxArt.current')}</span>
+            <img src="${escHtml(current.boxArtThumbUrl)}" alt="${t('productModal.boxArt.current')}">
         </div>`;
         el.style.display = '';
     }
@@ -244,7 +244,7 @@ const ProductModal = (function () {
     async function approveReview() {
         const body = collectBody();
         if (!body) return;
-        const ok = await Confirm.show('요청을 승인하고 제품에 반영하시겠습니까?');
+        const ok = await Confirm.show(t('productModal.approve.confirm'));
         if (!ok) return;
 
         body.applyBoxArt = document.getElementById('field-apply-boxart').checked;
@@ -313,7 +313,7 @@ const ProductModal = (function () {
         if (canSortUrls()) {
             const handle = document.createElement('span');
             handle.className = 'url-drag-handle';
-            handle.title = '끌어서 순서 변경';
+            handle.title = t('productModal.boxArt.drag');
             handle.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
             row.appendChild(handle);
         }
@@ -328,7 +328,7 @@ const ProductModal = (function () {
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'btn btn-secondary btn-sm';
-        removeBtn.title = '삭제';
+        removeBtn.title = t('common.delete');
         removeBtn.innerHTML = '<i class="fa-solid fa-minus"></i>';
         removeBtn.addEventListener('click', () => {
             const list = document.getElementById(listId);
@@ -366,6 +366,8 @@ const ProductModal = (function () {
         document.getElementById('field-grade').value = p.grade || '';
         document.getElementById('field-model').value = p.modelNumber || '';
         document.getElementById('field-name').value = p.name || '';
+        document.getElementById('field-name-en').value = p.nameEn || '';
+        document.getElementById('field-name-ja').value = p.nameJa || '';
         document.getElementById('field-product-no').value = p.productNo || '';
         document.getElementById('field-jan').value = p.jan || '';
         document.getElementById('field-release').value = (p.releaseYear && p.releaseMonth)
@@ -407,8 +409,8 @@ const ProductModal = (function () {
         const canAttach = isAdminMode() || (isRequestMode() && !pendingBoxArtFile());
         pasteArea.style.display = canAttach ? '' : 'none';
         document.getElementById('boxart-paste-text').textContent = isAdminMode()
-            ? '이미지를 붙여넣기(Ctrl+V) 하거나 클릭해서 파일을 선택하세요 (여러 장 가능)'
-            : '이미지를 붙여넣기(Ctrl+V) 하거나 클릭해서 파일을 선택하세요';
+            ? t('productModal.boxArt.pasteMultiple')
+            : t('productModal.boxArt.paste');
         document.getElementById('boxart-file-input').multiple = isAdminMode();
     }
 
@@ -423,7 +425,7 @@ const ProductModal = (function () {
         const img = document.createElement('img');
         img.className = 'boxart-thumb';
         img.src = item.thumbUrl;
-        img.alt = `박스아트 ${index + 1}`;
+        img.alt = t('productModal.boxArt.alt', index + 1);
         img.draggable = false;
         link.appendChild(img);
         tile.appendChild(link);
@@ -431,7 +433,7 @@ const ProductModal = (function () {
         if (sortable && index === 0) {
             const badge = document.createElement('span');
             badge.className = 'boxart-tile-badge';
-            badge.textContent = '대표';
+            badge.textContent = t('productModal.boxArt.main');
             tile.appendChild(badge);
         }
 
@@ -440,7 +442,7 @@ const ProductModal = (function () {
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'boxart-tile-remove';
-            removeBtn.title = '이미지 삭제';
+            removeBtn.title = t('productModal.boxArt.delete');
             removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
             removeBtn.addEventListener('click', () => removeBoxArt(index));
             tile.appendChild(removeBtn);
@@ -555,13 +557,13 @@ const ProductModal = (function () {
     // (저장/요청/승인이 모두 같은 폼을 쓰므로 수집도 한 곳에서 한다)
     function collectBody() {
         const name = document.getElementById('field-name').value.trim();
-        if (!name) { Toast.error('제품명은 필수입니다.'); return null; }
+        if (!name) { Toast.error(t('productModal.name.required')); return null; }
 
         const releaseRaw = document.getElementById('field-release').value.trim();
         let releaseYear = null, releaseMonth = null;
         if (releaseRaw) {
             const m = releaseRaw.match(/^\d{4}\.\d{1,2}$/);
-            if (!m) { Toast.error('발매년월은 YYYY.MM 형식으로 입력하세요.'); return null; }
+            if (!m) { Toast.error(t('productModal.release.invalid')); return null; }
             const parts = releaseRaw.split('.');
             releaseYear = parseInt(parts[0]);
             releaseMonth = parseInt(parts[1]);
@@ -583,8 +585,10 @@ const ProductModal = (function () {
             series: document.getElementById('field-series').value.trim() || null,
             categoryId: getSelectedCategoryId(),
         };
-        // 품번 / JAN은 관리자 저장에만 보낸다 (요청 모드의 변경 여부 비교에도 포함하지 않음)
+        // 품번 / JAN / 영어·일본어 제품명은 관리자 저장에만 보낸다 (요청 모드의 변경 여부 비교에도 포함하지 않음)
         if (isAdminMode()) {
+            body.nameEn = document.getElementById('field-name-en').value.trim() || null;
+            body.nameJa = document.getElementById('field-name-ja').value.trim() || null;
             body.productNo = document.getElementById('field-product-no').value.trim() || null;
             body.jan = document.getElementById('field-jan').value.trim() || null;
         }
@@ -617,7 +621,7 @@ const ProductModal = (function () {
 
             finalProduct = await saveBoxArts(finalProduct);
 
-            Toast.success('저장되었습니다.');
+            Toast.success(t('common.saved'));
             close();
             if (onSaved) onSaved(finalProduct, isNew);
         } finally {
@@ -635,7 +639,7 @@ const ProductModal = (function () {
             try {
                 latest = await Api.delete(`${base}/box-art/${id}`);
             } catch (e) {
-                Toast.error('이미지 삭제 실패: ' + e.message);
+                Toast.error(t('productModal.boxArt.deleteFailed', e.message));
             }
         }
         removedBoxArtIds = [];
@@ -651,7 +655,7 @@ const ProductModal = (function () {
                 const added = (latest.boxArts || []).find(b => !knownIds.has(b.id));
                 if (added) item.id = added.id;
             } catch (e) {
-                Toast.error((item.file ? '이미지 업로드 실패: ' : '이미지 등록 실패: ') + e.message);
+                Toast.error(t(item.file ? 'productModal.boxArt.uploadFailed' : 'productModal.boxArt.registerFailed', e.message));
             }
         }
 
@@ -661,7 +665,7 @@ const ProductModal = (function () {
             try {
                 latest = await Api.put(`${base}/box-art/order`, { ids: wantedIds });
             } catch (e) {
-                Toast.error('이미지 순서 저장 실패: ' + e.message);
+                Toast.error(t('productModal.boxArt.orderFailed', e.message));
             }
         }
         return latest;
@@ -675,7 +679,7 @@ const ProductModal = (function () {
         const isModify = !!editingProductId;
         const boxArtFile = pendingBoxArtFile();
         if (isModify && !boxArtFile && comparable(body) === comparable(toBody(editingProduct))) {
-            Toast.error('변경된 내용이 없습니다.');
+            Toast.error(t('productModal.noChange'));
             return;
         }
 
@@ -690,10 +694,10 @@ const ProductModal = (function () {
                 try {
                     await Api.upload(`/api/user/product-requests/${created.id}/box-art`, boxArtFile);
                 } catch (e) {
-                    Toast.error('이미지 첨부 실패: ' + e.message);
+                    Toast.error(t('productModal.boxArt.attachFailed', e.message));
                 }
             }
-            Toast.success('요청이 접수되었습니다. 관리자 확인 후 반영됩니다.');
+            Toast.success(t('productModal.requested'));
             close();
             if (onSaved) onSaved(created, !isModify);
         } catch (e) {
@@ -807,7 +811,7 @@ const ProductModal = (function () {
         document.getElementById('field-release').addEventListener('blur', () => {
             const el = document.getElementById('field-release');
             const v = el.value.trim();
-            el.setCustomValidity(v && !/^\d{4}\.\d{1,2}$/.test(v) ? 'YYYY.MM 형식으로 입력하세요.' : '');
+            el.setCustomValidity(v && !/^\d{4}\.\d{1,2}$/.test(v) ? t('productModal.release.format') : '');
             el.reportValidity();
         });
     }

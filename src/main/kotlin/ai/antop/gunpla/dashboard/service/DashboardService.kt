@@ -92,10 +92,9 @@ class DashboardService(
                     ownedCount = owned.size,
                     assembledCount = owned.count { it.assembled },
                     notifyOnSale = user.notifyOnSale,
-                    createdAt = user.createdAt,
                     lastActivityAt = lastActivityByUser[user.id],
                 )
-            }.sortedByDescending { it.ownedCount }
+            }.sortedWith(compareByDescending(nullsFirst()) { it.lastActivityAt })
     }
 
     @Transactional(readOnly = true)

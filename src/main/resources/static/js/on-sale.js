@@ -20,6 +20,21 @@
         '품절': '#6c7a8d',
     };
 
+    // 출처/상태 값은 서버 데이터(한국어) 그대로 두고, 화면에는 아래 문구 키로 바꿔 보여준다 (모르는 값은 그대로)
+    const SOURCE_LABEL_KEYS = {
+        '반다이남코코리아몰': 'source.bnkrmall',
+        '네이버+ 스토어': 'source.naver',
+        'PREMIUM BANDAI': 'source.pbandai',
+    };
+    const STATUS_LABEL_KEYS = {
+        '판매중': 'onSale.status.onSale',
+        '품절': 'onSale.status.soldOut',
+    };
+
+    function labelOf(keys, value) {
+        return keys[value] ? t(keys[value]) : value;
+    }
+
     // 출처 표시 순서(반다이남코코리아몰 → 네이버+ 스토어 → PREMIUM BANDAI) — 목록 정렬에 사용
     const SOURCE_ORDER = ['반다이남코코리아몰', '네이버+ 스토어', 'PREMIUM BANDAI'];
 
@@ -44,7 +59,7 @@
     function SourceRenderer() {}
     SourceRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('span');
-        this.eGui.textContent = params.data.source || '';
+        this.eGui.textContent = labelOf(SOURCE_LABEL_KEYS, params.data.source || '');
     };
     SourceRenderer.prototype.getGui = function () { return this.eGui; };
     SourceRenderer.prototype.refresh = function () { return false; };
@@ -67,7 +82,7 @@
         const status = params.data.status || '';
         const color = STATUS_COLORS[status] || '#6c7a8d';
         this.eGui.style.cssText = `color:${color};font-weight:600`;
-        this.eGui.textContent = status;
+        this.eGui.textContent = labelOf(STATUS_LABEL_KEYS, status);
     };
     StatusRenderer.prototype.getGui = function () { return this.eGui; };
     StatusRenderer.prototype.refresh = function () { return false; };
@@ -89,7 +104,7 @@
             const badge = document.createElement('span');
             badge.className = 'chip';
             badge.style.cssText = `background:${hexToRgba(RESERVATION_COLOR,0.15)};border-color:${RESERVATION_COLOR};color:${RESERVATION_COLOR};margin-left:6px`;
-            badge.textContent = params.data.status === '품절' ? '사전예약 종료' : '사전예약';
+            badge.textContent = params.data.status === '품절' ? t('onSale.reservation.closed') : t('onSale.reservation');
             this.eGui.appendChild(badge);
         }
     };
@@ -103,7 +118,7 @@
         this.eGui.innerHTML = url
             ? `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer"
                   class="gtm-on-sale-grid-link" data-gtm-source="${escHtml(params.data.source || '')}" data-gtm-product-name="${escHtml(params.data.name || '')}"
-                  style="color:var(--accent);font-size:13px">바로가기 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:11px"></i></a>`
+                  style="color:var(--accent);font-size:13px">${t('onSale.link.open')} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:11px"></i></a>`
             : '';
     };
     LinkRenderer.prototype.getGui = function () { return this.eGui; };
@@ -146,7 +161,7 @@
         this.eGui.className = 'cell-alert-toggle gtm-on-sale-grid-alert' + (on ? ' on' : '');
         this.eGui.dataset.gtmProductName = params.data.name || '';
         this.eGui.dataset.gtmAlert = String(on);
-        this.eGui.title = on ? '알림 해제' : '알림 받기';
+        this.eGui.title = on ? t('onSale.alertOff') : t('onSale.alertOn');
         this.eGui.setAttribute('aria-label', this.eGui.title);
         this.eGui.innerHTML = `<i class="${on ? 'fa-solid' : 'fa-regular'} fa-bell"></i>`;
         return true;
@@ -187,7 +202,7 @@
         ] : [];
         const alertColumn = LOGGED_IN ? [
             {
-                field: 'alert', headerName: '알림', width: 70, resizable: false, sortable: true, filter: false,
+                field: 'alert', headerName: t('onSale.col.alert'), width: 70, resizable: false, sortable: true, filter: false,
                 headerClass: 'header-center',
                 cellRenderer: AlertRenderer, cellStyle: centerStyle,
                 comparator: withNoTiebreak((a, b) => Number(!!a) - Number(!!b)),
@@ -197,7 +212,7 @@
         const colDefs = [
             ...alertColDefs,
             {
-                field: 'no', headerName: '번호', width: 90, filter: false, sortable: true, sort: 'desc', resizable: false,
+                field: 'no', headerName: t('onSale.col.no'), width: 90, filter: false, sortable: true, sort: 'desc', resizable: false,
                 headerClass: 'header-right',
                 cellStyle: rightStyle,
                 // 표시값은 화면에 보이는(필터링된) 행 기준으로 매번 다시 계산 — 빈틈없이 항상 N~1
@@ -206,30 +221,30 @@
                 comparator: (valueA, valueB, nodeA, nodeB) => (nodeA?.data?.no ?? 0) - (nodeB?.data?.no ?? 0),
             },
             {
-                field: 'imageUrl', headerName: '이미지', width: 100, filter: false,
+                field: 'imageUrl', headerName: t('onSale.col.image'), width: 100, filter: false,
                 resizable: false, sortable: false,
                 headerClass: 'header-center',
                 cellRenderer: ImageRenderer, cellStyle: centerStyle,
             },
             {
-                field: 'grade', headerName: '등급', width: 90, filter: false, sortable: true,
+                field: 'grade', headerName: t('field.grade'), width: 90, filter: false, sortable: true,
                 headerClass: 'header-center',
                 cellRenderer: GradeRenderer, cellStyle: centerStyle,
                 comparator: withNoTiebreak(compareGrade),
             },
             {
-                field: 'name', headerName: '제품명', flex: 1, minWidth: 260, filter: false, sortable: true,
+                field: 'name', headerName: t('field.name'), flex: 1, minWidth: 260, filter: false, sortable: true,
                 cellRenderer: NameRenderer, cellStyle: leftStyle,
                 comparator: withNoTiebreak(compareText),
             },
             {
-                field: 'status', headerName: '상태', width: 100, filter: false, sortable: true,
+                field: 'status', headerName: t('field.status'), width: 100, filter: false, sortable: true,
                 headerClass: 'header-center',
                 cellRenderer: StatusRenderer, cellStyle: centerStyle,
                 comparator: withNoTiebreak(compareText),
             },
             {
-                field: 'price', headerName: '판매가격', width: 120, filter: false, sortable: true,
+                field: 'price', headerName: t('onSale.col.price'), width: 120, filter: false, sortable: true,
                 headerClass: 'header-right',
                 cellStyle: rightStyle,
                 // 달러는 원화 환산(*1500) 기준으로 정렬
@@ -246,12 +261,12 @@
                 },
             },
             {
-                field: 'source', headerName: '출처', width: 150, filter: false, sortable: true,
+                field: 'source', headerName: t('field.source'), width: 150, filter: false, sortable: true,
                 cellRenderer: SourceRenderer, cellStyle: leftStyle,
                 comparator: withNoTiebreak(compareText),
             },
             {
-                field: 'url', headerName: '링크', width: 120, filter: false,
+                field: 'url', headerName: t('onSale.col.link'), width: 120, filter: false,
                 headerClass: 'header-center',
                 cellRenderer: LinkRenderer, cellStyle: centerStyle,
             },
@@ -274,8 +289,8 @@
             // 행 클릭으로는 선택하지 않음 — 링크/이미지 클릭, 텍스트 복사와 겹치지 않도록 체크박스로만 선택
             suppressRowClickSelection: true,
             onSelectionChanged: updateSelectionUi,
-            overlayLoadingTemplate: '<span style="color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중...</span>',
-            overlayNoRowsTemplate: '<span style="color:var(--text-muted)">조회된 제품이 없습니다.</span>',
+            overlayLoadingTemplate: '<span style="color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> ' + t('common.loading') + '</span>',
+            overlayNoRowsTemplate: '<span style="color:var(--text-muted)">' + t('onSale.empty') + '</span>',
             isExternalFilterPresent: isFilterActive,
             doesExternalFilterPass: filterPass,
             // '번호' 컬럼의 valueGetter는 rowIndex/표시행수에 의존하는데 AG Grid는 이를 자동으로 알지 못해
@@ -352,7 +367,7 @@
         ts.control.dataset.summary =
             selected.length === 0 ? el.dataset.placeholder
                 : selected.length === 1 ? firstText
-                    : `${firstText} 외 ${selected.length - 1}개`;
+                    : t('filter.summary.more', firstText, selected.length - 1);
         ts.control.dataset.empty = String(selected.length === 0);
     }
 
@@ -378,7 +393,7 @@
                 r.alert = !offHashes.has(r.hash);
             });
             gridApi.setGridOption('rowData', rows);
-            Toast.success(`${rows.length}건의 제품을 조회했습니다.`);
+            Toast.success(t('onSale.loaded', rows.length));
         } catch (e) {
             gridApi.hideOverlay();
             Toast.error(e.message);
@@ -413,7 +428,7 @@
         const count = selectedHashes().length;
         document.getElementById('btn-alert-on').disabled = count === 0;
         document.getElementById('btn-alert-off').disabled = count === 0;
-        document.getElementById('selected-count').textContent = count ? `${count}개 선택` : '';
+        document.getElementById('selected-count').textContent = count ? t('onSale.selected', count) : '';
     }
 
     // 서버가 돌려준 최신 알림 목록으로 행의 알림 표시를 다시 맞춘다
@@ -444,8 +459,8 @@
         if (!ok) return;
         gridApi.deselectAll();
         Toast.success(enabled
-            ? `${hashes.length}개 제품의 알림을 켰습니다. 설정에서 알림을 켜고 해당 등급을 고른 경우에만 이메일로 알려드립니다.`
-            : `${hashes.length}개 제품의 알림을 해제했습니다.`);
+            ? t('onSale.alertOn.done', hashes.length)
+            : t('onSale.alertOff.done', hashes.length));
     }
 
     function setSearching(loading) {

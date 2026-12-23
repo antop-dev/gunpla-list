@@ -46,7 +46,6 @@ data class DashboardUserResponseDto(
     val ownedCount: Int,
     val assembledCount: Int,
     val notifyOnSale: Boolean,
-    val createdAt: LocalDateTime,
     // user_product 의 마지막 수정 시각 — 보유 데이터가 없으면 null
     val lastActivityAt: LocalDateTime?,
 )

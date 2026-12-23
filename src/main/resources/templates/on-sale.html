@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>판매제품 모아보기 - 건담 목록</title>
+    <title th:text="#{onSale.pageTitle}">판매제품 모아보기 - 건담 목록</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" sizes="192x192"  th:href="@{/favicon/android-icon-192x192.png}">
     <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
@@ -52,7 +52,7 @@
 </script>
 
 <div class="user-layout">
-    <header th:replace="~{fragments/user-header :: userHeader('on-sale', '판매제품 모아보기', ~{})}"></header>
+    <header th:replace="~{fragments/user-header :: userHeader('on-sale', #{onSale.title}, ~{})}"></header>
 
     <!-- Main -->
     <main class="user-main">
@@ -61,22 +61,22 @@
             <div class="toolbar-left">
                 <th:block th:if="${loggedIn}">
                     <button id="btn-alert-on" type="button" class="btn btn-primary btn-sm gtm-on-sale-alert-on" disabled
-                            title="체크한 제품이 새로 판매중이 되면 이메일로 알려드립니다 (설정에서 알림을 켜고 해당 등급을 고른 경우에만)">
-                        <i class="fa-solid fa-bell"></i> 알림 받기
+                            th:title="#{onSale.alertOn.title}">
+                        <i class="fa-solid fa-bell"></i> <th:block th:text="#{onSale.alertOn}">알림 받기</th:block>
                     </button>
                     <button id="btn-alert-off" type="button" class="btn btn-secondary btn-sm gtm-on-sale-alert-off" disabled>
-                        <i class="fa-regular fa-bell-slash"></i> 알림 해제
+                        <i class="fa-regular fa-bell-slash"></i> <th:block th:text="#{onSale.alertOff}">알림 해제</th:block>
                     </button>
                     <span id="selected-count" class="toolbar-selected-count"></span>
                 </th:block>
             </div>
             <div class="toolbar-right">
-                <select id="search-source" class="search-multi search-multi-wide" multiple aria-label="출처 필터" data-placeholder="출처 전체">
-                    <option value="반다이남코코리아몰">반다이남코코리아몰</option>
-                    <option value="네이버+ 스토어">네이버+ 스토어</option>
+                <select id="search-source" class="search-multi search-multi-wide" multiple th:aria-label="#{filter.source.aria}" th:data-placeholder="#{filter.source.all}">
+                    <option value="반다이남코코리아몰" th:text="#{source.bnkrmall}">반다이남코코리아몰</option>
+                    <option value="네이버+ 스토어" th:text="#{source.naver}">네이버+ 스토어</option>
                     <option value="PREMIUM BANDAI">PREMIUM BANDAI</option>
                 </select>
-                <select id="search-grade" class="search-multi search-multi-wide" multiple aria-label="등급 필터" data-placeholder="등급 전체">
+                <select id="search-grade" class="search-multi search-multi-wide" multiple th:aria-label="#{filter.grade.aria}" th:data-placeholder="#{filter.grade.all}">
                     <option value="HG">HG</option>
                     <option value="RE">RE</option>
                     <option value="RG">RG</option>
@@ -85,13 +85,13 @@
                     <option value="MGEX">MGEX</option>
                     <option value="PG">PG</option>
                 </select>
-                <input type="text" id="search-name" class="form-control search-input" placeholder="제품명" aria-label="제품명 검색">
-                <select id="search-status" class="form-control search-select" aria-label="상태 필터">
-                    <option value="">상태 전체</option>
-                    <option value="판매중" selected>판매중</option>
-                    <option value="품절">품절</option>
+                <input type="text" id="search-name" class="form-control search-input" th:placeholder="#{field.name}" th:aria-label="#{products.search.name.aria}">
+                <select id="search-status" class="form-control search-select" th:aria-label="#{filter.status.aria}">
+                    <option value="" th:text="#{filter.status.all}">상태 전체</option>
+                    <option value="판매중" selected th:text="#{onSale.status.onSale}">판매중</option>
+                    <option value="품절" th:text="#{onSale.status.soldOut}">품절</option>
                 </select>
-                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm gtm-on-sale-refresh" title="새로고침" aria-label="새로고침">
+                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm gtm-on-sale-refresh" th:title="#{common.refresh}" th:aria-label="#{common.refresh}">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
@@ -113,6 +113,7 @@
 
 <script th:src="@{/vendor/ag-grid/ag-grid-community.min.js}"></script>
 <script th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
+<script th:replace="~{fragments/i18n-script :: i18nScript}"></script>
 <script th:src="@{/js/common.js}"></script>
 <script th:src="@{/js/user-header.js}"></script>
 <script th:src="@{/js/on-sale.js}"></script>

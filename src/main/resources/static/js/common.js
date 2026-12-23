@@ -1,3 +1,21 @@
+// 화면 문구 — 서버가 화면 언어에 맞춰 렌더링한 /js/i18n/{lang}.js (I18nMessageController) 가 window.I18N_MESSAGES 를 채운다
+// 문구는 서버의 messages*.properties 에서만 관리하고, JS 는 키로만 꺼내 쓴다 — common.js 보다 먼저 불러와야 한다
+// 문구 안의 {0}, {1} … 자리에는 args 를 순서대로 넣는다 — 예: t('onSale.selected', 3). 없는 키는 키를 그대로 보여준다
+function t(key, ...args) {
+    const message = window.I18N_MESSAGES?.[key] ?? key;
+    return args.length ? message.replace(/\{(\d+)\}/g, (m, i) => (args[i] ?? m)) : message;
+}
+
+// 화면에 보여줄 제품명 — 서버가 화면 언어에 맞춰 고른 displayName (없으면 한국어 제품명)
+function productDisplayName(p) {
+    return p?.displayName || p?.name || '';
+}
+
+// 제품명 검색 대상 — 어느 언어로 검색해도 찾을 수 있게 한국어/영어/일본어 제품명을 모두 합친다
+function productNamesText(p) {
+    return [p?.name, p?.nameEn, p?.nameJa].filter(Boolean).join(' ');
+}
+
 const GRADE_COLORS = {
     HG:   '#2563EB',
     RE:   '#EA580C',
@@ -90,8 +108,8 @@ const Confirm = {
                     <div class="confirm-box">
                         <p class="confirm-text" id="confirm-text"></p>
                         <div class="confirm-actions">
-                            <button class="btn btn-danger" id="confirm-ok">확인</button>
-                            <button class="btn btn-secondary" id="confirm-cancel">취소</button>
+                            <button class="btn btn-danger" id="confirm-ok">${t('common.ok')}</button>
+                            <button class="btn btn-secondary" id="confirm-cancel">${t('common.cancel')}</button>
                         </div>
                     </div>`;
                 document.body.appendChild(overlay);
@@ -165,7 +183,7 @@ function debounce(fn, delay) {
 
 // 서버 조회 중 그리드에 띄우는 로딩 오버레이 — 그리드 옵션 overlayLoadingTemplate 에 넣는다
 const GRID_LOADING_OVERLAY =
-    '<span style="color:var(--text-secondary)"><i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중...</span>';
+    '<span style="color:var(--text-secondary)"><i class="fa-solid fa-spinner fa-spin"></i> ' + t('common.loading') + '</span>';
 
 // 서버 조회 중 표시 — 검색 버튼 아이콘을 스피너로 바꾸고 그리드에 로딩 오버레이를 띄운다
 // lockButtons 는 아이콘은 그대로 두고 조회가 끝날 때까지 누르지 못하게만 한다 (새로고침 버튼 등)
@@ -227,7 +245,7 @@ function safeUrl(url) {
 function boxArtCountHtml(product) {
     const count = product?.boxArts?.length || 0;
     return count > 1
-        ? `<span class="cell-boxart-count" title="박스아트 ${count}장"><i class="fa-regular fa-images"></i>${count}</span>`
+        ? `<span class="cell-boxart-count" title="${t('boxArt.count', count)}"><i class="fa-regular fa-images"></i>${count}</span>`
         : '';
 }
 
@@ -494,8 +512,8 @@ if (window.agGrid?.createGrid) {
             const scale = img.clientWidth ? Math.round(img.clientWidth / img.naturalWidth * 100) : 100;
             const size = fileSize(img.currentSrc || img.src);
             info.innerHTML =
-                `<strong>원본 ${img.naturalWidth} × ${img.naturalHeight} px</strong>` +
-                (scale < 100 ? `<span>화면 표시 ${scale}%</span>` : '') +
+                `<strong>${t('lightbox.original', img.naturalWidth, img.naturalHeight)}</strong>` +
+                (scale < 100 ? `<span>${t('lightbox.scale', scale)}</span>` : '') +
                 (size ? `<span>${size}</span>` : '');
             info.hidden = false;
             // 오버레이(fixed, 화면 전체) 기준 좌표 = 화면 좌표이므로 이미지 표시 영역의 상단 가운데에 맞춘다

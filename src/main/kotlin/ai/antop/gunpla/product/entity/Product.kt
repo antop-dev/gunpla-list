@@ -17,8 +17,15 @@ class Product(
     var grade: String,
     @Column(name = "model_number")
     var modelNumber: String? = null,
+    // 한국어 제품명 — 영어/일본어 제품명이 없을 때 대신 보여주는 기본 제품명
     @Column(nullable = false)
     var name: String,
+    // 영어 제품명 — 사용자 화면 언어가 영어/일본어일 때 보여준다 (일본어 제품명이 없으면 일본어 화면도 영어로 대신)
+    @Column(name = "name_en")
+    var nameEn: String? = null,
+    // 일본어 제품명 — 사용자 화면 언어가 일본어일 때 보여준다
+    @Column(name = "name_ja")
+    var nameJa: String? = null,
     // 품번 — 반다이 제품 고유 번호 (7자리 관리 번호 또는 JAN 코드)
     @Column(name = "product_no")
     var productNo: String? = null,

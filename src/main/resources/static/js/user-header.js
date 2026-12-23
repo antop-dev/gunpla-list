@@ -11,7 +11,7 @@
     // ---- Logout ----
 
     async function confirmLogout() {
-        const ok = await Confirm.show('로그아웃 하시겠습니까?');
+        const ok = await Confirm.show(t('header.logout.confirm'));
         if (ok) document.getElementById('form-logout').submit();
     }
 
@@ -26,7 +26,7 @@
         const btn = document.getElementById('btn-share');
         if (!btn) return;
         btn.disabled = !shareUrl;
-        btn.title = shareUrl ? '보유상품 공유' : '설정에서 보유상품 공유를 허용하세요';
+        btn.title = shareUrl ? t('header.share') : t('header.share.disabled');
     }
 
     // 설정 버튼 오른쪽 위 배지 — 신규 판매제품 알림 수신 동의 여부를 켜짐(초록)/꺼짐(빨강) 색으로 표시
@@ -134,7 +134,7 @@
             document.getElementById('modal-settings')?.classList.add('active');
             PopupNav.open(closeSettings);
         } catch (e) {
-            Toast.error('설정을 불러오지 못했습니다.');
+            Toast.error(t('settings.loadFailed'));
         }
     }
 
@@ -158,19 +158,19 @@
         const notifySources = getNotifySelectValues('field-notify-sources');
         const notifyGrades = getNotifySelectValues('field-notify-grades');
         if (!nickname) {
-            settingsError('general', '닉네임을 입력하세요.');
+            settingsError('general', t('settings.nickname.required'));
             return;
         }
         if (notifyOnSale && !notifyEmail) {
-            settingsError('notification', '이메일 주소를 입력하세요.');
+            settingsError('notification', t('settings.notify.email.required'));
             return;
         }
         if (notifyOnSale && notifySources.length === 0) {
-            settingsError('notification', '알림 받을 출처를 하나 이상 선택하세요.');
+            settingsError('notification', t('settings.notify.sources.required'));
             return;
         }
         if (notifyOnSale && notifyGrades.length === 0) {
-            settingsError('notification', '알림 받을 등급을 하나 이상 선택하세요.');
+            settingsError('notification', t('settings.notify.grades.required'));
             return;
         }
         try {
@@ -180,10 +180,10 @@
                 notification: { notifyOnSale, notifyEmail, notifySources, notifyGrades },
             });
             applySettingsToHeader(settings);
-            Toast.success('설정이 저장되었습니다.');
+            Toast.success(t('settings.saved'));
             closeSettings();
         } catch (e) {
-            Toast.error(e.message || '저장에 실패했습니다.');
+            Toast.error(e.message || t('common.saveFailed'));
         }
     }
 
@@ -209,15 +209,15 @@
     async function saveNickname() {
         const nickname = document.getElementById('field-first-nickname').value.trim();
         if (!nickname) {
-            Toast.error('닉네임을 입력하세요.');
+            Toast.error(t('settings.nickname.required'));
             return;
         }
         try {
             await Api.put('/api/user/settings/nickname', { nickname });
-            Toast.success('닉네임이 저장되었습니다.');
+            Toast.success(t('nickname.saved'));
             closeNickname();
         } catch (e) {
-            Toast.error(e.message || '저장에 실패했습니다.');
+            Toast.error(e.message || t('common.saveFailed'));
         }
     }
 
@@ -283,9 +283,9 @@
         try {
             const png = shareQr.getRawData('png');
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-            Toast.success('QR 코드 이미지를 복사했습니다.');
+            Toast.success(t('share.modal.qr.copied'));
         } catch (e) {
-            Toast.error('이미지를 복사하지 못했습니다. QR 코드를 길게 눌러 저장하세요.');
+            Toast.error(t('share.modal.qr.copyFailed'));
         }
     }
 
@@ -299,10 +299,10 @@
         const link = document.getElementById('share-url-link');
         try {
             await navigator.clipboard.writeText(link.href);
-            Toast.success('공유 링크를 복사했습니다.');
+            Toast.success(t('share.modal.copied'));
         } catch (e) {
             window.getSelection().selectAllChildren(link);
-            Toast.error('복사하지 못했습니다. 링크를 직접 복사하세요.');
+            Toast.error(t('share.modal.copyFailed'));
         }
     }
 

@@ -343,7 +343,7 @@
                 { colId: 'nickname', headerName: '닉네임', flex: 1, minWidth: 140, cellRenderer: UserRenderer, valueGetter: p => p.data?.nickname || '' },
                 { field: 'email', headerName: '이메일', flex: 1, minWidth: 160 },
                 {
-                    field: 'ownedCount', headerName: '보유', width: 80, sort: 'desc', cellStyle: rightStyle,
+                    field: 'ownedCount', headerName: '보유', width: 80, cellStyle: rightStyle,
                     valueFormatter: p => numberFormat(p.value),
                 },
                 {
@@ -354,8 +354,7 @@
                     field: 'notifyOnSale', headerName: '알림', width: 70, cellStyle: centerStyle,
                     cellRenderer: p => p.value ? '<i class="fa-solid fa-bell" title="판매 알림 구독"></i>' : '',
                 },
-                { field: 'createdAt', headerName: '가입일시', width: 140, cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
-                { field: 'lastActivityAt', headerName: '최근 활동', width: 140, cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
+                { field: 'lastActivityAt', headerName: '최근 활동', width: 140, sort: 'desc', cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
             ],
             defaultColDef: { sortable: true, resizable: true },
             getRowId: p => String(p.data.id),

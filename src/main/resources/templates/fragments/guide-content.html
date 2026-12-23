@@ -1,0 +1,461 @@
+<!--/* 이용 안내 팝업 본문 — 화면 언어별 fragment (guide-ko / guide-en / guide-ja)
+     guide-modal :: guideModal 이 화면 언어(#locale.language)에 맞는 fragment 를 넣는다
+     세 언어의 구성(섹션 id, data-guide-target, GTM 클래스)을 똑같이 맞춰야 user-header.js 의 목차 스크롤과 GTM 집계가 동작한다
+     안내에 나오는 버튼/메뉴 이름은 messages*.properties 의 화면 문구와 맞춘다 */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<!--/* 한국어 */-->
+<th:block th:fragment="guide-ko">
+        <section class="guide-hero">
+            <h2>건프라 목록을 보고, 내 컬렉션을 기록하세요</h2>
+            <p class="guide-lead">
+                HG · RE · RG · MG · MGSD · MGEX · PG 건담 프라모델 정보를 한 곳에서 찾아보고,
+                Google 계정으로 로그인하면 내가 가진 제품과 구매 기록을 관리할 수 있습니다.
+            </p>
+            <div class="guide-access">
+                <div class="guide-access-card">
+                    <h3><i class="fa-regular fa-eye"></i> 로그인 없이</h3>
+                    <ul>
+                        <li>제품 목록 검색 · 정렬</li>
+                        <li>박스아트 · 출처 · 매뉴얼 보기</li>
+                        <li>바리에이션 구성도 보기</li>
+                        <li>판매제품 모아보기</li>
+                        <li>다른 사람이 공유한 보유 목록 보기</li>
+                    </ul>
+                </div>
+                <div class="guide-access-card is-login">
+                    <h3><i class="fa-brands fa-google"></i> 로그인하면 추가로</h3>
+                    <ul>
+                        <li>보유 · 조립 · 데칼 여부 기록</li>
+                        <li>구매일자 · 구매처 · 구매가격 기록</li>
+                        <li>신규 판매제품 이메일 알림</li>
+                        <li>내 보유 목록 링크 · QR 공유</li>
+                        <li>제품 등록 · 수정 요청</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <nav class="guide-toc" aria-label="목차">
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-search">1. 제품 찾기</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-detail">2. 제품 자세히 보기</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-login">3. 로그인</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-owned">4. 보유 현황 기록</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-on-sale">5. 판매제품 · 알림</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-share">6. 보유 목록 공유</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-request">7. 제품 등록 · 수정 요청</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-mobile">8. 모바일에서 쓰기</button>
+        </nav>
+
+        <section id="guide-search" class="guide-section">
+            <h3><span class="guide-num">1</span> 제품 찾기</h3>
+            <p>제품 목록에서 모든 제품을 표로 볼 수 있습니다. 기본으로 <strong>발매년월 최신순</strong>으로 정렬되어 있습니다.</p>
+            <ul class="guide-list">
+                <li><strong>검색</strong> — 상단 툴바에서 등급, 구분, 형식번호, 제품명, 출연작으로 걸러볼 수 있습니다.</li>
+                <li><strong>보기 방식</strong> — 제목 옆 <span class="guide-chip">일반</span> / <span class="guide-chip">탭</span> 버튼으로 바꿉니다. 탭 모드에서는 화면 아래 등급 탭(HG, RG, MG …)을 눌러 등급별로 빠르게 볼 수 있습니다.</li>
+                <li><strong>정렬</strong> — 열 제목(발매년월, 출시가격 등)을 누르면 정렬 순서가 바뀝니다.</li>
+                <li><strong>새로고침</strong> — <i class="fa-solid fa-rotate"></i> 버튼으로 최신 목록을 다시 불러옵니다.</li>
+            </ul>
+        </section>
+
+        <section id="guide-detail" class="guide-section">
+            <h3><span class="guide-num">2</span> 제품 자세히 보기</h3>
+            <ul class="guide-list">
+                <li><strong>박스아트</strong> — 썸네일을 누르면 큰 이미지로 볼 수 있습니다.</li>
+                <li><strong>제품명</strong> — 누르면 제품 상세 팝업이 열립니다.</li>
+                <li><strong>바리에이션 구성도</strong> — 제품명 옆 <i class="fa-solid fa-sitemap"></i> 아이콘이 있으면, 원본 기체와 바리에이션 제품의 관계를 그림으로 볼 수 있습니다. 화살표는 원본 → 바리에이션 방향이고, 로그인했다면 내가 가진 제품에 <i class="fa-solid fa-check"></i> 표시가 붙습니다.</li>
+                <li><strong>출처 · 매뉴얼</strong> — 아이콘을 누르면 제품 정보 원출처나 조립 설명서로 이동합니다.</li>
+            </ul>
+        </section>
+
+        <section id="guide-login" class="guide-section">
+            <h3><span class="guide-num">3</span> 로그인</h3>
+            <p>오른쪽 위 <span class="guide-chip"><i class="fa-brands fa-google"></i> Google 로그인</span> 버튼으로 로그인합니다. 별도 회원가입은 없습니다.</p>
+            <p>로그인하면 오른쪽 위에 아이콘들이 생깁니다.</p>
+            <dl class="guide-icons">
+                <div><dt><i class="fa-solid fa-share-nodes"></i></dt><dd>보유 목록 공유</dd></div>
+                <div><dt><i class="fa-solid fa-gear"></i></dt><dd>설정 (공유 허용, 알림)</dd></div>
+                <div><dt><i class="fa-solid fa-user"></i></dt><dd>프로필 — 누르면 로그아웃</dd></div>
+            </dl>
+        </section>
+
+        <section id="guide-owned" class="guide-section">
+            <h3><span class="guide-num">4</span> 보유 현황 기록 <span class="guide-badge">로그인</span></h3>
+            <p>제품 목록 표에서 바로 기록합니다. 따로 저장 버튼 없이 <strong>바로 저장</strong>됩니다.</p>
+            <div class="guide-table-wrap">
+                <table class="guide-table">
+                    <thead><tr><th>열</th><th>사용법</th></tr></thead>
+                    <tbody>
+                    <tr><td>보유 · 조립 · 데칼</td><td>칸을 한 번 누르면 켜고 끕니다.</td></tr>
+                    <tr><td>구매일자</td><td>칸을 누르면 달력이 열립니다.</td></tr>
+                    <tr><td>구매처 · 구매가격 · 데칼 브랜드</td><td>칸을 누르고 입력한 뒤 Enter (또는 다른 곳 클릭).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> 툴바의 <strong>보유 / 미보유</strong> 필터로 내가 가진 제품만, 혹은 아직 없는 제품만 모아볼 수 있습니다.</p>
+        </section>
+
+        <section id="guide-on-sale" class="guide-section">
+            <h3><span class="guide-num">5</span> 판매제품 모아보기 · 알림</h3>
+            <p>상단 <span class="guide-chip"><i class="fa-solid fa-store"></i> 판매제품 모아보기</span>에서 반다이남코코리아몰, 네이버+ 스토어, PREMIUM BANDAI의 판매 제품을 한 번에 봅니다. 출처, 등급, 제품명, 판매중/품절 상태로 걸러볼 수 있고, 링크를 누르면 판매 페이지로 이동합니다.</p>
+            <h4>새로 판매되면 메일 받기 <span class="guide-badge">로그인</span></h4>
+            <ol class="guide-steps">
+                <li><i class="fa-solid fa-gear"></i> 설정의 <strong>알림</strong> 탭에서 <strong>신규 판매제품 알림 받기</strong>를 켭니다.</li>
+                <li>알림 받을 <strong>이메일 주소</strong>, <strong>출처</strong>(하나 이상), <strong>등급</strong>(하나 이상)을 고르고 저장합니다.</li>
+                <li>판매제품 모아보기에서 관심 없는 제품은 체크한 뒤 <strong>알림 해제</strong>, 다시 받고 싶으면 <strong>알림 받기</strong>를 누릅니다.</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> 출처나 등급을 하나도 고르지 않으면 메일이 가지 않습니다.</p>
+        </section>
+
+        <section id="guide-share" class="guide-section">
+            <h3><span class="guide-num">6</span> 보유 목록 공유 <span class="guide-badge">로그인</span></h3>
+            <ol class="guide-steps">
+                <li><i class="fa-solid fa-gear"></i> 설정의 <strong>일반</strong> 탭에서 <strong>보유상품 공유 허용</strong>을 켜고 저장합니다.</li>
+                <li><i class="fa-solid fa-share-nodes"></i> 공유 버튼이 활성화되면 눌러서 공유 링크를 복사합니다.</li>
+                <li>팝업의 QR 코드를 누르면 QR 이미지가 복사되어 메신저 등에 바로 붙여넣을 수 있습니다.</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lock"></i> 링크를 아는 사람은 누구나 볼 수 있습니다. 공유를 끄면 링크는 더 이상 열리지 않습니다.</p>
+        </section>
+
+        <section id="guide-request" class="guide-section">
+            <h3><span class="guide-num">7</span> 제품 등록 · 수정 요청 <span class="guide-badge">로그인</span></h3>
+            <p>목록에 없는 제품이 있거나 정보가 틀렸다면 직접 알려주세요. 관리자가 확인한 뒤 반영합니다.</p>
+            <ul class="guide-list">
+                <li><strong>새 제품</strong> — 제품 목록 상단 <span class="guide-chip"><i class="fa-solid fa-plus"></i> 제품 등록</span>을 눌러 정보와 박스아트를 입력합니다.</li>
+                <li><strong>정보 수정</strong> — 제품명을 눌러 상세 팝업을 열고 <span class="guide-chip"><i class="fa-solid fa-pen-to-square"></i> 수정 요청</span>을 누릅니다.</li>
+                <li><strong>진행 상황</strong> — <span class="guide-chip"><i class="fa-solid fa-clipboard-list"></i> 요청 현황</span>에서 내 요청의 상태를 확인합니다.</li>
+            </ul>
+            <div class="guide-status">
+                <span class="st st-pending">대기</span><span class="st-arrow">→</span>
+                <span class="st st-approved">승인</span><span class="st-or">또는</span>
+                <span class="st st-rejected">반려</span>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> <strong>대기</strong> 중인 요청은 상세 팝업에서 직접 취소할 수 있고, 반려된 요청은 반려 사유를 확인할 수 있습니다.</p>
+        </section>
+
+        <section id="guide-mobile" class="guide-section">
+            <h3><span class="guide-num">8</span> 모바일에서 쓰기</h3>
+            <p>좁은 화면에서는 표가 제품명과 보유 여부 위주로 간단해지고, 검색창 하나로 형식번호 · 제품명을 찾습니다.
+                <strong>제품명을 누르면 상세 팝업</strong>이 열리며, 로그인했다면 그 안에서 구매 정보도 기록할 수 있습니다.</p>
+        </section>
+
+        <section class="guide-section guide-end">
+            <h3>더 궁금한 점이 있다면</h3>
+            <p>왼쪽 위 <i class="fa-solid fa-circle-question"></i> <strong>안내</strong>를 누르면 이 안내를 언제든 다시 볼 수 있습니다.</p>
+            <div class="guide-links">
+                <a href="https://p.antop.ai/supports?project=gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-feedback">
+                    <i class="fa-solid fa-comment-dots"></i> 피드백 남기기
+                </a>
+                <a href="https://github.com/antop-dev/gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-github">
+                    <i class="fa-brands fa-github"></i> GitHub
+                </a>
+                <a href="https://ko-fi.com/antop?hidefeed=true&amp;widget=true" target="_blank" rel="noopener noreferrer" class="gtm-guide-donate rainbow-text">
+                    <i class="fa-solid fa-mug-hot"></i> Donate
+                </a>
+            </div>
+        </section>
+</th:block>
+
+<!--/* 영어 */-->
+<th:block th:fragment="guide-en">
+        <section class="guide-hero">
+            <h2>Browse Gunpla and keep track of your collection</h2>
+            <p class="guide-lead">
+                Find HG · RE · RG · MG · MGSD · MGEX · PG Gundam plastic model information in one place,
+                and sign in with your Google account to manage the kits you own and your purchase records.
+            </p>
+            <div class="guide-access">
+                <div class="guide-access-card">
+                    <h3><i class="fa-regular fa-eye"></i> Without signing in</h3>
+                    <ul>
+                        <li>Search and sort the product list</li>
+                        <li>View box art, sources and manuals</li>
+                        <li>View variation trees</li>
+                        <li>On-sale products</li>
+                        <li>View collections shared by others</li>
+                    </ul>
+                </div>
+                <div class="guide-access-card is-login">
+                    <h3><i class="fa-brands fa-google"></i> After signing in</h3>
+                    <ul>
+                        <li>Record owned · built · decal status</li>
+                        <li>Record purchase date · store · price</li>
+                        <li>Email alerts for newly on-sale products</li>
+                        <li>Share your collection by link · QR code</li>
+                        <li>Request new products · corrections</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <nav class="guide-toc" aria-label="Contents">
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-search">1. Finding products</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-detail">2. Product details</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-login">3. Signing in</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-owned">4. Recording your collection</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-on-sale">5. On-sale products · alerts</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-share">6. Sharing your collection</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-request">7. Product requests</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-mobile">8. Using on mobile</button>
+        </nav>
+
+        <section id="guide-search" class="guide-section">
+            <h3><span class="guide-num">1</span> Finding products</h3>
+            <p>The product list shows every product in a table. It is sorted by <strong>newest release date</strong> by default.</p>
+            <ul class="guide-list">
+                <li><strong>Search</strong> — Filter by grade, category, model number, product name and series in the toolbar at the top.</li>
+                <li><strong>View mode</strong> — Switch with the <span class="guide-chip">Normal</span> / <span class="guide-chip">Tabs</span> buttons next to the title. In tab mode, tap the grade tabs (HG, RG, MG …) at the bottom of the screen to browse by grade.</li>
+                <li><strong>Sorting</strong> — Click a column header (release date, price, etc.) to change the sort order.</li>
+                <li><strong>Refresh</strong> — Reload the latest list with the <i class="fa-solid fa-rotate"></i> button.</li>
+            </ul>
+        </section>
+
+        <section id="guide-detail" class="guide-section">
+            <h3><span class="guide-num">2</span> Product details</h3>
+            <ul class="guide-list">
+                <li><strong>Box art</strong> — Click a thumbnail to see the full-size image.</li>
+                <li><strong>Product name</strong> — Click it to open the product detail popup.</li>
+                <li><strong>Variation tree</strong> — If there is a <i class="fa-solid fa-sitemap"></i> icon next to the product name, you can see how the original mobile suit and its variation kits are related. Arrows point from the original to the variation, and if you are signed in, kits you own are marked with <i class="fa-solid fa-check"></i>.</li>
+                <li><strong>Sources · manuals</strong> — Click an icon to open the original product information or the assembly manual.</li>
+            </ul>
+        </section>
+
+        <section id="guide-login" class="guide-section">
+            <h3><span class="guide-num">3</span> Signing in</h3>
+            <p>Sign in with the <span class="guide-chip"><i class="fa-brands fa-google"></i> Sign in with Google</span> button at the top right. No separate registration is needed.</p>
+            <p>After signing in, these icons appear at the top right.</p>
+            <dl class="guide-icons">
+                <div><dt><i class="fa-solid fa-share-nodes"></i></dt><dd>Share your collection</dd></div>
+                <div><dt><i class="fa-solid fa-gear"></i></dt><dd>Settings (sharing, alerts)</dd></div>
+                <div><dt><i class="fa-solid fa-user"></i></dt><dd>Profile — click to sign out</dd></div>
+            </dl>
+        </section>
+
+        <section id="guide-owned" class="guide-section">
+            <h3><span class="guide-num">4</span> Recording your collection <span class="guide-badge">Sign-in</span></h3>
+            <p>Record directly in the product table. Changes are <strong>saved immediately</strong> without a save button.</p>
+            <div class="guide-table-wrap">
+                <table class="guide-table">
+                    <thead><tr><th>Column</th><th>How to use</th></tr></thead>
+                    <tbody>
+                    <tr><td>Owned · Built · Decals</td><td>Click a cell once to toggle it.</td></tr>
+                    <tr><td>Purchase date</td><td>Click a cell to open the calendar.</td></tr>
+                    <tr><td>Store · Purchase price · Decal brand</td><td>Click a cell, type, then press Enter (or click elsewhere).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> Use the <strong>Owned / Not owned</strong> filter in the toolbar to see only the kits you have, or only the ones you don't have yet.</p>
+        </section>
+
+        <section id="guide-on-sale" class="guide-section">
+            <h3><span class="guide-num">5</span> On-sale products · alerts</h3>
+            <p>Open <span class="guide-chip"><i class="fa-solid fa-store"></i> On-sale products</span> at the top to see products on sale at Bandai Namco Korea Mall, Naver+ Store and PREMIUM BANDAI at once. Filter by source, grade, product name and on sale / sold out status, and click a link to go to the store page.</p>
+            <h4>Get an email when something new goes on sale <span class="guide-badge">Sign-in</span></h4>
+            <ol class="guide-steps">
+                <li>Turn on <strong>Get alerts for new on-sale products</strong> in the <strong>Alerts</strong> tab of <i class="fa-solid fa-gear"></i> Settings.</li>
+                <li>Choose the <strong>email address</strong>, <strong>sources</strong> (one or more) and <strong>grades</strong> (one or more), then save.</li>
+                <li>On the on-sale products page, check products you are not interested in and click <strong>Turn off alerts</strong>; click <strong>Get alerts</strong> to turn them back on.</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> If you don't choose any source or grade, no emails are sent.</p>
+        </section>
+
+        <section id="guide-share" class="guide-section">
+            <h3><span class="guide-num">6</span> Sharing your collection <span class="guide-badge">Sign-in</span></h3>
+            <ol class="guide-steps">
+                <li>Turn on <strong>Allow sharing my collection</strong> in the <strong>General</strong> tab of <i class="fa-solid fa-gear"></i> Settings and save.</li>
+                <li>When the <i class="fa-solid fa-share-nodes"></i> share button becomes active, click it to copy the share link.</li>
+                <li>Click the QR code in the popup to copy the QR image and paste it straight into a messenger.</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lock"></i> Anyone with the link can see it. If you turn sharing off, the link no longer opens.</p>
+        </section>
+
+        <section id="guide-request" class="guide-section">
+            <h3><span class="guide-num">7</span> Product requests <span class="guide-badge">Sign-in</span></h3>
+            <p>If a product is missing or its information is wrong, let us know. An administrator reviews it and applies the change.</p>
+            <ul class="guide-list">
+                <li><strong>New product</strong> — Click <span class="guide-chip"><i class="fa-solid fa-plus"></i> Add product</span> at the top of the product list and enter the details and box art.</li>
+                <li><strong>Correction</strong> — Click a product name to open the detail popup, then click <span class="guide-chip"><i class="fa-solid fa-pen-to-square"></i> Request correction</span>.</li>
+                <li><strong>Progress</strong> — Check the status of your requests in <span class="guide-chip"><i class="fa-solid fa-clipboard-list"></i> My requests</span>.</li>
+            </ul>
+            <div class="guide-status">
+                <span class="st st-pending">Pending</span><span class="st-arrow">→</span>
+                <span class="st st-approved">Approved</span><span class="st-or">or</span>
+                <span class="st st-rejected">Rejected</span>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> You can cancel a <strong>pending</strong> request yourself in the detail popup, and see the reason for a rejected request.</p>
+        </section>
+
+        <section id="guide-mobile" class="guide-section">
+            <h3><span class="guide-num">8</span> Using on mobile</h3>
+            <p>On narrow screens the table is simplified to product names and owned status, and a single search box finds model numbers · product names.
+                <strong>Tap a product name to open the detail popup</strong>, where you can also record purchase information if you are signed in.</p>
+        </section>
+
+        <section class="guide-section guide-end">
+            <h3>Have more questions?</h3>
+            <p>Click <i class="fa-solid fa-circle-question"></i> <strong>Guide</strong> at the top left to see this guide again at any time.</p>
+            <div class="guide-links">
+                <a href="https://p.antop.ai/supports?project=gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-feedback">
+                    <i class="fa-solid fa-comment-dots"></i> Leave feedback
+                </a>
+                <a href="https://github.com/antop-dev/gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-github">
+                    <i class="fa-brands fa-github"></i> GitHub
+                </a>
+                <a href="https://ko-fi.com/antop?hidefeed=true&amp;widget=true" target="_blank" rel="noopener noreferrer" class="gtm-guide-donate rainbow-text">
+                    <i class="fa-solid fa-mug-hot"></i> Donate
+                </a>
+            </div>
+        </section>
+</th:block>
+
+<!--/* 일본어 */-->
+<th:block th:fragment="guide-ja">
+        <section class="guide-hero">
+            <h2>ガンプラの一覧を見て、自分のコレクションを記録しましょう</h2>
+            <p class="guide-lead">
+                HG · RE · RG · MG · MGSD · MGEX · PG のガンダムプラモデル情報をひとつの場所で探せます。
+                Google アカウントでログインすると、持っている製品や購入記録を管理できます。
+            </p>
+            <div class="guide-access">
+                <div class="guide-access-card">
+                    <h3><i class="fa-regular fa-eye"></i> ログインなしで</h3>
+                    <ul>
+                        <li>製品一覧の検索 · 並べ替え</li>
+                        <li>箱絵 · 出典 · 説明書を見る</li>
+                        <li>バリエーション系統図を見る</li>
+                        <li>販売中の製品まとめ</li>
+                        <li>他の人が共有した所有リストを見る</li>
+                    </ul>
+                </div>
+                <div class="guide-access-card is-login">
+                    <h3><i class="fa-brands fa-google"></i> ログインするとさらに</h3>
+                    <ul>
+                        <li>所有 · 組立 · デカールの記録</li>
+                        <li>購入日 · 購入先 · 購入価格の記録</li>
+                        <li>新着販売製品のメール通知</li>
+                        <li>所有リストをリンク · QR で共有</li>
+                        <li>製品の登録 · 修正リクエスト</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <nav class="guide-toc" aria-label="目次">
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-search">1. 製品を探す</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-detail">2. 製品の詳細を見る</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-login">3. ログイン</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-owned">4. 所有状況の記録</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-on-sale">5. 販売中の製品 · 通知</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-share">6. 所有リストの共有</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-request">7. 製品の登録 · 修正リクエスト</button>
+            <button type="button" class="gtm-modal-guide-nav" data-guide-target="guide-mobile">8. スマートフォンで使う</button>
+        </nav>
+
+        <section id="guide-search" class="guide-section">
+            <h3><span class="guide-num">1</span> 製品を探す</h3>
+            <p>製品一覧ではすべての製品を表で見られます。初期状態では<strong>発売年月の新しい順</strong>に並んでいます。</p>
+            <ul class="guide-list">
+                <li><strong>検索</strong> — 上部のツールバーで、グレード、区分、型式番号、製品名、登場作品で絞り込めます。</li>
+                <li><strong>表示方法</strong> — タイトル横の <span class="guide-chip">通常</span> / <span class="guide-chip">タブ</span> ボタンで切り替えます。タブモードでは画面下のグレードタブ（HG, RG, MG …）を押して、グレードごとにすばやく見られます。</li>
+                <li><strong>並べ替え</strong> — 列の見出し（発売年月、定価など）を押すと並び順が変わります。</li>
+                <li><strong>更新</strong> — <i class="fa-solid fa-rotate"></i> ボタンで最新の一覧を読み込み直します。</li>
+            </ul>
+        </section>
+
+        <section id="guide-detail" class="guide-section">
+            <h3><span class="guide-num">2</span> 製品の詳細を見る</h3>
+            <ul class="guide-list">
+                <li><strong>箱絵</strong> — サムネイルを押すと大きな画像で見られます。</li>
+                <li><strong>製品名</strong> — 押すと製品詳細のポップアップが開きます。</li>
+                <li><strong>バリエーション系統図</strong> — 製品名の横に <i class="fa-solid fa-sitemap"></i> アイコンがあれば、元の機体とバリエーション製品の関係を図で見られます。矢印は元 → バリエーションの向きで、ログインしていれば持っている製品に <i class="fa-solid fa-check"></i> マークが付きます。</li>
+                <li><strong>出典 · 説明書</strong> — アイコンを押すと製品情報の出典や組立説明書に移動します。</li>
+            </ul>
+        </section>
+
+        <section id="guide-login" class="guide-section">
+            <h3><span class="guide-num">3</span> ログイン</h3>
+            <p>右上の <span class="guide-chip"><i class="fa-brands fa-google"></i> Google でログイン</span> ボタンでログインします。別途の会員登録はありません。</p>
+            <p>ログインすると右上にアイコンが表示されます。</p>
+            <dl class="guide-icons">
+                <div><dt><i class="fa-solid fa-share-nodes"></i></dt><dd>所有リストの共有</dd></div>
+                <div><dt><i class="fa-solid fa-gear"></i></dt><dd>設定（共有の許可、通知）</dd></div>
+                <div><dt><i class="fa-solid fa-user"></i></dt><dd>プロフィール — 押すとログアウト</dd></div>
+            </dl>
+        </section>
+
+        <section id="guide-owned" class="guide-section">
+            <h3><span class="guide-num">4</span> 所有状況の記録 <span class="guide-badge">ログイン</span></h3>
+            <p>製品一覧の表で直接記録します。保存ボタンはなく、<strong>すぐに保存</strong>されます。</p>
+            <div class="guide-table-wrap">
+                <table class="guide-table">
+                    <thead><tr><th>列</th><th>使い方</th></tr></thead>
+                    <tbody>
+                    <tr><td>所有 · 組立 · デカール</td><td>セルを一度押すとオン/オフが切り替わります。</td></tr>
+                    <tr><td>購入日</td><td>セルを押すとカレンダーが開きます。</td></tr>
+                    <tr><td>購入先 · 購入価格 · デカールブランド</td><td>セルを押して入力し、Enter（または他の場所をクリック）。</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> ツールバーの<strong>所有 / 未所有</strong>フィルターで、持っている製品だけ、またはまだ持っていない製品だけを表示できます。</p>
+        </section>
+
+        <section id="guide-on-sale" class="guide-section">
+            <h3><span class="guide-num">5</span> 販売中の製品 · 通知</h3>
+            <p>上部の <span class="guide-chip"><i class="fa-solid fa-store"></i> 販売中の製品</span> で、バンダイナムコ韓国モール、NAVER+ ストア、PREMIUM BANDAI の販売製品をまとめて見られます。出典、グレード、製品名、販売中/売り切れの状態で絞り込め、リンクを押すと販売ページに移動します。</p>
+            <h4>新しく販売されたらメールを受け取る <span class="guide-badge">ログイン</span></h4>
+            <ol class="guide-steps">
+                <li><i class="fa-solid fa-gear"></i> 設定の<strong>通知</strong>タブで<strong>新着販売製品の通知を受け取る</strong>をオンにします。</li>
+                <li>通知を受け取る<strong>メールアドレス</strong>、<strong>出典</strong>（1つ以上）、<strong>グレード</strong>（1つ以上）を選んで保存します。</li>
+                <li>販売中の製品ページで興味のない製品をチェックして<strong>通知オフ</strong>、また受け取りたい場合は<strong>通知を受け取る</strong>を押します。</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> 出典やグレードを1つも選ばないとメールは届きません。</p>
+        </section>
+
+        <section id="guide-share" class="guide-section">
+            <h3><span class="guide-num">6</span> 所有リストの共有 <span class="guide-badge">ログイン</span></h3>
+            <ol class="guide-steps">
+                <li><i class="fa-solid fa-gear"></i> 設定の<strong>一般</strong>タブで<strong>所有製品の共有を許可</strong>をオンにして保存します。</li>
+                <li><i class="fa-solid fa-share-nodes"></i> 共有ボタンが有効になったら、押して共有リンクをコピーします。</li>
+                <li>ポップアップの QR コードを押すと QR 画像がコピーされ、メッセンジャーなどにそのまま貼り付けられます。</li>
+            </ol>
+            <p class="guide-tip"><i class="fa-solid fa-lock"></i> リンクを知っている人は誰でも見られます。共有をオフにするとリンクは開けなくなります。</p>
+        </section>
+
+        <section id="guide-request" class="guide-section">
+            <h3><span class="guide-num">7</span> 製品の登録 · 修正リクエスト <span class="guide-badge">ログイン</span></h3>
+            <p>一覧にない製品があったり、情報が間違っていたりしたら教えてください。管理者が確認したうえで反映します。</p>
+            <ul class="guide-list">
+                <li><strong>新しい製品</strong> — 製品一覧上部の <span class="guide-chip"><i class="fa-solid fa-plus"></i> 製品登録</span> を押して、情報と箱絵を入力します。</li>
+                <li><strong>情報の修正</strong> — 製品名を押して詳細ポップアップを開き、<span class="guide-chip"><i class="fa-solid fa-pen-to-square"></i> 修正リクエスト</span> を押します。</li>
+                <li><strong>進行状況</strong> — <span class="guide-chip"><i class="fa-solid fa-clipboard-list"></i> リクエスト状況</span> で自分のリクエストの状態を確認します。</li>
+            </ul>
+            <div class="guide-status">
+                <span class="st st-pending">保留</span><span class="st-arrow">→</span>
+                <span class="st st-approved">承認</span><span class="st-or">または</span>
+                <span class="st st-rejected">却下</span>
+            </div>
+            <p class="guide-tip"><i class="fa-solid fa-lightbulb"></i> <strong>保留</strong>中のリクエストは詳細ポップアップから自分で取り消せます。却下されたリクエストは却下理由を確認できます。</p>
+        </section>
+
+        <section id="guide-mobile" class="guide-section">
+            <h3><span class="guide-num">8</span> スマートフォンで使う</h3>
+            <p>狭い画面では表が製品名と所有状況中心のシンプルな表示になり、検索欄ひとつで型式番号 · 製品名を探せます。
+                <strong>製品名を押すと詳細ポップアップ</strong>が開き、ログインしていればそこで購入情報も記録できます。</p>
+        </section>
+
+        <section class="guide-section guide-end">
+            <h3>ほかにご不明な点があれば</h3>
+            <p>左上の <i class="fa-solid fa-circle-question"></i> <strong>ガイド</strong> を押すと、いつでもこの案内をもう一度見られます。</p>
+            <div class="guide-links">
+                <a href="https://p.antop.ai/supports?project=gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-feedback">
+                    <i class="fa-solid fa-comment-dots"></i> フィードバックを送る
+                </a>
+                <a href="https://github.com/antop-dev/gunpla-list" target="_blank" rel="noopener noreferrer" class="gtm-guide-github">
+                    <i class="fa-brands fa-github"></i> GitHub
+                </a>
+                <a href="https://ko-fi.com/antop?hidefeed=true&amp;widget=true" target="_blank" rel="noopener noreferrer" class="gtm-guide-donate rainbow-text">
+                    <i class="fa-solid fa-mug-hot"></i> Donate
+                </a>
+            </div>
+        </section>
+</th:block>
+</html>

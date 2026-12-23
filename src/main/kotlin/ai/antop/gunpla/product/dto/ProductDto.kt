@@ -15,7 +15,12 @@ data class ProductResponseDto(
     val boxArtMediumUrl: String?,
     val boxArts: List<ProductBoxArtResponseDto> = emptyList(),
     val modelNumber: String?,
+    // 한국어 제품명 (원본 값 — 어드민 편집/요청 폼에서 사용)
     val name: String,
+    val nameEn: String? = null,
+    val nameJa: String? = null,
+    // 요청 언어(Locale)에 맞춰 고른 화면 표시용 제품명 — 사용자 화면은 이 값을 보여준다
+    val displayName: String = name,
     val productNo: String? = null,
     val jan: String? = null,
     val releaseYear: Int?,
@@ -38,6 +43,9 @@ data class ProductCreateRequestDto(
     val grade: String,
     val modelNumber: String?,
     val name: String,
+    // 영어/일본어 제품명 — 입력하지 않으면 null
+    val nameEn: String? = null,
+    val nameJa: String? = null,
     val productNo: String? = null,
     val jan: String? = null,
     val releaseYear: Int?,
@@ -54,6 +62,9 @@ data class ProductUpdateRequestDto(
     val grade: String,
     val modelNumber: String?,
     val name: String,
+    // 영어/일본어 제품명 — 입력하지 않으면 null
+    val nameEn: String? = null,
+    val nameJa: String? = null,
     val productNo: String? = null,
     val jan: String? = null,
     val releaseYear: Int?,
