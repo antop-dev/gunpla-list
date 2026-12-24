@@ -51,7 +51,20 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
     implementation("org.imgscalr:imgscalr-lib:4.2")
-    implementation("com.github.cage:cage:1.0")
+    // 어드민 로그인 캡챠 — 더하기 문제 이미지 (javax 서블릿 API 는 쓰지 않으므로 제외)
+    implementation("com.pig4cloud.plugin:captcha-core:2.2.5") { exclude(group = "javax.servlet", module = "javax.servlet-api") }
+    // 메뉴얼 조회 캐시
+    implementation("org.springframework.boot:spring-boot-starter-cache")
+    implementation("com.github.ben-manes.caffeine:caffeine")
+    // 메뉴얼 PDF 처리 (썸네일 렌더링·페이지 삭제·병합) 와 PDF 안의 JPEG2000 이미지 디코딩
+    implementation("org.apache.pdfbox:pdfbox:3.0.3") { exclude(group = "commons-logging", module = "commons-logging") }
+    implementation("com.github.jai-imageio:jai-imageio-jpeg2000:1.3.0")
+    // 데칼 번호·색상 AI 인식 (OpenAI GPT-4o mini)
+    implementation("com.openai:openai-java:5.12.1")
+    // 데칼 번호·위치 인식 ONNX 모델 추론
+    implementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
+    // 메뉴얼 RSS / Atom 피드
+    implementation("com.rometools:rome:2.1.0")
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.3")
     // 반다이 하비 사이트 누락 제품 스크래핑용 HTML 파서
     implementation("org.jsoup:jsoup:1.23.2")

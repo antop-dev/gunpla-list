@@ -299,12 +299,24 @@ body {
     font-size: 13px;
 }
 
-/* Captcha */
+/* Captcha — [이미지][입력칸] 한 줄, 줄 높이는 입력칸이 정하고 이미지는 그 높이에 맞춰 원본 비율(130x48)로 폭이 정해진다
+   이미지의 원래 높이(48px)가 줄 높이를 키우지 않도록 height 0 + min-height 100% 로 줄 높이만 따라가게 한다 (flex 로는 폭이 0 이 된다) */
+.captcha-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+}
+
+.captcha-row .form-control {
+    min-width: 0;
+}
+
 .captcha-img {
     display: block;
-    width: 100%;
-    height: 50px;
-    margin-top: 8px;
+    width: auto;
+    height: 0;
+    min-height: 100%;
+    aspect-ratio: 130 / 48;
     border: 1px solid var(--border);
     border-radius: 4px;
     background: #fff;
@@ -1229,4 +1241,191 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
+}
+
+/* ---- 제품 팝업: 연결된 메뉴얼 목록 (fragments/product-modal.html, 관리자 모드) ---- */
+.manual-link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.manual-link-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    font-size: 13px;
+}
+
+.manual-link-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.manual-link-name:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.manual-link-empty {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 메뉴얼 등급 / 미게시 표시 (제품 팝업 · 메뉴얼 선택 팝업 공용) */
+.manual-grade {
+    flex-shrink: 0;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.manual-unpublished {
+    flex-shrink: 0;
+    padding: 0 5px;
+    border: 1px solid var(--text-muted);
+    border-radius: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 16px;
+}
+
+/* ---- 메뉴얼 선택 팝업 (fragments/manual-picker.html) ---- */
+.manual-picker {
+    width: 720px;
+}
+
+.manual-picker .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.manual-picker-search {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.manual-picker-search select {
+    width: 110px;
+    flex-shrink: 0;
+}
+
+.manual-picker-search input {
+    flex: 1;
+    min-width: 0;
+}
+
+.manual-picker-results {
+    height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.manual-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.manual-picker-row:hover {
+    background: var(--bg-secondary);
+}
+
+.manual-picker-row.selected {
+    background: rgba(79, 142, 247, 0.15);
+}
+
+.manual-picker-row.selected > i {
+    color: var(--accent);
+}
+
+.manual-picker-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.manual-picker-pages {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.manual-picker-empty {
+    padding: 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.manual-picker-selected-title {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.manual-picker-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 90px;
+    overflow-y: auto;
+}
+
+.manual-picker-selected .manual-picker-empty {
+    padding: 4px 0;
+    text-align: left;
+}
+
+.manual-picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    font-size: 12px;
+}
+
+.manual-picker-chip-remove {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.manual-picker-chip-remove:hover {
+    color: var(--text-primary);
 }

@@ -241,6 +241,11 @@
         return true;
     };
 
+    // 제품에 연결된 메뉴얼의 뷰어 주소 (절대 URL) — 서버가 context-path 를 포함한 경로를 내려준다
+    function manualViewerUrls(p) {
+        return (p?.manuals || []).map(m => location.origin + m.url);
+    }
+
     function ManualRenderer() {}
     ManualRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('div');
@@ -251,7 +256,8 @@
     // 출처 컬럼과 동일 — 1개면 아이콘에 바로 링크, 2개 이상이면 아이콘 + 개수 버튼을 누르면 아래에 링크 선택 툴팁
     ManualRenderer.prototype.refresh = function (params) {
         const p = getProd(params.data);
-        const urls = p?.manualUrls || [];
+        // 연결된 메뉴얼은 메뉴얼 뷰어(/manuals/{id}) 로 연다 — safeUrl 이 http(s) 만 허용하므로 절대 주소로 바꾼다
+        const urls = manualViewerUrls(p);
         const gtmAttrs = `class="gtm-grid-manual" data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"`;
         if (!urls.length) {
             this.eGui.innerHTML = '';
@@ -974,7 +980,7 @@
         // 출처 → 매뉴얼 순으로 그리드와 같은 아이콘을 전부 나란히 건다 (여러 개면 아이콘 오른쪽 아래에 번호)
         const gtmAttrs = `data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"`;
         tableHtml += detailIconRow(t('field.source'), p?.sourceUrls, 'fa-link', `class="gtm-modal-detail-source" ${gtmAttrs}`);
-        tableHtml += detailIconRow(t('field.manual'), p?.manualUrls, 'fa-book-open', `class="gtm-modal-detail-manual" ${gtmAttrs}`);
+        tableHtml += detailIconRow(t('field.manual'), manualViewerUrls(p), 'fa-book-open', `class="gtm-modal-detail-manual" ${gtmAttrs}`);
         document.getElementById('detail-table').innerHTML = tableHtml;
 
         document.getElementById('modal-detail').classList.add('active');

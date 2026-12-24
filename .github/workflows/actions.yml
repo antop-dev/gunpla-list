@@ -75,12 +75,19 @@ jobs:
           MAIL_FROM                  : ${{ secrets.APP_MAIL_FROM }}
           MAIL_FROM_NAME             : ${{ secrets.APP_MAIL_FROM_NAME }}
           MAIL_REPLY_TO              : ${{ secrets.APP_MAIL_REPLY_TO }}
+          MANUAL_UPLOAD_DIR          : ${{ secrets.APP_MANUAL_UPLOAD_DIR }}
+          OPENAI_KEY                 : ${{ secrets.APP_OPENAI_KEY }}
+          ONNX_MODEL                 : ${{ secrets.APP_ONNX_MODEL }}
+          ONNX_LABELS                : ${{ secrets.APP_ONNX_LABELS }}
+          ONNX_DETECT_MODEL          : ${{ secrets.APP_ONNX_DETECT_MODEL }}
+          ONNX_THRESHOLD             : ${{ secrets.APP_ONNX_THRESHOLD }}
+          ONNX_DETECT_THRESHOLD      : ${{ secrets.APP_ONNX_DETECT_THRESHOLD }}
         with:
           host:     ${{ secrets.SSH_HOST }}
           port:     ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USERNAME }}
           password: ${{ secrets.SSH_PASSWORD }}
-          envs: DEPLOY_DIR,DB_PATH,BASE_URL,BOX_ART_ORIGINAL_DIRECTORY,BOX_ART_THUMBNAIL_DIRECTORY,BOX_ART_MEDIUM_DIRECTORY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,SHORTY_CLIENT_KEY,MAIL_HOST,MAIL_USERNAME,MAIL_PASSWORD,MAIL_FROM,MAIL_FROM_NAME,MAIL_REPLY_TO
+          envs: DEPLOY_DIR,DB_PATH,BASE_URL,BOX_ART_ORIGINAL_DIRECTORY,BOX_ART_THUMBNAIL_DIRECTORY,BOX_ART_MEDIUM_DIRECTORY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,SHORTY_CLIENT_KEY,MAIL_HOST,MAIL_USERNAME,MAIL_PASSWORD,MAIL_FROM,MAIL_FROM_NAME,MAIL_REPLY_TO,MANUAL_UPLOAD_DIR,OPENAI_KEY,ONNX_MODEL,ONNX_LABELS,ONNX_DETECT_MODEL,ONNX_THRESHOLD,ONNX_DETECT_THRESHOLD
           script: |
             PID_FILE="$DEPLOY_DIR/app.pid"
 
@@ -95,9 +102,13 @@ jobs:
               rm -f "$PID_FILE"
             fi
 
+            # 임계값 시크릿이 비어 있으면 application.yml 기본값을 쓰도록 변수를 지운다
+            [ -z "$ONNX_THRESHOLD" ] && unset ONNX_THRESHOLD
+            [ -z "$ONNX_DETECT_THRESHOLD" ] && unset ONNX_DETECT_THRESHOLD
+
             # 새 프로세스 시작
             nohup java -jar \
-              -Xmx512m -Xlog:gc -Djava.security.egd=file:/dev/urandom \
+              -Xmx2048m -Xlog:gc -Djava.security.egd=file:/dev/urandom \
               -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=$DEPLOY_DIR/heapdump.hprof -XX:+ExitOnOutOfMemoryError \
               "$DEPLOY_DIR/app.jar" \
               --spring.profiles.active=prd \

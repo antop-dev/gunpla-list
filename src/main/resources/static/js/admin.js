@@ -113,8 +113,9 @@
     };
     ManualRenderer.prototype.getGui = function () { return this.eGui; };
     // 매뉴얼이 여러 개인 제품이 있어 앞의 2개까지 아이콘으로 걸고 아래첨자로 번호를 매긴다 (전체는 수정 팝업에서 확인)
+    // 연결된 메뉴얼은 메뉴얼 관리 편집 화면으로 연다
     ManualRenderer.prototype.refresh = function (params) {
-        const all = params.data.manualUrls || [];
+        const all = (params.data.manuals || []).map(m => location.origin + _url('/admin/manuals/' + encodeURIComponent(m.id)));
         const urls = all.slice(0, MANUAL_LIMIT);
         this.eGui.innerHTML = urls
             .map((url, i) => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer"
@@ -241,7 +242,7 @@
                 cellStyle: centerStyle,
             },
             {
-                field: 'manualUrls', headerName: '매뉴얼',
+                colId: 'manuals', headerName: '매뉴얼',
                 cellRenderer: ManualRenderer, width: 80, resizable: false, sortable: false, filter: false,
                 cellStyle: centerStyle,
             },

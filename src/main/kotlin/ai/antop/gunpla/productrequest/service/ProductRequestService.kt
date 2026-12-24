@@ -189,7 +189,6 @@ class ProductRequestService(
                                 releaseMonth = request.releaseMonth,
                                 currency = request.currency,
                                 price = request.price,
-                                manualUrls = request.manualUrls,
                                 sourceUrls = request.sourceUrls,
                                 series = request.series,
                                 categoryId = request.categoryId,
@@ -213,7 +212,8 @@ class ProductRequestService(
                                 releaseMonth = request.releaseMonth,
                                 currency = request.currency,
                                 price = request.price,
-                                manualUrls = request.manualUrls,
+                                // 요청의 메뉴얼 URL 은 참고용이라 제품에 반영하지 않는다 — 제품의 메뉴얼 연결은 그대로 유지
+                                manualIds = null,
                                 sourceUrls = request.sourceUrls,
                                 series = request.series,
                                 categoryId = request.categoryId,
@@ -365,7 +365,8 @@ class ProductRequestService(
             releaseMonth = releaseMonth,
             currency = currency,
             price = price,
-            manualUrls = manualUrls,
+            // 제품의 메뉴얼은 메뉴얼 관리에서 연결하므로 URL 이 없다 (요청의 메뉴얼 URL 은 참고용)
+            manualUrls = emptyList(),
             sourceUrls = sourceUrls,
             series = series,
             category = categoryDto(categoryId),

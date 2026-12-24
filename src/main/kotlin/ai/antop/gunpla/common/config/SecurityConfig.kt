@@ -59,7 +59,7 @@ class SecurityConfig(
     @Order(1)
     fun adminSecurityFilterChain(
         http: HttpSecurity,
-        cageProperties: CageProperties,
+        captchaProperties: CaptchaProperties,
     ): SecurityFilterChain {
         http
             .securityMatcher("/admin", "/admin/**", "/api/admin/**")
@@ -69,7 +69,7 @@ class SecurityConfig(
             .authorizeHttpRequests {
                 it.requestMatchers("/admin/login", "/admin/captcha").permitAll()
                 it.anyRequest().hasRole("ADMIN")
-            }.addFilterBefore(CaptchaFilter(cageProperties), UsernamePasswordAuthenticationFilter::class.java)
+            }.addFilterBefore(CaptchaFilter(captchaProperties), UsernamePasswordAuthenticationFilter::class.java)
             .formLogin {
                 it.loginPage(ADMIN_LOGIN_URL)
                 it.loginProcessingUrl(ADMIN_LOGIN_URL)

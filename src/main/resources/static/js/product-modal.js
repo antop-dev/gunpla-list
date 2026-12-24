@@ -70,6 +70,10 @@ const ProductModal = (function () {
         document.querySelectorAll('#form-product .admin-only-field').forEach(el => {
             el.style.display = isAdminMode() ? '' : 'none';
         });
+        // 메뉴얼 URL 은 제품 요청에만 남는 참고용 항목이라 관리자 모드에서는 숨긴다 (관리자는 메뉴얼을 검색해서 연결)
+        document.querySelectorAll('#form-product .non-admin-field').forEach(el => {
+            el.style.display = isAdminMode() ? 'none' : '';
+        });
     }
 
     function refreshCategories(categories) {
@@ -268,6 +272,70 @@ const ProductModal = (function () {
         btnApprove.querySelector('i').className = busy ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 
+    // ---- 메뉴얼 연결 (관리자 모드 — 메뉴얼 관리에 등록된 메뉴얼을 검색 팝업에서 골라 연결) ----
+
+    // 연결할 메뉴얼 [{ id, grade, modelNumber, productName, published }] — 화면에 보이는 순서가 곧 저장 순서다
+    let selectedManuals = [];
+
+    function renderManualLinks() {
+        const list = document.getElementById('manual-link-list');
+        if (!list) return;
+        if (!selectedManuals.length) {
+            list.innerHTML = `<div class="manual-link-empty">${t('productModal.manual.empty')}</div>`;
+            return;
+        }
+        list.innerHTML = selectedManuals.map(m => `
+            <div class="manual-link-row" data-id="${escHtml(m.id)}">
+                <span class="url-drag-handle manual-link-handle" title="끌어서 순서 변경"><i class="fa-solid fa-grip-vertical"></i></span>
+                <span class="manual-grade">${escHtml(m.grade)}</span>
+                ${m.published ? '' : '<span class="manual-unpublished">미게시</span>'}
+                <a class="manual-link-name" href="${escHtml(_url('/admin/manuals/' + encodeURIComponent(m.id)))}" target="_blank" rel="noopener"
+                   title="메뉴얼 관리에서 열기">${escHtml([m.modelNumber, m.productName].filter(Boolean).join(' '))}</a>
+                <button type="button" class="btn btn-ghost btn-sm manual-link-remove" data-id="${escHtml(m.id)}" aria-label="연결 해제">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>`).join('');
+    }
+
+    function setSelectedManuals(manuals) {
+        selectedManuals = (manuals || []).map(m => ({
+            id: m.id, grade: m.grade, modelNumber: m.modelNumber, productName: m.productName, published: m.published,
+        }));
+        renderManualLinks();
+    }
+
+    // 끌어서 바뀐 DOM 순서를 selectedManuals 에 반영한다
+    function syncManualOrderFromDom() {
+        const order = [...document.querySelectorAll('#manual-link-list .manual-link-row')].map(row => row.dataset.id);
+        selectedManuals.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    }
+
+    function bindManualLinks() {
+        const list = document.getElementById('manual-link-list');
+        const btn = document.getElementById('btn-manual-select');
+        if (!list || !btn) return;
+        list.addEventListener('click', e => {
+            const remove = e.target.closest('.manual-link-remove');
+            if (!remove) return;
+            selectedManuals = selectedManuals.filter(m => m.id !== remove.dataset.id);
+            renderManualLinks();
+        });
+        if (typeof Sortable !== 'undefined') {
+            Sortable.create(list, {
+                handle: '.manual-link-handle',
+                draggable: '.manual-link-row',
+                animation: 150,
+                ghostClass: 'url-row-ghost',
+                onEnd: syncManualOrderFromDom,
+            });
+        }
+        // 검색 팝업(ManualPicker)은 관리자 화면에서만 불러온다
+        btn.addEventListener('click', () => {
+            if (typeof ManualPicker === 'undefined') return;
+            ManualPicker.open(selectedManuals, setSelectedManuals);
+        });
+    }
+
     // ---- URL 목록 입력 (매뉴얼 / 출처 — 여러 개 등록 가능, 관리자는 손잡이를 끌어서 순서를 바꿀 수 있다) ----
 
     const URL_LISTS = ['manual-url-list', 'source-url-list'];
@@ -355,6 +423,7 @@ const ProductModal = (function () {
         document.getElementById('field-currency').value = 'JPY';
         renderUrlList('manual-url-list', []);
         renderUrlList('source-url-list', []);
+        setSelectedManuals([]);
         document.getElementById('selected-categories').innerHTML = '';
         boxArtItems = [];
         removedBoxArtIds = [];
@@ -376,6 +445,7 @@ const ProductModal = (function () {
         document.getElementById('field-price').value = p.price != null ? p.price : '';
         renderUrlList('manual-url-list', p.manualUrls || []);
         renderUrlList('source-url-list', p.sourceUrls || []);
+        setSelectedManuals(p.manuals || []);
         document.getElementById('field-series').value = p.series || '';
 
         const container = document.getElementById('selected-categories');
@@ -587,6 +657,9 @@ const ProductModal = (function () {
         };
         // 품번 / JAN / 영어·일본어 제품명은 관리자 저장에만 보낸다 (요청 모드의 변경 여부 비교에도 포함하지 않음)
         if (isAdminMode()) {
+            // 관리자는 메뉴얼 URL 대신 메뉴얼을 연결한다 (선택 순서대로)
+            delete body.manualUrls;
+            body.manualIds = selectedManuals.map(m => m.id);
             body.nameEn = document.getElementById('field-name-en').value.trim() || null;
             body.nameJa = document.getElementById('field-name-ja').value.trim() || null;
             body.productNo = document.getElementById('field-product-no').value.trim() || null;
@@ -785,6 +858,7 @@ const ProductModal = (function () {
         document.getElementById('btn-product-cancel').addEventListener('click', close);
         document.getElementById('modal-product-close').addEventListener('click', close);
         document.getElementById('btn-manual-add').addEventListener('click', () => addUrlRow('manual-url-list'));
+        bindManualLinks();
         document.getElementById('btn-source-add').addEventListener('click', () => addUrlRow('source-url-list'));
         bindUrlListSort();
 

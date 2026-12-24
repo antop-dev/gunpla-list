@@ -46,8 +46,9 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 15MB
-      max-request-size: 15MB
+      # 메뉴얼 PDF 업로드를 위해 50MB 까지 허용
+      max-file-size: 50MB
+      max-request-size: 50MB
 
   mail:
     # SMTP 서버. 비어 있으면 신규 판매제품 알림 메일 발송을 건너뛴다(운영 값은 배포 워크플로가 준다)
@@ -92,12 +93,24 @@ app:
     from: ${MAIL_FROM:}
     from-name: ${MAIL_FROM_NAME:}
     reply-to: ${MAIL_REPLY_TO:}
+  manual:
+    # 메뉴얼 PDF·썸네일 저장 디렉터리
+    upload-dir: ${MANUAL_UPLOAD_DIR:./data/manual}
+    # 데칼 번호/색상 AI 인식용 OpenAI API 키 — 비어 있으면 AI 인식 버튼을 숨긴다
+    open-ai-key: ${OPENAI_KEY:}
+    # 데칼 인식 ONNX 모델 — 경로가 비어 있으면 해당 기능을 끈다
+    onnx:
+      model: ${ONNX_MODEL:}
+      labels: ${ONNX_LABELS:}
+      threshold: ${ONNX_THRESHOLD:0.9}
+      detect-model: ${ONNX_DETECT_MODEL:}
+      detect-threshold: ${ONNX_DETECT_THRESHOLD:0.3}
   admin:
     # 기본 어드민 비밀번호(admin123)를 교체할 값. 비어 있으면 난수를 만들어 시작 로그에 한 번 출력한다
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
 
-cage:
-  session-key: ${CAGE_SESSION_KEY:CAGE_TOKEN}
+captcha:
+  session-key: ${CAPTCHA_SESSION_KEY:CAPTCHA_ANSWER}
 
 # 단축 URL 서비스 — 값이 비어 있으면 단축 없이 원본 URL 을 그대로 저장한다
 shorty:

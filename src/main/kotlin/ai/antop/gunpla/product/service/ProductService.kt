@@ -11,10 +11,12 @@ import ai.antop.gunpla.common.util.ImageUtils
 import ai.antop.gunpla.common.util.UrlUtils
 import ai.antop.gunpla.product.dto.ProductBoxArtResponseDto
 import ai.antop.gunpla.product.dto.ProductCreateRequestDto
+import ai.antop.gunpla.product.dto.ProductManualDto
 import ai.antop.gunpla.product.dto.ProductResponseDto
 import ai.antop.gunpla.product.dto.ProductUpdateRequestDto
 import ai.antop.gunpla.product.entity.Product
 import ai.antop.gunpla.product.entity.ProductBoxArt
+import ai.antop.gunpla.product.entity.ProductManual
 import ai.antop.gunpla.product.repository.ProductBoxArtRepository
 import ai.antop.gunpla.product.repository.ProductRepository
 import ai.antop.gunpla.variation.repository.VariationNodeRepository
@@ -49,6 +51,7 @@ class ProductService(
     private val appProperties: AppProperties,
     private val urlShortenerService: UrlShortenerService,
     private val variationNodeRepository: VariationNodeRepository,
+    private val productManualService: ProductManualService,
     // context-path 는 nginx 리버스 프록시 하위 경로 지원을 위해 박스아트 URL 앞에 붙임
     @Value("\${server.servlet.context-path:}") private val contextPath: String,
 ) {
@@ -74,7 +77,8 @@ class ProductService(
                 maxReleaseYear = now?.year,
                 maxReleaseMonth = now?.monthValue,
             )
-        return toDtos(products)
+        // 사용자 화면용이므로 공개된 메뉴얼만 보여준다
+        return toDtos(products, onlyPublishedManuals = true)
     }
 
     // 어드민 제품 관리 목록 — 검색 조건과 정렬을 서버에서 처리한다 (논리 삭제 제외)
@@ -121,9 +125,12 @@ class ProductService(
                     sub.select(boxArt.get("id")).where(cb.equal(boxArt.get<Long>("productId"), root.get<Long>("id")))
                     predicates += if (it) cb.exists(sub) else cb.not(cb.exists(sub))
                 }
-                // 매뉴얼이 없으면 컨버터가 null 로 저장한다
+                // 메뉴얼 연결(product_manual) 유무
                 hasManual?.let {
-                    predicates += if (it) cb.isNotNull(root.get<Any>("manualUrls")) else cb.isNull(root.get<Any>("manualUrls"))
+                    val sub = query.subquery(String::class.java)
+                    val productManual = sub.from(ProductManual::class.java)
+                    sub.select(productManual.get("id")).where(cb.equal(productManual.get<Long>("productId"), root.get<Long>("id")))
+                    predicates += if (it) cb.exists(sub) else cb.not(cb.exists(sub))
                 }
                 cb.and(*predicates.toTypedArray())
             }
@@ -143,7 +150,10 @@ class ProductService(
     }
 
     // 카테고리 조회를 N+1 없이 처리하기 위해 productId 기준 Map 으로 일괄 조회
-    private fun toDtos(products: List<Product>): List<ProductResponseDto> {
+    private fun toDtos(
+        products: List<Product>,
+        onlyPublishedManuals: Boolean = false,
+    ): List<ProductResponseDto> {
         val categoryIds = products.mapNotNull { it.categoryId }.distinct()
         val categoryMap =
             if (categoryIds.isNotEmpty()) {
@@ -155,8 +165,15 @@ class ProductService(
         val variationIdMap = variationNodeRepository.findAll().associate { it.productId to it.variationId }
         // 박스아트도 같은 이유로 전체를 읽어 제품별로 묶는다 (정렬 순서 유지)
         val boxArtMap = productBoxArtRepository.findAllByOrderBySortOrderAscIdAsc().groupBy { it.productId }
+        // 메뉴얼 연결도 같은 이유로 전체를 읽어 제품별로 묶는다 (연결 순서 유지)
+        val manualMap = productManualService.getAllManualMap(onlyPublishedManuals)
         return products.map {
-            it.toDto(categoryMap[it.categoryId]?.toDto(), variationIdMap[it.id], boxArtMap[it.id].orEmpty())
+            it.toDto(
+                categoryMap[it.categoryId]?.toDto(),
+                variationIdMap[it.id],
+                boxArtMap[it.id].orEmpty(),
+                manualMap[it.id].orEmpty(),
+            )
         }
     }
 
@@ -174,8 +191,14 @@ class ProductService(
             }
         val variationIdMap = variationNodeRepository.findAllByProductIdIn(ids).associate { it.productId to it.variationId }
         val boxArtMap = productBoxArtRepository.findAllByProductIdInOrderBySortOrderAscIdAsc(ids).groupBy { it.productId }
+        val manualMap = productManualService.getManualMap(ids)
         return products.map {
-            it.toDto(categoryMap[it.categoryId]?.toDto(), variationIdMap[it.id], boxArtMap[it.id].orEmpty())
+            it.toDto(
+                categoryMap[it.categoryId]?.toDto(),
+                variationIdMap[it.id],
+                boxArtMap[it.id].orEmpty(),
+                manualMap[it.id].orEmpty(),
+            )
         }
     }
 
@@ -183,7 +206,6 @@ class ProductService(
     fun create(request: ProductCreateRequestDto): ProductResponseDto {
         if (request.name.isBlank()) throw BadRequestException("Product name is required")
         UrlUtils.requireHttpUrls(request.sourceUrls, "출처 URL")
-        UrlUtils.requireHttpUrls(request.manualUrls, "메뉴얼 URL")
         val product =
             Product(
                 grade = request.grade,
@@ -197,13 +219,13 @@ class ProductService(
                 releaseMonth = request.releaseMonth,
                 currency = request.currency?.takeIf { it.isNotBlank() },
                 price = request.price,
-                // 메뉴얼/출처 URL 은 Shorty 짧은 URL 로 변환해서 저장한다
-                manualUrls = shortenAll(request.manualUrls),
+                // 출처 URL 은 Shorty 짧은 URL 로 변환해서 저장한다
                 sourceUrls = shortenAll(request.sourceUrls),
                 series = request.series?.takeIf { it.isNotBlank() },
                 categoryId = request.categoryId,
             )
         val saved = productRepository.save(product)
+        productManualService.replaceManuals(saved.id!!, request.manualIds)
         val category = saved.categoryId?.let { categoryRepository.findById(it).orElse(null) }
         return saved.toDto(category?.toDto())
     }
@@ -215,7 +237,6 @@ class ProductService(
     ): ProductResponseDto {
         val product = productRepository.findById(id).orElseThrow { NotFoundException("Product not found: $id") }
         UrlUtils.requireHttpUrls(request.sourceUrls, "출처 URL")
-        UrlUtils.requireHttpUrls(request.manualUrls, "메뉴얼 URL")
         product.grade = request.grade
         product.modelNumber = request.modelNumber?.takeIf { it.isNotBlank() }
         product.name = request.name
@@ -227,10 +248,10 @@ class ProductService(
         product.releaseMonth = request.releaseMonth
         product.currency = request.currency?.takeIf { it.isNotBlank() }
         product.price = request.price
-        // 메뉴얼/출처 URL 은 Shorty 짧은 URL 로 변환해서 저장한다
+        // 출처 URL 은 Shorty 짧은 URL 로 변환해서 저장한다
         // (이미 단축된 값이면 UrlShortenerService 가 Shorty 호출 없이 그대로 돌려주므로 중복 단축은 발생하지 않는다)
-        product.manualUrls = shortenAll(request.manualUrls)
         product.sourceUrls = shortenAll(request.sourceUrls)
+        request.manualIds?.let { productManualService.replaceManuals(id, it) }
         product.series = request.series?.takeIf { it.isNotBlank() }
         product.categoryId = request.categoryId
         val category = product.categoryId?.let { categoryRepository.findById(it).orElse(null) }
@@ -535,6 +556,7 @@ class ProductService(
         category: CategoryResponseDto?,
         variationId: String? = variationNodeRepository.findFirstByProductId(id!!)?.variationId,
         boxArts: List<ProductBoxArt> = productBoxArtRepository.findAllByProductIdOrderBySortOrderAscIdAsc(id!!),
+        manuals: List<ProductManualDto> = productManualService.getManuals(id!!),
     ) = ProductResponseDto(
         id = id!!,
         grade = grade,
@@ -553,7 +575,7 @@ class ProductService(
         releaseMonth = releaseMonth,
         currency = currency,
         price = price,
-        manualUrls = manualUrls,
+        manuals = manuals,
         sourceUrls = sourceUrls,
         series = series,
         category = category,

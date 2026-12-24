@@ -27,8 +27,8 @@ data class ProductResponseDto(
     val releaseMonth: Int?,
     val currency: String?,
     val price: Long?,
-    // 매뉴얼이 여러 개인 제품이 있어 항상 목록으로 다룬다 (DB 컬럼에만 개행으로 합쳐 저장)
-    val manualUrls: List<String>,
+    // 연결된 메뉴얼 (연결 순서대로) — 사용자 화면 조회에서는 공개 메뉴얼만 담는다
+    val manuals: List<ProductManualDto> = emptyList(),
     val sourceUrls: List<String>,
     val series: String?,
     val category: CategoryResponseDto?,
@@ -52,7 +52,8 @@ data class ProductCreateRequestDto(
     val releaseMonth: Int?,
     val currency: String?,
     val price: Long?,
-    val manualUrls: List<String> = emptyList(),
+    // 연결할 메뉴얼 id 목록 (보여줄 순서대로)
+    val manualIds: List<String> = emptyList(),
     val sourceUrls: List<String> = emptyList(),
     val series: String? = null,
     val categoryId: Long? = null,
@@ -71,7 +72,8 @@ data class ProductUpdateRequestDto(
     val releaseMonth: Int?,
     val currency: String?,
     val price: Long?,
-    val manualUrls: List<String> = emptyList(),
+    // 연결할 메뉴얼 id 목록 (보여줄 순서대로) — null 이면 기존 연결을 그대로 둔다
+    val manualIds: List<String>? = null,
     val sourceUrls: List<String> = emptyList(),
     val series: String? = null,
     val categoryId: Long? = null,

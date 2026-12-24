@@ -19,3 +19,7 @@ class BadRequestException(
 class UnauthorizedException(
     message: String = "Unauthorized",
 ) : ApiException(HttpStatus.UNAUTHORIZED, message)
+
+class ForbiddenException(
+    message: String = "Forbidden",
+) : ApiException(HttpStatus.FORBIDDEN, message)

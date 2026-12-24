@@ -14,7 +14,8 @@
 | Security | Spring Security + Google OAuth2 |
 | Template | Thymeleaf |
 | Frontend | AG Grid Community, Font Awesome |
-| CAPTCHA | Cage 1.0 (Gimpy 스타일) |
+| CAPTCHA | pig4cloud captcha-core 2.2.5 (덧셈 문제) |
+| PDF / AI | PDFBox 3, ONNX Runtime, OpenAI (데칼 인식) |
 | Build | Gradle (Kotlin DSL), ktlint |
 
 ## 주요 기능
@@ -27,12 +28,15 @@
 - 로그인 후 구매일시 / 구매처 / 구매가격 / 데칼 기록
 - 제품 상세 팝업 (박스아트, 매뉴얼 링크 등)
 - 박스아트 이미지 라이트박스
+- **메뉴얼 뷰어** (`/manuals`, `/manuals/{id}`) — 공개된 메뉴얼 PDF 를 보며 데칼 번호 위치를 마커로 확인 (제품 목록의 매뉴얼 아이콘으로 이동)
 
 ### 관리자 페이지 (`/admin`)
 - ID / 비밀번호 + **CAPTCHA 이미지 인증** 로그인 (별도 세션)
 - 제품 등록 / 수정 / 삭제 (소프트 딜리트)
 - 박스아트 이미지 업로드 또는 URL로 등록 (썸네일 자동 생성)
 - 카테고리 관리 (이름, 색상, 정렬 순서)
+- **메뉴얼 관리** (`/admin/manuals`) — 메뉴얼 PDF 등록(파일 / URL / 반다이 메뉴얼 번호) · 수정 · 삭제 · 게시, 페이지 삭제, 데칼 위치·번호·색상·모양 입력 (AI / ONNX 인식 지원)
+- 제품 수정 팝업에서 등록된 메뉴얼을 검색 팝업으로 골라 여러 개 연결
 - **제품 출시 정보** (`/admin/product-release-info`) — gunpla.fyi, 반다이 하비 글로벌(global.bandai-hobby.net) 발매 스케줄을 스크래핑해 등급별 제품 출시 정보를 보여줌 (일반 HTTP 클라이언트로 수집, 브라우저 자동화 불필요). 항목을 "확인완료"로 표시하면 해시로 저장되어 다음 조회 때도 확인 상태 유지, 그대로 제품 등록 팝업에 이어서 사용 가능
 
 ## 프로젝트 구조
@@ -47,10 +51,12 @@ src/main/kotlin/ai/antop/gunpla/
 │   └── service/
 ├── category/         # 카테고리
 ├── common/
-│   ├── config/       # SecurityConfig, AppProperties, CageConfig, CageProperties, WebMvcConfig
+│   ├── cache/        # CacheName (Spring Cache 캐시 이름)
+│   ├── config/       # SecurityConfig, AppProperties, CaptchaProperties, CacheConfig, WebMvcConfig
 │   ├── exception/
 │   └── util/
-├── product/          # 제품
+├── manual/           # 메뉴얼(PDF)·데칼 (gunpla-decal 통합) — 관리자 메뉴얼 관리, 사용자 메뉴얼 뷰어
+├── product/          # 제품 (제품 ↔ 메뉴얼 N:M 연결: product_manual)
 ├── productrelease/   # 제품 출시 정보 (gunpla.fyi + 반다이 하비 글로벌 스크래핑)
 │   └── service/       # ProductScraperService(인터페이스), GunplaFyiScraperService, BandaiScheduleScraperService
 └── user/             # 사용자 계정, 보유 제품
@@ -69,27 +75,33 @@ src/main/kotlin/ai/antop/gunpla/
 | `BOX_ART_ORIGINAL_DIRECTORY` | 박스아트 원본 저장 경로 | `./data/boxart/original` |
 | `BOX_ART_THUMBNAIL_DIRECTORY` | 박스아트 썸네일 저장 경로 | `./data/boxart/thumbnail` |
 | `BOX_ART_MEDIUM_DIRECTORY` | 박스아트 중간 크기(가로 400px) 저장 경로 | `./data/boxart/medium` |
-| `CAGE_SESSION_KEY` | CAPTCHA 토큰 세션 키 이름 | `CAGE_TOKEN` |
+| `CAPTCHA_SESSION_KEY` | CAPTCHA 정답 세션 키 이름 | `CAPTCHA_ANSWER` |
+| `MANUAL_UPLOAD_DIR` | 메뉴얼 PDF·썸네일 저장 경로 | `./data/manual` |
+| `OPENAI_KEY` | 데칼 번호/색상 AI 인식용 OpenAI API 키 (비우면 AI 버튼 숨김) | - |
+| `ONNX_MODEL` / `ONNX_LABELS` | 데칼 번호·모양 분류 ONNX 모델 / 레이블 JSON 경로 (비우면 비활성) | - |
+| `ONNX_THRESHOLD` | 분류 신뢰도 임계값 | `0.9` |
+| `ONNX_DETECT_MODEL` | 데칼 위치 탐지 ONNX 모델 경로 (비우면 '찾기' 비활성) | - |
+| `ONNX_DETECT_THRESHOLD` | 탐지 신뢰도 임계값 | `0.3` |
 
 ## CAPTCHA 동작 방식
 
-관리자 로그인 폼에는 [Cage](https://github.com/akiraly/cage) 라이브러리 기반 이미지 CAPTCHA가 적용되어 있습니다.
+관리자 로그인 폼에는 [captcha-core](https://github.com/pig-mesh/easy-captcha) (pig4cloud) 라이브러리 기반 덧셈 문제 이미지 CAPTCHA가 적용되어 있습니다.
 
 ```
 GET /admin/captcha
-  → Cage 로 이미지 생성 (GCage / Gimpy 스타일, jpeg)
-  → 생성된 토큰을 세션(CAGE_SESSION_KEY)에 저장
+  → ArithmeticCaptcha 로 덧셈 문제 이미지 생성 (예: 3+5=?, png)
+  → 정답을 세션(CAPTCHA_SESSION_KEY)에 저장
   → 이미지 반환 (Cache-Control: no-cache)
 
 POST /admin/login
   → CaptchaFilter (UsernamePasswordAuthenticationFilter 앞에서 실행)
-  → 세션 토큰 vs 입력값 대소문자 무시 비교
-  → 불일치: /admin/login?captchaError 리다이렉트 (세션 토큰 즉시 삭제)
+  → 세션 정답 vs 입력값 비교
+  → 불일치: /admin/login?captchaError 리다이렉트 (세션 정답 즉시 삭제)
   → 일치:  Spring Security 자격증명 검증으로 진행
 ```
 
 - 로그인 폼에서 CAPTCHA 이미지를 클릭하면 새 이미지를 요청합니다.
-- `?error` — 아이디/비밀번호 오류, `?captchaError` — 보안 코드 오류로 에러를 구분합니다.
+- `?error` — 아이디/비밀번호 오류, `?captchaError` — 덧셈 결과 오류로 에러를 구분합니다.
 
 ## 실행
 

@@ -12,7 +12,31 @@ data class AppProperties(
     val ga4: String?,
     /** Google Tag Manager ID (application.yml에서 설정, 미설정 시 GTM 비활성) */
     val gtmId: String?,
+    val manual: ManualProperties = ManualProperties(),
 ) {
+    // 메뉴얼(PDF)·데칼 기능 설정
+    data class ManualProperties(
+        // PDF·썸네일 저장 디렉터리 — 상대경로면 JVM 실행 디렉토리 기준으로 해석됨
+        val uploadDir: String = "./data/manual",
+        // OpenAI API 키 — 비어 있으면 데칼 번호/색상 AI 인식 버튼을 숨긴다
+        val openAiKey: String? = null,
+        // ONNX 모델 설정 — 비어 있으면 ONNX 인식 기능을 끈다
+        val onnx: OnnxProperties = OnnxProperties(),
+    )
+
+    data class OnnxProperties(
+        // 데칼 번호·모양 분류 모델 파일 경로
+        val model: String? = null,
+        // 분류 모델 클래스 레이블 JSON 파일 경로
+        val labels: String? = null,
+        // 분류 신뢰도 임계값 — 최대 확률이 이 값 미만이면 인식 실패로 본다
+        val threshold: Double = 0.9,
+        // 데칼 위치 탐지 모델 파일 경로 — 비어 있으면 '찾기' 기능을 끈다
+        val detectModel: String? = null,
+        // 탐지 신뢰도 임계값 — 히트맵 봉우리 값이 이 값 미만이면 후보에서 제외
+        val detectThreshold: Double = 0.3,
+    )
+
     // 박스아트 파일 저장 경로 — 상대경로면 JVM 실행 디렉토리 기준으로 해석됨
     data class BoxArtProperties(
         val originalDirectory: String = "./data/boxart/original",

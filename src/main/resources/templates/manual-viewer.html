@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <meta name="context-path" th:content="@{/}">
+  <title th:text="${manual != null} ? (${manual.productName} + ' | ' + #{manualViewer.site.title}) : #{manualViewer.site.title}">Gundam Manual</title>
+  <meta name="description" th:content="${manual != null} ? (${manual.grade + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" th:content="${manual != null} ? (${manual.productName} + ' | ' + #{manualViewer.site.title}) : #{manualViewer.site.title}">
+  <meta property="og:description" th:content="${manual != null} ? (${manual.grade + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
+  <meta property="og:url" th:content="${manual != null} ? ${baseUrl + '/manuals/' + manual.id} : ${baseUrl + '/manuals'}">
+  <link rel="canonical" th:href="${manual != null} ? ${baseUrl + '/manuals/' + manual.id} : ${baseUrl + '/manuals'}">
+  <script id="json-ld" type="application/ld+json" th:utext="${jsonLd}"></script>
+  <link rel="alternate" type="application/rss+xml" title="RSS Feed" th:href="${baseUrl + '/manuals/rss.xml'}">
+  <link rel="alternate" type="application/atom+xml" title="Atom Feed" th:href="${baseUrl + '/manuals/atom.xml'}">
+  <link rel="icon" type="image/png" sizes="192x192" th:href="@{/favicon/android-icon-192x192.png}">
+  <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
+  <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
+  <link rel="shortcut icon" th:href="@{/favicon/favicon.ico}">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
+  <script th:src="@{/vendor/tailwind/tailwind.min.js}"></script>
+  <script th:src="@{/vendor/pdfjs/pdf.min.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/manual.css}">
+  <th:block th:if="${not #strings.isEmpty(ga4)}">
+    <script th:src="@{https://www.googletagmanager.com/gtag/js(id=${ga4})}" async="async"></script>
+    <script th:inline="javascript">
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', /*[[${ga4}]]*/ '');
+    </script>
+  </th:block>
+  <th:block th:if="${not #strings.isEmpty(gtmId)}">
+    <!-- Google Tag Manager -->
+    <script th:inline="javascript">
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',/*[[${gtmId}]]*/ '');
+    </script>
+    <!-- End Google Tag Manager -->
+  </th:block>
+</head>
+<body class="page-viewer flex bg-gray-900">
+<th:block th:if="${not #strings.isEmpty(gtmId)}">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript th:inline="text"><iframe th:src="'https://www.googletagmanager.com/ns.html?id=' + ${gtmId}"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+</th:block>
+
+<!-- ── 왼쪽 사이드바 ── -->
+<aside id="sidebar" aria-labelledby="왼쪽 사이드바"
+  class="flex-shrink-0 bg-gray-900 text-white flex flex-col"
+  style="width:250px;">
+
+  <!-- 헤더 -->
+  <div id="sb-header" class="flex items-center gap-2 px-2 bg-gray-800 border-b border-gray-700 flex-shrink-0" style="height:48px;">
+    <button id="sb-toggle"
+      class="gtm-sidebar-toggle flex-shrink-0 w-8 h-8 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white"
+      th:title="#{manualViewer.sidebar.collapse}">
+      <i class="fas fa-angles-left text-sm"></i>
+    </button>
+    <span id="sb-title" class="font-bold text-sm whitespace-nowrap flex-1" th:text="#{manualViewer.site.title}">Gundam Manual</span>
+    <a th:href="@{/}"
+      class="gtm-manual-home flex-shrink-0 w-8 h-8 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white"
+      th:title="#{manualViewer.home}">
+      <i class="fas fa-house text-xs"></i>
+    </a>
+    <button id="sb-refresh"
+      class="gtm-manual-refresh flex-shrink-0 w-8 h-8 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white"
+      th:title="#{manualViewer.sidebar.refresh}">
+      <i class="fas fa-rotate-right text-xs"></i>
+    </button>
+  </div>
+
+  <!-- 펼쳤을 때: 검색 + 전체 목록 -->
+  <div id="sb-content" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+    <!-- 검색 -->
+    <div class="px-2 py-1.5 border-b border-gray-500 flex-shrink-0">
+      <div class="flex items-center gap-1 bg-gray-700 rounded px-2 py-1">
+        <i class="fas fa-magnifying-glass text-gray-500 text-xs"></i>
+        <input id="manual-search" type="text" th:placeholder="#{manualViewer.manual.search.placeholder}" autocomplete="off" th:attr="aria-label=#{manualViewer.manual.search.aria}"
+          class="flex-1 bg-transparent text-xs outline-none text-gray-300 placeholder-gray-500">
+      </div>
+    </div>
+    <div id="manual-list" class="flex-1 overflow-y-auto p-1.5">
+      <p class="text-gray-500 text-xs p-2" th:text="#{manualViewer.manual.loading}">Loading…</p>
+    </div>
+  </div>
+
+  <!-- GitHub + 의견 링크 (펼침) -->
+  <div id="sb-github" class="flex-shrink-0 border-t border-gray-500 px-2 py-2 flex justify-evenly">
+    <a href="https://github.com/antop-dev/gunpla-decal" target="_blank" rel="noopener"
+       class="gtm-github-link flex items-center gap-2 text-gray-400 hover:text-white text-xs rounded px-1 py-1 hover:bg-gray-700">
+      <i class="fab fa-github text-sm flex-shrink-0"></i>
+      <span>GitHub</span>
+    </a>
+    <a href="https://p.antop.ai/supports?project=gunpla-decal" target="_blank" rel="noopener"
+       class="gtm-feedback-link flex items-center gap-2 text-gray-400 hover:text-white text-xs rounded px-1 py-1 hover:bg-gray-700">
+      <i class="fas fa-comment-dots text-sm flex-shrink-0"></i>
+      <span th:text="#{manualViewer.contact.feedback}">Feedback</span>
+    </a>
+    <a href="https://ko-fi.com/antop?hidefeed=true&widget=true" target="_blank" rel="noopener"
+       class="gtm-kofi-link rainbow-link flex items-center gap-2 text-gray-400 hover:text-white text-xs rounded px-1 py-1 hover:bg-gray-700">
+      <i class="fas fa-mug-hot text-sm flex-shrink-0"></i>
+      <span th:text="#{manualViewer.contact.donate}">Donate</span>
+    </a>
+  </div>
+</aside>
+
+<!-- 사이드바 펼치기 핸들 (접힘 상태에서만 표시) -->
+<button id="sb-expand"
+  class="gtm-sidebar-toggle fixed left-0 top-1/2 z-40 w-5 h-14 items-center justify-center rounded-r bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white shadow-lg"
+  style="display:none; transform:translateY(-50%);"
+  th:title="#{manualViewer.sidebar.expand}">
+  <i class="fas fa-angle-right text-xs"></i>
+</button>
+
+<!-- ── 메인 ── -->
+<main class="flex-1 flex flex-col min-w-0 bg-gray-100">
+
+  <!-- 썸네일 스트립 -->
+  <div id="thumb-strip" class="flex-shrink-0 bg-gray-800 overflow-x-auto" style="height:85px; border-bottom:1px solid #6b7280;">
+    <div class="strip-inner">
+      <span class="text-gray-500 text-xs select-none" th:text="#{manualViewer.manual.select}">Select a manual</span>
+    </div>
+  </div>
+
+  <!-- PDF + 오른쪽 사이드바 -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- PDF 뷰어 -->
+    <div id="pdf-container" class="flex-1 relative overflow-hidden bg-gray-700">
+      <div id="no-pdf" class="absolute inset-0 flex items-center justify-center text-gray-300 select-none">
+        <div class="text-center">
+          <i class="fas fa-file-pdf text-5xl mb-3 opacity-40"></i>
+          <p class="text-sm" th:text="#{manualViewer.pdf.select}">Select a manual from the left</p>
+        </div>
+      </div>
+      <div id="pdf-loading"><div id="pdf-loading-page"></div></div>
+      <div id="pdf-scroll" style="display:none;">
+        <div id="pdf-sizer">
+          <canvas id="pdf-canvas"></canvas>
+          <div id="decal-overlay"></div>
+        </div>
+      </div>
+      <div id="zoom-overlay">
+        <span id="zoom-label"></span>
+        <input id="zoom-slider" type="range" min="10" max="500" step="1" value="100" th:attr="aria-label=#{manualViewer.zoom.aria}">
+        <button id="fit-width-btn" class="gtm-fit-width" th:title="#{manualViewer.zoom.fitWidth}">↔︎ <span th:text="#{manualViewer.zoom.fitWidth.label}">가로</span></button>
+        <button id="fit-height-btn" class="gtm-fit-height" th:title="#{manualViewer.zoom.fitHeight}">↕︎ <span th:text="#{manualViewer.zoom.fitHeight.label}">세로</span></button>
+        <button id="fullscreen-btn" class="gtm-fullscreen" th:title="#{manualViewer.fullscreen.enter}">
+          <i id="fullscreen-icon" class="fas fa-expand"></i>
+          <span id="fullscreen-label" th:text="#{manualViewer.fullscreen.enter.label}">Fullscreen</span>
+        </button>
+        <div class="zoom-divider"></div>
+        <label id="marker-toggle" class="gtm-marker-toggle" th:title="#{manualViewer.marker.toggle}">
+          <input type="checkbox" id="marker-visible" checked>
+          <i class="fas fa-location-dot"></i>
+          <span th:text="#{manualViewer.marker.label}">Marker</span>
+        </label>
+        <div class="zoom-divider"></div>
+        <div id="shortcut-wrap">
+          <button id="shortcut-btn" class="gtm-shortcut" th:title="#{manualViewer.shortcut.btn}">
+            <i class="fas fa-keyboard"></i>
+          </button>
+          <div id="shortcut-popup">
+            <div class="sp-row">
+              <span class="sp-keys"><kbd>1</kbd><span>–</span><kbd>5</kbd></span>
+              <span class="sp-desc" th:text="#{manualViewer.shortcut.zoom}">Zoom 100–500%</span>
+            </div>
+            <div class="sp-row">
+              <span class="sp-keys"><kbd>M</kbd></span>
+              <span class="sp-desc" th:text="#{manualViewer.shortcut.marker}">Show / Hide markers</span>
+            </div>
+            <div class="sp-row">
+              <span class="sp-keys"><kbd>F</kbd></span>
+              <span class="sp-desc" th:text="#{manualViewer.shortcut.fullscreen}">Toggle fullscreen</span>
+            </div>
+          </div>
+        </div>
+        <div class="zoom-divider"></div>
+        <span id="pdf-title"></span>
+      </div>
+    </div>
+
+    <!-- ── 오른쪽 사이드바 ── -->
+    <aside id="right-sidebar" aria-labelledby="오른쪽 사이드바"
+      class="flex-shrink-0 bg-white flex flex-col"
+      style="width:210px; display:none;">
+
+      <!-- 헤더 -->
+      <div id="rs-header" class="flex items-center gap-2 px-2 border-b border-gray-200 bg-gray-50 flex-shrink-0" style="height:40px;">
+        <button id="rs-toggle"
+          class="gtm-right-sidebar-toggle flex-shrink-0 w-7 h-7 flex items-center justify-center rounded hover:bg-gray-200 text-gray-500 hover:text-gray-800"
+          th:title="#{manualViewer.sidebar.collapse}">
+          <i id="rs-toggle-icon" class="fas fa-angles-right text-xs"></i>
+        </button>
+        <span id="rs-title" class="text-xs font-semibold text-gray-700 whitespace-nowrap flex-1" th:text="#{manualViewer.decal.list.title}">Decal List</span>
+      </div>
+
+      <!-- 펼쳤을 때: 검색 + 그리드 -->
+      <div id="rs-content" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <!-- 검색 -->
+        <div class="px-2 py-1.5 border-b border-gray-100 flex-shrink-0">
+          <div class="flex items-center gap-1 bg-gray-100 rounded px-2 py-1">
+            <i class="fas fa-magnifying-glass text-gray-400 text-xs"></i>
+            <input id="decal-search" type="text" th:placeholder="#{manualViewer.decal.search.placeholder}" autocomplete="off" th:attr="aria-label=#{manualViewer.decal.search.aria}"
+              class="flex-1 bg-transparent text-xs outline-none text-gray-700 placeholder-gray-400">
+          </div>
+        </div>
+        <!-- 데칼 그리드 (5열) -->
+        <div id="decal-list" class="flex-1 overflow-y-auto p-1.5">
+          <span class="text-xs text-gray-400 p-1 block" th:text="#{manualViewer.manual.select}">Select a manual</span>
+        </div>
+      </div>
+
+      <!-- 접었을 때: 1열 아이콘 목록 -->
+      <div id="rs-icons" class="flex-1 flex-col items-center gap-0.5 py-1.5 overflow-y-auto" style="display:none;">
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<div id="manual-item-tip"></div>
+<script th:inline="javascript">
+  window.i18n = {
+    siteTitle:        /*[[#{manualViewer.site.title}]]*/ 'Gundam Manual',
+    siteDescSuffix:   /*[[#{manualViewer.site.desc.suffix}]]*/ 'Gunpla Decal Manual',
+    manualLoading:    /*[[#{manualViewer.manual.loading}]]*/ 'Loading…',
+    manualSelect:     /*[[#{manualViewer.manual.select}]]*/ 'Select a manual',
+    manualEmpty:      /*[[#{manualViewer.manual.empty}]]*/ 'No manuals registered',
+    manualSearchEmpty:/*[[#{manualViewer.manual.search.empty}]]*/ 'No results found',
+    manualLinkOpen:   /*[[#{manualViewer.manual.link.open}]]*/ 'Open link',
+    manualPdfDownload:/*[[#{manualViewer.manual.pdf.download}]]*/ 'Download PDF',
+    manualNotFound:   /*[[#{manualViewer.manual.notFound}]]*/ 'Manual not found',
+    manualPreparing:  /*[[#{manualViewer.manual.preparing}]]*/ 'This manual is being prepared for publication',
+    decalEmpty:       /*[[#{manualViewer.decal.empty}]]*/ 'No decals',
+    decalSearchEmpty: /*[[#{manualViewer.decal.search.empty}]]*/ 'No results found',
+    pdfLoading:           /*[[#{manualViewer.pdf.loading}]]*/ 'Loading…',
+    fullscreenEnter:      /*[[#{manualViewer.fullscreen.enter.label}]]*/ 'Fullscreen',
+    fullscreenExit:       /*[[#{manualViewer.fullscreen.exit.label}]]*/ 'Exit',
+    fullscreenEnterTitle: /*[[#{manualViewer.fullscreen.enter}]]*/ 'Enter fullscreen',
+    fullscreenExitTitle:  /*[[#{manualViewer.fullscreen.exit}]]*/ 'Exit fullscreen',
+  };
+</script>
+<script th:src="@{/vendor/pretty-scroll/pretty-scroll.js}"></script>
+<script th:src="@{/js/manual-common.js}"></script>
+<script th:src="@{/js/manual-viewer.js}"></script>
+</body>
+</html>

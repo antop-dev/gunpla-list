@@ -402,7 +402,7 @@
 
     async function search() {
         setSearching(true);
-        gridApi.showLoadingOverlay();
+        gridApi.setGridOption('loading', true);
         try {
             const rows = await Api.get('/api/admin/product-release-info');
             rows.sort(compareReleaseDateDesc);
@@ -411,9 +411,9 @@
             gridApi.setGridOption('rowData', rows);
             Toast.success(`${rows.length}건의 제품 출시 정보를 조회했습니다.`);
         } catch (e) {
-            gridApi.hideOverlay();
             Toast.error(e.message);
         } finally {
+            gridApi.setGridOption('loading', false);
             setSearching(false);
         }
     }

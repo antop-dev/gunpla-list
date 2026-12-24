@@ -89,11 +89,11 @@
                         <div th:unless="${p.boxArtUrl != null}" class="share-card-noimage">NO IMAGE</div>
                         <!-- 이미지 위 오버레이: 왼쪽 위 순번, 오른쪽 위 매뉴얼 링크 -->
                         <span class="share-seq" th:text="${pStat.count}">1</span>
-                        <div class="share-links" th:unless="${#lists.isEmpty(p.manualUrls)}">
-                            <a th:each="url, st : ${p.manualUrls}" th:href="${url}" target="_blank" rel="noopener noreferrer"
-                               class="gtm-share-manual" th:title="${#lists.size(p.manualUrls) > 1} ? #{share.manual.numbered(${st.count})} : #{field.manual}"
+                        <div class="share-links" th:unless="${#lists.isEmpty(p.manuals)}">
+                            <a th:each="m, st : ${p.manuals}" th:href="${m.url}" target="_blank" rel="noopener noreferrer"
+                               class="gtm-share-manual" th:title="${#lists.size(p.manuals) > 1} ? #{share.manual.numbered(${st.count})} : #{field.manual}"
                                th:attr="data-gtm-product-id=${p.id}">
-                                <i class="fa-solid fa-book-open"></i><sub th:if="${#lists.size(p.manualUrls) > 1}" class="manual-index" th:text="${st.count}"></sub>
+                                <i class="fa-solid fa-book-open"></i><sub th:if="${#lists.size(p.manuals) > 1}" class="manual-index" th:text="${st.count}"></sub>
                             </a>
                         </div>
                     </div>

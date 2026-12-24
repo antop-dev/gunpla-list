@@ -192,14 +192,7 @@
         const GRADE_ORDER = Object.keys(GRADE_COLORS);
         const compareGrade = (a, b) => GRADE_ORDER.indexOf(a) - GRADE_ORDER.indexOf(b);
 
-        // 로그인 사용자만: 맨 앞 체크박스 열(헤더 체크박스는 현재 필터에 보이는 행만 전체 선택) + 알림 열
-        const alertColDefs = LOGGED_IN ? [
-            {
-                colId: 'select', headerName: '', width: 50, resizable: false, sortable: false, filter: false,
-                checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true,
-                headerClass: 'col-checkbox', cellClass: 'col-checkbox',
-            },
-        ] : [];
+        // 로그인 사용자만: 알림 열 (맨 앞 체크박스 열은 그리드 옵션 rowSelection 이 만든다)
         const alertColumn = LOGGED_IN ? [
             {
                 field: 'alert', headerName: t('onSale.col.alert'), width: 70, resizable: false, sortable: true, filter: false,
@@ -210,7 +203,6 @@
         ] : [];
 
         const colDefs = [
-            ...alertColDefs,
             {
                 field: 'no', headerName: t('onSale.col.no'), width: 90, filter: false, sortable: true, sort: 'desc', resizable: false,
                 headerClass: 'header-right',
@@ -285,9 +277,16 @@
             animateRows: false,
             enableCellTextSelection: true,
             getRowId: params => String(params.data._rowId),
-            rowSelection: 'multiple',
             // 행 클릭으로는 선택하지 않음 — 링크/이미지 클릭, 텍스트 복사와 겹치지 않도록 체크박스로만 선택
-            suppressRowClickSelection: true,
+            // 로그인 사용자만 맨 앞에 체크박스 열을 두고, 헤더 체크박스는 현재 필터에 보이는 행만 전체 선택한다
+            rowSelection: LOGGED_IN ? {
+                mode: 'multiRow',
+                checkboxes: true,
+                headerCheckbox: true,
+                selectAll: 'filtered',
+                enableClickSelection: false,
+            } : undefined,
+            selectionColumnDef: { width: 50, headerClass: 'col-checkbox', cellClass: 'col-checkbox' },
             onSelectionChanged: updateSelectionUi,
             overlayLoadingTemplate: '<span style="color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> ' + t('common.loading') + '</span>',
             overlayNoRowsTemplate: '<span style="color:var(--text-muted)">' + t('onSale.empty') + '</span>',
@@ -375,7 +374,7 @@
 
     async function search() {
         setSearching(true);
-        gridApi.showLoadingOverlay();
+        gridApi.setGridOption('loading', true);
         try {
             const [products, alerts] = await Promise.all([
                 Api.get('/api/on-sale-products'),
@@ -395,9 +394,9 @@
             gridApi.setGridOption('rowData', rows);
             Toast.success(t('onSale.loaded', rows.length));
         } catch (e) {
-            gridApi.hideOverlay();
             Toast.error(e.message);
         } finally {
+            gridApi.setGridOption('loading', false);
             setSearching(false);
         }
     }

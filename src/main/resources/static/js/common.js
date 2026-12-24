@@ -248,15 +248,15 @@ function startGridLoading(gridApi, button, lockButtons = []) {
         button.disabled = true;
     }
     lockButtons.forEach(b => { if (b) b.disabled = true; });
-    gridApi.showLoadingOverlay();
+    gridApi.setGridOption('loading', true);
     return () => {
         if (icon) {
             icon.className = button.dataset.icon;
             button.disabled = false;
         }
         lockButtons.forEach(b => { if (b) b.disabled = false; });
-        gridApi.hideOverlay();
-        if (gridApi.getDisplayedRowCount() === 0) gridApi.showNoRowsOverlay();
+        // loading 을 끄면 행이 없을 때 '데이터 없음' 오버레이는 그리드가 알아서 보여준다
+        gridApi.setGridOption('loading', false);
     };
 }
 
@@ -524,12 +524,16 @@ function lastClickedRowHighlight(options) {
 }
 
 // ag-grid 의 export 는 읽기 전용(getter)이라 직접 덮어쓸 수 없어, 복사한 객체로 교체한다
+// 테마도 여기서 공통으로 지정한다 — 운영(AG Grid 31) 때와 같은 모양을 유지하려고 JS 테마(Theming API) 대신 레거시 CSS 테마를 쓴다
+// 37 번들도 31 처럼 레거시 CSS 를 <head> 끝에 넣으므로, 그리드 div 의 ag-theme-alpine-dark 클래스로 31 때와 같은 색·여백이 나온다
+// (37 에서 'legacy' 는 폐기 예정이라 콘솔에 경고만 남긴다)
 if (window.agGrid?.createGrid) {
     const originalCreateGrid = window.agGrid.createGrid;
+    const defaultTheme = 'legacy';
     window.agGrid = {
         ...window.agGrid,
         createGrid: (el, options = {}, ...rest) =>
-            originalCreateGrid(el, { ...options, ...lastClickedRowHighlight(options) }, ...rest),
+            originalCreateGrid(el, { theme: defaultTheme, ...options, ...lastClickedRowHighlight(options) }, ...rest),
     };
 }
 

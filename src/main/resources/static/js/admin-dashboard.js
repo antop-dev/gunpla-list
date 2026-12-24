@@ -255,7 +255,7 @@
                 { field: 'status', headerName: '결과', width: 100, cellStyle: centerStyle, cellRenderer: p => scrapeStatusPillHtml(p.value) },
                 { field: 'itemCount', headerName: '건수', width: 90, cellStyle: rightStyle, valueFormatter: p => numberFormat(p.value) },
                 { field: 'durationMs', headerName: '소요', width: 90, cellStyle: rightStyle, valueFormatter: p => formatDuration(p.value) },
-                { field: 'errorMessage', headerName: '오류', flex: 1, minWidth: 200, tooltipField: 'errorMessage', cellClass: 'onsale-error-text' },
+                { field: 'errorMessage', headerName: '오류', flex: 1, minWidth: 200, tooltip: p => p.data?.errorMessage, cellClass: 'onsale-error-text' },
             ],
             defaultColDef: { sortable: true, resizable: true },
             getRowId: p => String(p.data.id),
