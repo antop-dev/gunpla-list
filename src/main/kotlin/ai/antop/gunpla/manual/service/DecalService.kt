@@ -45,7 +45,7 @@ class DecalService(
             decalRepository.save(decal).toDto()
         }
 
-    // 데칼 여러 개 수정 (번호·색상·도형) — 없는 데칼이 있으면 404 로 모두 롤백된다
+    // 데칼 여러 개 수정 (페이지·번호·색상·도형) — 없는 데칼이 있으면 404 로 모두 롤백된다
     @Transactional
     fun updateDecals(requests: List<DecalUpdateRequestDto>): List<DecalItemDto> =
         requests.map { request ->
@@ -60,6 +60,7 @@ class DecalService(
                     incrementCount(newNumber)
                 }
             }
+            decal.pageNumber = request.page
             decal.decalNumber = newNumber
             decal.color = request.color
             decal.shape = request.shape

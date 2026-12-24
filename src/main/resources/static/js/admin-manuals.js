@@ -1558,11 +1558,12 @@ async function saveEditDecal() {
   const btn = document.getElementById('btn-edit-ok');
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i> 저장';
+  const page = allDecals.find(d => d.id === editingDecalId)?.page ?? currentPage;
   try {
     const res = await fetch('/api/admin/decals', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: editingDecalId, decalNumber: num, color, shape }]),
+      body: JSON.stringify([{ id: editingDecalId, page, decalNumber: num, color, shape }]),
     });
     if (res.ok) {
       const [updated] = await res.json();
