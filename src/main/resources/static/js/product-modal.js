@@ -242,7 +242,7 @@ const ProductModal = (function () {
         // 처리된 요청은 URL 순서도 바꿀 수 없게 끌기를 막는다
         urlListSortables.forEach(sortable => sortable.option('disabled', disabled));
         document.getElementById('category-picker').style.display = disabled ? 'none' : '';
-        if (disabled) document.getElementById('boxart-paste-area').style.display = 'none';
+        if (disabled) document.getElementById('boxart-add').style.display = 'none';
     }
 
     async function approveReview() {
@@ -467,20 +467,22 @@ const ProductModal = (function () {
 
     function renderBoxArtList() {
         const list = document.getElementById('boxart-list');
-        const pasteArea = document.getElementById('boxart-paste-area');
+        const addBtn = document.getElementById('boxart-add');
         const sortable = isAdminMode() && boxArtItems.length > 1;
 
-        list.innerHTML = '';
-        boxArtItems.forEach((item, index) => list.appendChild(boxArtTile(item, index, sortable)));
-        list.style.display = boxArtItems.length ? '' : 'none';
+        // 추가(+) 버튼은 남겨 두고 이미지 타일만 다시 그려 버튼 앞에 넣는다
+        list.querySelectorAll('.boxart-tile').forEach(el => el.remove());
+        boxArtItems.forEach((item, index) => list.insertBefore(boxArtTile(item, index, sortable), addBtn));
         list.classList.toggle('sortable', sortable);
 
         // 어드민은 계속 추가할 수 있고, 요청 모드는 한 장만 첨부할 수 있으며, 검토 모드는 새로 붙여넣을 일이 없다
         const canAttach = isAdminMode() || (isRequestMode() && !pendingBoxArtFile());
-        pasteArea.style.display = canAttach ? '' : 'none';
-        document.getElementById('boxart-paste-text').textContent = isAdminMode()
+        addBtn.style.display = canAttach ? '' : 'none';
+        addBtn.title = isAdminMode()
             ? t('productModal.boxArt.pasteMultiple')
             : t('productModal.boxArt.paste');
+        addBtn.setAttribute('aria-label', addBtn.title);
+        list.style.display = (boxArtItems.length || canAttach) ? '' : 'none';
         document.getElementById('boxart-file-input').multiple = isAdminMode();
     }
 
@@ -865,7 +867,7 @@ const ProductModal = (function () {
         // 붙여넣기가 어려운 환경(모바일 등)을 위한 파일 선택 — 붙여넣기와 동일하게 처리한다
         const fileInput = document.getElementById('boxart-file-input');
         if (fileInput) {
-            document.getElementById('boxart-paste-area').addEventListener('click', () => fileInput.click());
+            document.getElementById('boxart-add').addEventListener('click', () => fileInput.click());
             fileInput.addEventListener('change', () => {
                 attachBoxArtFiles(fileInput.files);
                 fileInput.value = '';

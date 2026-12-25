@@ -1122,20 +1122,22 @@ select.search-multi { display: none; }
     pointer-events: none;
 }
 
-.boxart-paste-area {
+/* 이미지 추가(+) 버튼 — .boxart-thumb 와 같은 크기로 타일들 맨 뒤에 놓인다 */
+.boxart-add {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 16px;
+    width: 100px;
+    height: 50px;
+    padding: 0;
     border: 2px dashed var(--border);
-    border-radius: 6px;
+    background: transparent;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-.boxart-paste-area:hover {
+.boxart-add:hover {
     border-color: var(--border-light);
     color: var(--text-secondary);
 }

@@ -337,7 +337,7 @@ body {
     align-items: flex-start;
 }
 
-/* .boxart-thumb / .boxart-preview-row / .boxart-paste-area 는 사용자 요청 팝업과 공용이라 common.css 에 있음 */
+/* .boxart-thumb / .boxart-preview-row / .boxart-add 는 사용자 요청 팝업과 공용이라 common.css 에 있음 */
 
 /* Price input: right-align, hide spinners */
 #field-price {

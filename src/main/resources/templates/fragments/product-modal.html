@@ -24,13 +24,14 @@
                         <label class="form-label" th:text="#{field.boxArt}">박스아트</label>
                         <!-- 박스아트 타일 목록 (product-modal.js 의 renderBoxArtList 가 생성)
                              어드민 모드: 여러 장 등록, 드래그로 순서 변경, 마우스를 올리면 가운데 휴지통 버튼으로 삭제 — 첫 번째가 대표 이미지 -->
-                        <div id="boxart-list" class="boxart-list" style="display:none"></div>
-                        <!-- 붙여넣기가 어려운 모바일을 위해 클릭 파일 선택도 함께 제공 -->
-                        <div id="boxart-paste-area" class="boxart-paste-area gtm-modal-product-boxart-upload">
-                            <i class="fa-regular fa-image"></i>
-                            <span id="boxart-paste-text" th:text="#{productModal.boxArt.paste}">이미지를 붙여넣기(Ctrl+V) 하거나 클릭해서 파일을 선택하세요</span>
-                            <input type="file" id="boxart-file-input" accept="image/*" hidden>
+                        <div id="boxart-list" class="boxart-list" style="display:none">
+                            <!-- 이미지 추가 버튼 — 항상 타일들의 맨 뒤에 놓인다. 붙여넣기가 어려운 모바일을 위해 클릭 파일 선택도 함께 제공 -->
+                            <button type="button" id="boxart-add" class="boxart-add gtm-modal-product-boxart-upload"
+                                    th:title="#{productModal.boxArt.paste}" th:aria-label="#{productModal.boxArt.paste}">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
                         </div>
+                        <input type="file" id="boxart-file-input" accept="image/*" hidden>
                         <!-- 요청 검토 모드: 수정 요청일 때 제품의 기존 박스아트와 적용 여부 -->
                         <div id="product-modal-boxart-current" class="req-boxart-compare" style="display:none"></div>
                         <label id="product-modal-boxart-apply" class="req-checkbox" style="display:none">
