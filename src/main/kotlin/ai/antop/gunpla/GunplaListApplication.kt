@@ -1,5 +1,6 @@
 package ai.antop.gunpla
 
+import ai.antop.gunpla.common.config.DatabaseDirectoryInitializer
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 import org.springframework.boot.runApplication
@@ -13,5 +14,7 @@ import org.springframework.scheduling.annotation.EnableScheduling
 class GunplaListApplication
 
 fun main(args: Array<String>) {
-    runApplication<GunplaListApplication>(*args)
+    runApplication<GunplaListApplication>(*args) {
+        addListeners(DatabaseDirectoryInitializer())
+    }
 }

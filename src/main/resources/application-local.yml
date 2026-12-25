@@ -19,7 +19,7 @@ spring:
           auth: false
 
 app:
-  base-url: http://localhost:10002/gunpla-list
+  base-url: http://localhost:10002/
   box-art:
     original-directory: ./data/boxart/original
     thumbnail-directory: ./data/boxart/thumbnail
