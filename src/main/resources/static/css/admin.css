@@ -1243,6 +1243,27 @@ body {
     gap: 5px;
 }
 
+/* 제품명 옆 복사 아이콘 */
+.name-copy-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.name-copy-icon:hover {
+    color: var(--accent);
+}
+
 /* ---- 제품 팝업: 연결된 메뉴얼 목록 (fragments/product-modal.html, 관리자 모드) ---- */
 .manual-link-list {
     display: flex;

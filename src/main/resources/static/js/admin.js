@@ -48,6 +48,17 @@
         return true;
     };
 
+    // "{등급} {출시년} {제품명(한글)}" 형식으로 클립보드에 복사 (출시년이 없으면 빼고 이어 붙인다)
+    async function copyProductName(product) {
+        const text = [product.grade, product.releaseYear, product.name].filter(Boolean).join(' ');
+        try {
+            await navigator.clipboard.writeText(text);
+            Toast.success(`복사했습니다: ${text}`);
+        } catch (e) {
+            Toast.error('복사에 실패했습니다.');
+        }
+    }
+
     function NameRenderer() {}
     NameRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('div');
@@ -70,10 +81,15 @@
         const variationHtml = params.data.variationId
             ? `<button type="button" class="variation-tree-icon" title="바리에이션 구성도" aria-label="바리에이션 구성도"><i class="fa-solid fa-sitemap"></i></button>`
             : '';
+        const copyHtml = `<button type="button" class="name-copy-icon" title="제품명 복사" aria-label="제품명 복사"><i class="fa-regular fa-copy"></i></button>`;
         this.eGui.innerHTML = `
-            <div class="name-line1">${highlightText(name, nameKw)}${variationHtml}</div>
+            <div class="name-line1">${highlightText(name, nameKw)}${copyHtml}${variationHtml}</div>
             <div class="name-line2">${gradeHtml}${catHtml}</div>
         `;
+        this.eGui.querySelector('.name-copy-icon').addEventListener('click', e => {
+            e.stopPropagation();
+            copyProductName(params.data);
+        });
         this.eGui.querySelector('.variation-tree-icon')?.addEventListener('click', e => {
             e.stopPropagation();
             openVariationPopup(params.data);
