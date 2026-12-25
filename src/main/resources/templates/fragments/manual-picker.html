@@ -1,0 +1,42 @@
+<!--/* 메뉴얼 검색·선택 팝업 — 제품 수정 팝업(관리자 모드)의 '메뉴얼 선택' 버튼에서 연다 (동작: /js/manual-picker.js)
+     제품 팝업(z-index 1000) 위에 띄우므로 z-index 를 더 높게 둔다 */-->
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="manualPicker" id="modal-manual-picker" class="modal-overlay" style="z-index:1100">
+    <section class="modal manual-picker" aria-labelledby="manual-picker-title">
+        <header class="modal-header">
+            <span id="manual-picker-title" class="modal-title">메뉴얼 선택</span>
+            <button type="button" id="manual-picker-close" class="modal-close">×</button>
+        </header>
+        <div class="modal-body">
+            <!-- 검색 조건 — /api/admin/manuals 의 검색 조건과 같다 -->
+            <form id="manual-picker-search" class="manual-picker-search" onsubmit="return false">
+                <select id="manual-picker-grade" class="form-control" aria-label="등급">
+                    <option value="">등급 전체</option>
+                    <option value="HG">HG</option>
+                    <option value="RE">RE</option>
+                    <option value="RG">RG</option>
+                    <option value="MG">MG</option>
+                    <option value="MGEX">MGEX</option>
+                    <option value="MGSD">MGSD</option>
+                    <option value="PG">PG</option>
+                    <option value="ETC">기타</option>
+                </select>
+                <input type="text" id="manual-picker-model" class="form-control search-input" placeholder="형식번호" autocomplete="off">
+                <input type="text" id="manual-picker-name" class="form-control search-input" placeholder="제품명" autocomplete="off">
+                <button type="submit" id="manual-picker-search-btn" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i> 검색
+                </button>
+            </form>
+            <!-- 검색 결과 — 행을 누르면 선택/해제된다 -->
+            <div id="manual-picker-results" class="manual-picker-results" role="listbox" aria-multiselectable="true"></div>
+            <!-- 선택한 메뉴얼 (제품 팝업에 반영될 순서) -->
+            <div class="manual-picker-selected-title">선택한 메뉴얼 <span id="manual-picker-count">0</span>개</div>
+            <div id="manual-picker-selected" class="manual-picker-selected"></div>
+        </div>
+        <footer class="modal-footer">
+            <button type="button" id="manual-picker-cancel" class="btn btn-secondary">취소</button>
+            <button type="button" id="manual-picker-apply" class="btn btn-primary">
+                <i class="fa-solid fa-check"></i> 선택 완료
+            </button>
+        </footer>
+    </section>
+</div>

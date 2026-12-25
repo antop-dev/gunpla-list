@@ -29,7 +29,7 @@
     };
     TypeRenderer.prototype.getGui = function () { return this.eGui; };
     TypeRenderer.prototype.refresh = function (params) {
-        this.eGui.textContent = PRODUCT_REQUEST_LABELS.type[params.value] || params.value;
+        this.eGui.textContent = productRequestTypeLabel(params.value);
         return true;
     };
 

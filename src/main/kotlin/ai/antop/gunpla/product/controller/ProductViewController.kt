@@ -19,5 +19,5 @@ class ProductViewController(
         @RequestParam(required = false) modelNumber: String?,
         @RequestParam(required = false) categoryId: Long?,
         @RequestParam(required = false) keyword: String?,
-    ): List<ProductResponseDto> = productService.search(name, grade, modelNumber, categoryId, keyword)
+    ): List<ProductResponseDto> = productService.search(name, grade, modelNumber, categoryId, keyword, excludeFutureRelease = true)
 }

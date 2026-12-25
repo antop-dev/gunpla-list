@@ -1,4 +1,4 @@
-/* 제품 출시 정보 — gunpla.fyi + 반다이 하비 글로벌 발매 스케줄 등급별 리스트와 DB를 비교한 후보 목록을 보여주고,
+/* 제품 출시 정보 — gunpla.fyi + 반다이 하비 글로벌 발매 스케줄 + 건담베이스 등급별 리스트와 DB를 비교한 후보 목록을 보여주고,
  * 각 행에서 바로 제품 추가 팝업(product-modal.js)을 프리필로 띄우거나 박스아트를 구글 이미지에서 검색할 수 있게 함
  * 페이지 진입 시 자동으로 목록을 조회하며, 등급/제품명/확인여부 검색은 콤보 변경 시 즉시,
  * 텍스트 입력은 300ms 디바운스 후 이미 가져온 결과 내에서 필터링됨(재조회 없음, isExternalFilterPresent/doesExternalFilterPass 패턴)
@@ -109,6 +109,7 @@
     const SOURCE_LINKS = {
         'gunpla.fyi': 'https://gunpla.fyi/?grade=HG%2HGUC%2CRG%2CPG%2CMG%2CMGSD%2CMGEX',
         '반다이 하비 글로벌': 'https://global.bandai-hobby.net/kr/schedule/',
+        '건담베이스': 'https://www.gundam-base.net/products/index.php',
     };
 
     function SourceRenderer() {}
@@ -148,7 +149,6 @@
         link.href = url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.title = url;
         link.innerHTML = '<i class="fa-solid fa-link"></i>';
         this.eGui.appendChild(link);
 
@@ -336,7 +336,6 @@
             animateRows: false,
             enableCellTextSelection: true,
             getRowId: params => String(params.data._rowId),
-            ...lastClickedRowHighlight(),
             overlayLoadingTemplate: '<span style="color:var(--text-muted)"><i class="fa-solid fa-spinner fa-spin"></i> 불러오는 중...</span>',
             overlayNoRowsTemplate: '<span style="color:var(--text-muted)">누락된 제품이 없습니다.</span>',
             isExternalFilterPresent: isFilterActive,
@@ -351,6 +350,8 @@
             document.getElementById('search-grade')?.value ||
             document.getElementById('search-source')?.value ||
             document.getElementById('search-name')?.value.trim() ||
+            document.getElementById('search-release-from')?.value ||
+            document.getElementById('search-release-to')?.value ||
             document.getElementById('search-checked')?.value
         );
     }
@@ -360,9 +361,14 @@
         const source = document.getElementById('search-source')?.value;
         const name = document.getElementById('search-name')?.value.trim().toLowerCase();
         const checkedFilter = document.getElementById('search-checked')?.value;
+        const yearFrom = parseInt(document.getElementById('search-release-from')?.value, 10);
+        const yearTo = parseInt(document.getElementById('search-release-to')?.value, 10);
         if (grade && node.data.grade !== grade) return false;
         if (source && node.data.source !== source) return false;
         if (checkedFilter !== '' && String(node.data.checked) !== checkedFilter) return false;
+        // 출시년도 범위를 지정하면 출시년도가 없는 행은 제외한다
+        if (!Number.isNaN(yearFrom) && !(node.data.releaseYear >= yearFrom)) return false;
+        if (!Number.isNaN(yearTo) && !(node.data.releaseYear <= yearTo)) return false;
         if (name) {
             const hit = [node.data.nameKo, node.data.nameEn, node.data.nameJp]
                 .some(v => v && v.toLowerCase().includes(name));
@@ -379,6 +385,7 @@
         select.innerHTML = '<option value="">출처 전체</option>' +
             sources.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
         select.value = sources.includes(selected) ? selected : '';
+        syncSelectOptions(select);
     }
 
     // ---- Search ----
@@ -395,7 +402,7 @@
 
     async function search() {
         setSearching(true);
-        gridApi.showLoadingOverlay();
+        gridApi.setGridOption('loading', true);
         try {
             const rows = await Api.get('/api/admin/product-release-info');
             rows.sort(compareReleaseDateDesc);
@@ -404,9 +411,9 @@
             gridApi.setGridOption('rowData', rows);
             Toast.success(`${rows.length}건의 제품 출시 정보를 조회했습니다.`);
         } catch (e) {
-            gridApi.hideOverlay();
             Toast.error(e.message);
         } finally {
+            gridApi.setGridOption('loading', false);
             setSearching(false);
         }
     }
@@ -431,7 +438,7 @@
             releaseMonth: row.releaseMonth,
             price: row.price,
             series: row.series,
-            sourceUrl: row.sourceUrl,
+            sourceUrls: row.sourceUrl ? [row.sourceUrl] : [],
             imageUrl: row.imageUrl,
         });
     }
@@ -514,6 +521,9 @@
         document.getElementById('search-name').addEventListener('keypress', e => { if (e.key === 'Enter') applyFilter(); });
         ['search-grade', 'search-source', 'search-checked'].forEach(id => {
             document.getElementById(id).addEventListener('change', applyFilter);
+        });
+        ['search-release-from', 'search-release-to'].forEach(id => {
+            document.getElementById(id).addEventListener('input', debounce(applyFilter, 300));
         });
         document.getElementById('lightbox-overlay').addEventListener('click', closeLightbox);
         document.getElementById('lightbox-copy').addEventListener('click', e => {

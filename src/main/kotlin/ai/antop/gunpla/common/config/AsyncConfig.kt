@@ -25,6 +25,17 @@ class AsyncConfig : AsyncConfigurer {
             initialize()
         }
 
+    // 메뉴얼 등록(PDF 저장·썸네일 생성) 전용 — 한 번에 하나씩 순서대로 처리하고 나머지는 큐에서 FIFO 대기
+    @Bean("manualTaskExecutor")
+    fun manualTaskExecutor(): ThreadPoolTaskExecutor =
+        ThreadPoolTaskExecutor().apply {
+            corePoolSize = 1
+            maxPoolSize = 1
+            queueCapacity = Int.MAX_VALUE
+            setThreadNamePrefix("manual-task-")
+            initialize()
+        }
+
     override fun getAsyncUncaughtExceptionHandler(): AsyncUncaughtExceptionHandler =
         AsyncUncaughtExceptionHandler { ex: Throwable, method: Method, _: Array<out Any?> ->
             log.error("Async task failed: {}", method.name, ex)

@@ -24,12 +24,26 @@ class AdminProductController(
         @RequestParam(required = false) name: String?,
         @RequestParam(required = false) modelNumber: String?,
         @RequestParam(required = false) series: String?,
+        @RequestParam(required = false) releaseYearFrom: Int?,
+        @RequestParam(required = false) releaseYearTo: Int?,
         @RequestParam(required = false) hasBoxArt: Boolean?,
         @RequestParam(required = false) hasManual: Boolean?,
         @RequestParam(required = false) sortBy: String?,
         @RequestParam(required = false) sortDir: String?,
     ): List<ProductResponseDto> =
-        productService.searchForAdmin(grade, categoryId, name, modelNumber, series, hasBoxArt, hasManual, sortBy, sortDir)
+        productService.searchForAdmin(
+            grade,
+            categoryId,
+            name,
+            modelNumber,
+            series,
+            releaseYearFrom,
+            releaseYearTo,
+            hasBoxArt,
+            hasManual,
+            sortBy,
+            sortDir,
+        )
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

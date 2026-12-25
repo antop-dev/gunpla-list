@@ -1,7 +1,8 @@
 /* 사용자 사이트 공통 헤더 동작 (fragments/user-header.html) — common.js 다음에 로드한다
  * 제품 목록(/)과 판매제품 모아보기(/on-sale)가 같이 쓴다
  * - 프로필 버튼: 로그아웃 확인
- * - 설정 팝업(보유상품 공유 / 신규 판매제품 알림)과 설정 버튼 알림 배지
+ * - 설정 팝업(닉네임 / 보유상품 공유 / 신규 판매제품 알림)과 설정 버튼 알림 배지
+ * - 닉네임 설정 팝업 (닉네임을 정하지 않은 신규 사용자가 로그인하면 띄운다)
  * - 공유 버튼/공유 팝업 (설정에서 공유를 허용한 경우에만 활성화)
  * - 이용 안내 팝업 (로그인 여부와 상관없이 동작, "더 이상 보지 않기" 전까지 들어올 때마다 자동으로 띄운다)
  * 로그인하지 않았으면 헤더에 설정/공유 버튼과 팝업이 없으므로 그 부분은 아무 것도 하지 않는다
@@ -10,11 +11,11 @@
     // ---- Logout ----
 
     async function confirmLogout() {
-        const ok = await Confirm.show('로그아웃 하시겠습니까?');
+        const ok = await Confirm.show(t('header.logout.confirm'));
         if (ok) document.getElementById('form-logout').submit();
     }
 
-    // ---- Settings (보유상품 공유 / 신규 판매제품 알림) ----
+    // ---- Settings (닉네임 / 보유상품 공유 / 신규 판매제품 알림) ----
 
     // 공유를 허용한 경우의 공유 URL — 공유 버튼 활성화 여부와 공유 팝업에서 쓴다 (허용 안 하면 null)
     let shareUrl = null;
@@ -25,7 +26,7 @@
         const btn = document.getElementById('btn-share');
         if (!btn) return;
         btn.disabled = !shareUrl;
-        btn.title = shareUrl ? '보유상품 공유' : '설정에서 보유상품 공유를 허용하세요';
+        btn.title = shareUrl ? t('header.share') : t('header.share.disabled');
     }
 
     // 설정 버튼 오른쪽 위 배지 — 신규 판매제품 알림 수신 동의 여부를 켜짐(초록)/꺼짐(빨강) 색으로 표시
@@ -44,24 +45,42 @@
     }
 
     // 페이지 진입 시 설정을 가져와 헤더에 반영 (팝업을 열지 않고 조용히 갱신)
+    // 닉네임을 아직 정하지 않은 신규 사용자면 닉네임 설정 팝업을 띄운다
     async function refreshHeaderSettings() {
         try {
-            applySettingsToHeader(await Api.get('/api/user/settings'));
+            const settings = await Api.get('/api/user/settings');
+            applySettingsToHeader(settings);
+            if (settings.profile.nicknameRequired) openNickname(settings.profile.nickname);
         } catch (e) {
             // 조회 실패 시 공유 버튼은 비활성, 배지는 꺼짐 표시인 기본 상태로 둔다
         }
     }
 
-    // 알림 받을 등급 멀티 셀렉트(Tom Select) — 판매제품 페이지 필터처럼 체크박스 옵션에 입력칸은 없고,
-    // 선택한 등급은 회색 태그(× 로 제거 가능)로 보여준다
-    // 팝업 본문(.modal-body)이 overflow 스크롤이라 드롭다운이 잘리지 않도록 body 에 붙인다
-    let notifyGradesSelect = null;
+    // 설정 탭(일반/알림) 전환 — 탭만 바꿀 뿐 입력값은 유지되고, 저장은 모든 탭을 한 번에 한다
+    function selectSettingsTab(name) {
+        document.querySelectorAll('#modal-settings .settings-tab').forEach(tab => {
+            const active = tab.dataset.settingsTab === name;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('#modal-settings .settings-panel').forEach(panel => {
+            const active = panel.id === `settings-panel-${name}`;
+            panel.classList.toggle('active', active);
+            panel.hidden = !active;
+        });
+        notifySelects.forEach(ts => ts.close());
+    }
 
-    function getNotifyGradesSelect() {
-        if (notifyGradesSelect) return notifyGradesSelect;
-        const el = document.getElementById('field-notify-grades');
+    // 알림 받을 출처/등급 멀티 셀렉트(Tom Select) — 판매제품 페이지 필터처럼 체크박스 옵션에 입력칸은 없고,
+    // 선택한 값은 회색 태그(× 로 제거 가능)로 보여준다
+    // 팝업 본문(.modal-body)이 overflow 스크롤이라 드롭다운이 잘리지 않도록 body 에 붙인다
+    const notifySelects = new Map();
+
+    function getNotifySelect(id) {
+        if (notifySelects.has(id)) return notifySelects.get(id);
+        const el = document.getElementById(id);
         if (!el || typeof TomSelect === 'undefined') return null;
-        notifyGradesSelect = new TomSelect(el, {
+        const ts = new TomSelect(el, {
             plugins: ['checkbox_options', 'remove_button'],
             controlInput: null,
             closeAfterSelect: false,
@@ -70,34 +89,33 @@
             render: {
                 item: (data, escape) => `<div class="notify-grade-tag">${escape(data.text)}</div>`,
             },
-            onChange: values => renderNotifyGradesSummary(values),
+            onChange: values => renderNotifySelectSummary(ts, values),
         });
-        notifyGradesSelect.dropdown.classList.add('notify-grades-dropdown');
-        return notifyGradesSelect;
+        ts.dropdown.classList.add('notify-grades-dropdown');
+        notifySelects.set(id, ts);
+        return ts;
     }
 
-    // 선택이 없을 때만 컨트롤에 안내 문구("등급 선택")를 표시 — 선택이 있으면 태그만 보인다(user.css)
-    function renderNotifyGradesSummary(values) {
-        const ts = notifyGradesSelect;
-        if (!ts) return;
+    // 선택이 없을 때만 컨트롤에 안내 문구("출처 선택"/"등급 선택")를 표시 — 선택이 있으면 태그만 보인다(user.css)
+    function renderNotifySelectSummary(ts, values) {
         const selected = Array.isArray(values) ? values : [values].filter(Boolean);
         ts.control.dataset.summary = ts.input.dataset.placeholder;
         ts.control.dataset.empty = String(selected.length === 0);
     }
 
-    // 저장된 순서가 아닌 옵션 순서(HG → PG)로 보이도록 정렬해서 채운다
-    function setNotifyGrades(grades) {
-        const ts = getNotifyGradesSelect();
+    // 저장된 순서가 아닌 옵션 순서로 보이도록 정렬해서 채운다
+    function setNotifySelectValues(id, values) {
+        const ts = getNotifySelect(id);
         if (!ts) return;
         const order = Object.keys(ts.options);
-        const sorted = (grades || []).filter(g => order.includes(g))
+        const sorted = (values || []).filter(v => order.includes(v))
             .sort((a, b) => order.indexOf(a) - order.indexOf(b));
         ts.setValue(sorted, true);
-        renderNotifyGradesSummary(sorted);
+        renderNotifySelectSummary(ts, sorted);
     }
 
-    function getNotifyGrades() {
-        const value = notifyGradesSelect?.getValue() || [];
+    function getNotifySelectValues(id) {
+        const value = notifySelects.get(id)?.getValue() || [];
         return Array.isArray(value) ? value : [value].filter(Boolean);
     }
 
@@ -105,47 +123,111 @@
         try {
             const settings = await Api.get('/api/user/settings');
             const notification = settings.notification;
+            document.getElementById('field-nickname').value = settings.profile.nickname;
             document.getElementById('field-share-enabled').checked = settings.share.enabled;
             document.getElementById('field-notify-on-sale').checked = notification.notifyOnSale;
             document.getElementById('field-notify-email').value = notification.notifyEmail || '';
-            setNotifyGrades(notification.notifyGrades);
+            setNotifySelectValues('field-notify-sources', notification.notifySources);
+            setNotifySelectValues('field-notify-grades', notification.notifyGrades);
             applySettingsToHeader(settings);
+            selectSettingsTab('general');
             document.getElementById('modal-settings')?.classList.add('active');
             PopupNav.open(closeSettings);
         } catch (e) {
-            Toast.error('설정을 불러오지 못했습니다.');
+            Toast.error(t('settings.loadFailed'));
         }
     }
 
     function closeSettings() {
-        notifyGradesSelect?.close();
+        notifySelects.forEach(ts => ts.close());
         document.getElementById('modal-settings')?.classList.remove('active');
         PopupNav.close();
     }
 
+    // 입력 오류가 있는 탭으로 옮겨서 알려준다
+    function settingsError(tab, message) {
+        selectSettingsTab(tab);
+        Toast.error(message);
+    }
+
     async function saveSettings() {
+        const nickname = document.getElementById('field-nickname').value.trim();
         const shareEnabled = document.getElementById('field-share-enabled').checked;
         const notifyOnSale = document.getElementById('field-notify-on-sale').checked;
         const notifyEmail = document.getElementById('field-notify-email').value.trim();
-        const notifyGrades = getNotifyGrades();
+        const notifySources = getNotifySelectValues('field-notify-sources');
+        const notifyGrades = getNotifySelectValues('field-notify-grades');
+        if (!nickname) {
+            settingsError('general', t('settings.nickname.required'));
+            return;
+        }
         if (notifyOnSale && !notifyEmail) {
-            Toast.error('이메일 주소를 입력하세요.');
+            settingsError('notification', t('settings.notify.email.required'));
+            return;
+        }
+        if (notifyOnSale && notifySources.length === 0) {
+            settingsError('notification', t('settings.notify.sources.required'));
             return;
         }
         if (notifyOnSale && notifyGrades.length === 0) {
-            Toast.error('알림 받을 등급을 하나 이상 선택하세요.');
+            settingsError('notification', t('settings.notify.grades.required'));
             return;
         }
         try {
             const settings = await Api.put('/api/user/settings', {
+                profile: { nickname },
                 share: { enabled: shareEnabled },
-                notification: { notifyOnSale, notifyEmail, notifyGrades },
+                notification: { notifyOnSale, notifyEmail, notifySources, notifyGrades },
             });
             applySettingsToHeader(settings);
-            Toast.success('설정이 저장되었습니다.');
+            Toast.success(t('settings.saved'));
             closeSettings();
         } catch (e) {
-            Toast.error(e.message || '저장에 실패했습니다.');
+            Toast.error(e.message || t('common.saveFailed'));
+        }
+    }
+
+    // ---- Nickname (로그인 후 최초 닉네임 설정) ----
+
+    // 기본값으로 구글 이름을 넣고 커서를 둔다 — 안내 팝업이 자동으로 떠 있어도 그 위(DOM 순서상 나중)에 뜬다
+    function openNickname(defaultNickname) {
+        const modal = document.getElementById('modal-nickname');
+        if (!modal || modal.classList.contains('active')) return;
+        const input = document.getElementById('field-first-nickname');
+        input.value = defaultNickname || '';
+        modal.classList.add('active');
+        PopupNav.open(skipNickname);
+        input.focus();
+        input.select();
+    }
+
+    function closeNickname() {
+        document.getElementById('modal-nickname')?.classList.remove('active');
+        PopupNav.close();
+    }
+
+    async function saveNickname() {
+        const nickname = document.getElementById('field-first-nickname').value.trim();
+        if (!nickname) {
+            Toast.error(t('settings.nickname.required'));
+            return;
+        }
+        try {
+            await Api.put('/api/user/settings/nickname', { nickname });
+            Toast.success(t('nickname.saved'));
+            closeNickname();
+        } catch (e) {
+            Toast.error(e.message || t('common.saveFailed'));
+        }
+    }
+
+    // 건너뛰기(뒤로가기/ESC 포함) — 구글 이름을 그대로 닉네임으로 쓴다
+    async function skipNickname() {
+        closeNickname();
+        try {
+            await Api.post('/api/user/settings/nickname/skip');
+        } catch (e) {
+            // 실패하면 다음 페이지 진입 때 다시 묻는다
         }
     }
 
@@ -153,7 +235,9 @@
 
     function openShare() {
         if (!shareUrl) return;
-        document.getElementById('field-share-url').value = shareUrl;
+        const link = document.getElementById('share-url-link');
+        link.href = shareUrl;
+        link.textContent = shareUrl;
         renderShareQr(shareUrl);
         document.getElementById('modal-share')?.classList.add('active');
         PopupNav.open(closeShare);
@@ -199,9 +283,9 @@
         try {
             const png = shareQr.getRawData('png');
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-            Toast.success('QR 코드 이미지를 복사했습니다.');
+            Toast.success(t('share.modal.qr.copied'));
         } catch (e) {
-            Toast.error('이미지를 복사하지 못했습니다. QR 코드를 길게 눌러 저장하세요.');
+            Toast.error(t('share.modal.qr.copyFailed'));
         }
     }
 
@@ -210,15 +294,15 @@
         PopupNav.close();
     }
 
-    // 클립보드 API 를 못 쓰는 환경(비보안 컨텍스트 등)에서는 URL 을 선택해 두어 직접 복사할 수 있게 한다
+    // 클립보드 API 를 못 쓰는 환경(비보안 컨텍스트 등)에서는 링크 글자를 선택해 두어 직접 복사할 수 있게 한다
     async function copyShareUrl() {
-        const input = document.getElementById('field-share-url');
+        const link = document.getElementById('share-url-link');
         try {
-            await navigator.clipboard.writeText(input.value);
-            Toast.success('공유 링크를 복사했습니다.');
+            await navigator.clipboard.writeText(link.href);
+            Toast.success(t('share.modal.copied'));
         } catch (e) {
-            input.select();
-            Toast.error('복사하지 못했습니다. 링크를 직접 복사하세요.');
+            window.getSelection().selectAllChildren(link);
+            Toast.error(t('share.modal.copyFailed'));
         }
     }
 
@@ -293,6 +377,15 @@
         document.getElementById('btn-settings-save')?.addEventListener('click', saveSettings);
         document.getElementById('modal-settings')?.addEventListener('click', (e) => {
             if (e.target === e.currentTarget) closeSettings();
+        });
+        document.querySelectorAll('#modal-settings .settings-tab').forEach(tab => {
+            tab.addEventListener('click', () => selectSettingsTab(tab.dataset.settingsTab));
+        });
+
+        document.getElementById('btn-nickname-save')?.addEventListener('click', saveNickname);
+        document.getElementById('btn-nickname-skip')?.addEventListener('click', skipNickname);
+        document.getElementById('field-first-nickname')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) saveNickname();
         });
 
         document.getElementById('btn-share')?.addEventListener('click', openShare);

@@ -113,12 +113,12 @@
     };
     ManualRenderer.prototype.getGui = function () { return this.eGui; };
     // 매뉴얼이 여러 개인 제품이 있어 앞의 2개까지 아이콘으로 걸고 아래첨자로 번호를 매긴다 (전체는 수정 팝업에서 확인)
+    // 연결된 메뉴얼은 메뉴얼 관리 편집 화면으로 연다
     ManualRenderer.prototype.refresh = function (params) {
-        const all = params.data.manualUrls || [];
+        const all = (params.data.manuals || []).map(m => location.origin + _url('/admin/manuals/' + encodeURIComponent(m.id)));
         const urls = all.slice(0, MANUAL_LIMIT);
         this.eGui.innerHTML = urls
-            .map((url, i) => `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer"
-                  title="매뉴얼 ${i + 1} (총 ${all.length}건)"
+            .map((url, i) => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer"
                   style="color:var(--accent);font-size:14px"
                   onclick="event.stopPropagation()">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>${manualIndexHtml(urls.length, i)}
@@ -130,17 +130,17 @@
     function SourceRenderer() {}
     SourceRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('div');
-        this.eGui.style.cssText = 'display:flex;align-items:center;height:100%';
+        this.eGui.style.cssText = 'display:flex;align-items:center;gap:8px;height:100%';
         this.refresh(params);
     };
     SourceRenderer.prototype.getGui = function () { return this.eGui; };
+    // 개수와 상관없이 링크 아이콘 하나 + 오른쪽 아래 개수, 클릭하면 첫 번째 출처로 이동 (전체는 수정 팝업에서 확인)
     SourceRenderer.prototype.refresh = function (params) {
-        const url = params.data.sourceUrl;
-        this.eGui.innerHTML = url
-            ? `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer"
-                  style="color:var(--accent);font-size:14px"
-                  onclick="event.stopPropagation()">
-                <i class="fa-solid fa-link"></i>
+        const urls = params.data.sourceUrls || [];
+        this.eGui.innerHTML = urls.length
+            ? `<a href="${escHtml(safeUrl(urls[0]))}" target="_blank" rel="noopener noreferrer"
+                  style="color:var(--accent);font-size:14px" onclick="event.stopPropagation()">
+                <span class="source-icon-count"><i class="fa-solid fa-link"></i><span class="source-count">${urls.length}</span></span>
                </a>`
             : '';
         return true;
@@ -222,17 +222,27 @@
                 cellStyle: centerStyle,
             },
             {
+                field: 'productNo', headerName: '품번', width: 110, minWidth: 80, filter: false,
+                comparator: serverOrder,
+                cellStyle: leftStyle,
+            },
+            {
+                field: 'jan', headerName: 'JAN', width: 140, minWidth: 80, filter: false,
+                comparator: serverOrder,
+                cellStyle: leftStyle,
+            },
+            {
                 field: 'series', headerName: '출연작', width: 200, minWidth: 100, filter: false,
                 cellRenderer: SeriesRenderer, comparator: serverOrder,
                 cellStyle: leftStyle,
             },
             {
-                field: 'sourceUrl', headerName: '출처',
-                cellRenderer: SourceRenderer, width: 70, resizable: false, sortable: false, filter: false,
+                field: 'sourceUrls', headerName: '출처',
+                cellRenderer: SourceRenderer, width: 80, resizable: false, sortable: false, filter: false,
                 cellStyle: centerStyle,
             },
             {
-                field: 'manualUrls', headerName: '매뉴얼',
+                colId: 'manuals', headerName: '매뉴얼',
                 cellRenderer: ManualRenderer, width: 80, resizable: false, sortable: false, filter: false,
                 cellStyle: centerStyle,
             },
@@ -255,8 +265,8 @@
             animateRows: false,
             enableCellTextSelection: true,
             getRowId: params => String(params.data.id),
-            ...lastClickedRowHighlight(),
             onSortChanged: () => { if (!suppressSortEvent) loadProducts(); },
+            overlayLoadingTemplate: GRID_LOADING_OVERLAY,
             unSortIcon: true,
             icons: { sortUnSort: '<span style="color:var(--text-muted)">–</span>' },
         });
@@ -274,6 +284,8 @@
             name: val('search-name'),
             modelNumber: val('search-model'),
             series: val('search-series'),
+            releaseYearFrom: val('search-release-from'),
+            releaseYearTo: val('search-release-to'),
             hasBoxArt: val('search-boxart'),
             hasManual: val('search-manual'),
         };
@@ -287,6 +299,8 @@
         if (c.name) params.set('name', c.name);
         if (c.modelNumber) params.set('modelNumber', c.modelNumber);
         if (c.series) params.set('series', c.series);
+        if (c.releaseYearFrom) params.set('releaseYearFrom', c.releaseYearFrom);
+        if (c.releaseYearTo) params.set('releaseYearTo', c.releaseYearTo);
         if (c.hasBoxArt) params.set('hasBoxArt', c.hasBoxArt === 'Y');
         if (c.hasManual) params.set('hasManual', c.hasManual === 'Y');
         const sorted = gridApi.getColumnState().find(s => s.sort);
@@ -309,11 +323,13 @@
         if (!sel) return;
         sel.innerHTML = `<option value="">구분 전체</option>` +
             allCategories.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+        syncSelectOptions(sel);
     }
 
     // 적용된 검색 조건 + 현재 정렬로 서버에서 목록을 가져온다
     async function loadProducts() {
         const seq = ++loadSeq;
+        const stopLoading = startGridLoading(gridApi, document.getElementById('btn-search'), [document.getElementById('btn-refresh')]);
         try {
             const products = await Api.get('/api/admin/products?' + buildQuery());
             if (seq !== loadSeq) return;
@@ -322,6 +338,8 @@
             gridApi.refreshCells({ force: true }); // 검색어 하이라이트 갱신
         } catch (e) {
             if (seq === loadSeq) Toast.error(e.message);
+        } finally {
+            if (seq === loadSeq) stopLoading();
         }
     }
 
@@ -338,8 +356,8 @@
         btn.disabled = true;
         icon.className = 'fa-solid fa-spinner fa-spin';
         try {
-            ['search-category', 'search-grade', 'search-model', 'search-name', 'search-series', 'search-boxart', 'search-manual'].forEach(id => {
-                document.getElementById(id).value = '';
+            ['search-category', 'search-grade', 'search-model', 'search-name', 'search-series', 'search-release-from', 'search-release-to', 'search-boxart', 'search-manual'].forEach(id => {
+                setSelectValue(document.getElementById(id), '');
             });
             suppressSortEvent = true;
             gridApi.applyColumnState({
@@ -554,10 +572,11 @@
 
         document.getElementById('btn-refresh').addEventListener('click', refreshProducts);
         // 조건을 바꿔도 바로 검색하지 않고, 검색 버튼이나 Enter 를 눌렀을 때만 조회한다
-        document.getElementById('btn-search').addEventListener('click', searchProducts);
-        ['search-name', 'search-model', 'search-series'].forEach(id => {
+        const guardedSearch = ignoreWhileRunning(searchProducts);
+        document.getElementById('btn-search').addEventListener('click', guardedSearch);
+        ['search-name', 'search-model', 'search-series', 'search-release-from', 'search-release-to'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', e => {
-                if (e.key === 'Enter' && !e.isComposing) searchProducts();
+                if (e.key === 'Enter' && !e.isComposing) guardedSearch();
             });
         });
 

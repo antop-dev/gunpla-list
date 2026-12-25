@@ -15,7 +15,7 @@ data class ProductRequestFieldsDto(
     val currency: String?,
     val price: Long?,
     val manualUrls: List<String>,
-    val sourceUrl: String?,
+    val sourceUrls: List<String>,
     val series: String?,
     val category: CategoryResponseDto?,
     val boxArtUrl: String?,
@@ -50,12 +50,12 @@ data class ProductRequestCreateRequestDto(
     val currency: String? = null,
     val price: Long? = null,
     val manualUrls: List<String> = emptyList(),
-    val sourceUrl: String? = null,
+    val sourceUrls: List<String> = emptyList(),
     val series: String? = null,
     val categoryId: Long? = null,
 )
 
-// 승인 요청 — 관리자가 팝업에서 보정한 값이 그대로 제품에 반영된다
+// 승인 요청 — 관리자가 팝업에서 보정한 값이 그대로 제품에 반영된다 (요청의 메뉴얼 URL 은 참고용이라 반영하지 않는다)
 // applyBoxArt 는 사용자가 첨부한 박스아트를 제품에 적용할지 여부
 data class ProductRequestApproveRequestDto(
     val grade: String,
@@ -65,8 +65,7 @@ data class ProductRequestApproveRequestDto(
     val releaseMonth: Int? = null,
     val currency: String? = null,
     val price: Long? = null,
-    val manualUrls: List<String> = emptyList(),
-    val sourceUrl: String? = null,
+    val sourceUrls: List<String> = emptyList(),
     val series: String? = null,
     val categoryId: Long? = null,
     val applyBoxArt: Boolean = true,

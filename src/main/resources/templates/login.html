@@ -25,13 +25,16 @@
                 <input type="password" name="password" class="form-control" autocomplete="current-password" required>
             </div>
             <div class="form-group">
-                <label class="form-label required">보안 코드</label>
-                <input type="text" name="captcha" class="form-control" autocomplete="off" placeholder="보안 코드 입력" required>
-                <img id="captchaImage" class="captcha-img" th:src="@{/admin/captcha}" th:attr="data-url=@{/admin/captcha}" alt="보안 코드 이미지" onclick="refreshCaptcha()" title="클릭하면 새로고침">
+                <label class="form-label required">보안 문제</label>
+                <!-- [캡차 이미지][답 입력칸] 한 줄 -->
+                <div class="captcha-row">
+                    <img id="captchaImage" class="captcha-img" th:src="@{/admin/captcha}" th:attr="data-url=@{/admin/captcha}" alt="덧셈 문제 이미지" onclick="refreshCaptcha()" title="클릭하면 새로고침">
+                    <input type="text" name="captcha" class="form-control" autocomplete="off" inputmode="numeric" placeholder="덧셈 결과 입력" required>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">로그인</button>
             <div class="login-error" th:if="${param.captchaError}">
-                보안 코드가 올바르지 않습니다.
+                덧셈 결과가 올바르지 않습니다.
             </div>
             <div class="login-error" th:if="${param.error}">
                 아이디 또는 비밀번호가 올바르지 않습니다.

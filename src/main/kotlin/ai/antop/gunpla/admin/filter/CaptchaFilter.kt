@@ -1,6 +1,6 @@
 package ai.antop.gunpla.admin.filter
 
-import ai.antop.gunpla.common.config.CageProperties
+import ai.antop.gunpla.common.config.CaptchaProperties
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -8,7 +8,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 
 // UsernamePasswordAuthenticationFilter 앞에 등록되어 Spring Security 인증보다 먼저 실행됨
 class CaptchaFilter(
-    private val cageProperties: CageProperties,
+    private val captchaProperties: CaptchaProperties,
 ) : OncePerRequestFilter() {
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -16,13 +16,13 @@ class CaptchaFilter(
         filterChain: FilterChain,
     ) {
         if (request.method == "POST" && request.servletPath == "/admin/login") {
-            val sessionKey = cageProperties.sessionKey
+            val sessionKey = captchaProperties.sessionKey
             val sessionToken = request.session.getAttribute(sessionKey) as? String
-            val inputToken = request.getParameter("captcha") ?: ""
-            // 한 번 검증한 토큰은 즉시 제거 — 재사용(리플레이) 방지
+            val inputToken = request.getParameter("captcha")?.trim() ?: ""
+            // 한 번 검증한 정답은 즉시 제거 — 재사용(리플레이) 방지
             request.session.removeAttribute(sessionKey)
 
-            if (sessionToken == null || !sessionToken.equals(inputToken, ignoreCase = true)) {
+            if (sessionToken == null || sessionToken != inputToken) {
                 // 자격증명 오류(?error)와 구분하기 위해 별도 파라미터로 리다이렉트
                 response.sendRedirect(request.contextPath + "/admin/login?captchaError")
                 return

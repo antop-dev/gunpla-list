@@ -5,8 +5,8 @@
 <div xmlns:th="http://www.thymeleaf.org" th:fragment="productModal" id="modal-product" class="modal-overlay">
     <div class="modal" style="width:640px">
         <div class="modal-header">
-            <span id="modal-product-title" class="modal-title">제품</span>
-            <button id="modal-product-close" class="modal-close">×</button>
+            <span id="modal-product-title" class="modal-title" th:text="#{productModal.title}">제품</span>
+            <button id="modal-product-close" class="modal-close gtm-modal-product-close">×</button>
         </div>
         <div class="modal-body">
             <!-- 요청 검토 모드에서만 노출 (요청자/요청일시/상태, 반려 사유) -->
@@ -15,31 +15,31 @@
             <!-- 사용자 등록/수정 요청 모드에서만 노출 (product-modal.js 의 applyMode 가 제어) -->
             <p id="product-modal-notice" class="req-notice" style="display:none">
                 <i class="fa-solid fa-circle-info"></i>
-                <span>입력한 내용은 <b>바로 반영되지 않습니다.</b> 관리자 확인 후 처리되며, 진행 상태는 <b>요청 현황</b>에서 확인할 수 있습니다.</span>
+                <span th:utext="#{productModal.notice}">입력한 내용은 <b>바로 반영되지 않습니다.</b> 관리자 확인 후 처리되며, 진행 상태는 <b>요청 현황</b>에서 확인할 수 있습니다.</span>
             </p>
             <form id="form-product" onsubmit="return false">
                 <div class="form-grid">
                     <!-- Box Art -->
                     <div class="form-group full">
-                        <label class="form-label">박스아트</label>
+                        <label class="form-label" th:text="#{field.boxArt}">박스아트</label>
                         <!-- 박스아트 타일 목록 (product-modal.js 의 renderBoxArtList 가 생성)
                              어드민 모드: 여러 장 등록, 드래그로 순서 변경, 마우스를 올리면 가운데 휴지통 버튼으로 삭제 — 첫 번째가 대표 이미지 -->
                         <div id="boxart-list" class="boxart-list" style="display:none"></div>
                         <!-- 붙여넣기가 어려운 모바일을 위해 클릭 파일 선택도 함께 제공 -->
-                        <div id="boxart-paste-area" class="boxart-paste-area">
+                        <div id="boxart-paste-area" class="boxart-paste-area gtm-modal-product-boxart-upload">
                             <i class="fa-regular fa-image"></i>
-                            <span id="boxart-paste-text">이미지를 붙여넣기(Ctrl+V) 하거나 클릭해서 파일을 선택하세요</span>
+                            <span id="boxart-paste-text" th:text="#{productModal.boxArt.paste}">이미지를 붙여넣기(Ctrl+V) 하거나 클릭해서 파일을 선택하세요</span>
                             <input type="file" id="boxart-file-input" accept="image/*" hidden>
                         </div>
                         <!-- 요청 검토 모드: 수정 요청일 때 제품의 기존 박스아트와 적용 여부 -->
                         <div id="product-modal-boxart-current" class="req-boxart-compare" style="display:none"></div>
                         <label id="product-modal-boxart-apply" class="req-checkbox" style="display:none">
-                            <input type="checkbox" id="field-apply-boxart" checked> 요청한 박스아트를 제품에 추가
+                            <input type="checkbox" id="field-apply-boxart" checked> <th:block th:text="#{productModal.boxArt.apply}">요청한 박스아트를 제품에 추가</th:block>
                         </label>
                     </div>
                     <!-- Grade -->
                     <div class="form-group">
-                        <label class="form-label required">등급</label>
+                        <label class="form-label required" th:text="#{field.grade}">등급</label>
                         <select id="field-grade" class="form-control" required>
                             <option value="HG">HG</option>
                             <option value="RE">RE</option>
@@ -48,56 +48,85 @@
                             <option value="MGSD">MGSD</option>
                             <option value="MGEX">MGEX</option>
                             <option value="PG">PG</option>
-                            <option value="OTHER">기타</option>
+                            <option value="OTHER" th:text="#{grade.other}">기타</option>
                         </select>
                     </div>
                     <!-- Model Number -->
                     <div class="form-group">
-                        <label class="form-label">형식번호</label>
+                        <label class="form-label" th:text="#{field.modelNumber}">형식번호</label>
                         <input type="text" id="field-model" class="form-control">
                     </div>
                     <!-- Name -->
                     <div class="form-group full">
-                        <label class="form-label required">제품명</label>
+                        <label class="form-label required" th:text="#{field.name}">제품명</label>
                         <input type="text" id="field-name" class="form-control" required>
+                    </div>
+                    <!-- 영어/일본어 제품명 (관리자 모드에서만 표시 — 사용자 화면 언어에 따라 보여준다, 비우면 한국어 제품명으로 대신) -->
+                    <div class="form-group full admin-only-field">
+                        <label class="form-label" th:text="#{field.nameEn}">제품명 (영어)</label>
+                        <input type="text" id="field-name-en" class="form-control">
+                    </div>
+                    <div class="form-group full admin-only-field">
+                        <label class="form-label" th:text="#{field.nameJa}">제품명 (일본어)</label>
+                        <input type="text" id="field-name-ja" class="form-control">
+                    </div>
+                    <!-- 품번 / JAN (관리자 모드에서만 표시 — product-modal.js applyMode 참고) -->
+                    <div class="form-group admin-only-field">
+                        <label class="form-label" th:text="#{field.productNo}">품번</label>
+                        <input type="text" id="field-product-no" class="form-control" placeholder="5063123">
+                    </div>
+                    <div class="form-group admin-only-field">
+                        <label class="form-label">JAN</label>
+                        <input type="text" id="field-jan" class="form-control" placeholder="4573102630551">
                     </div>
                     <!-- Release Date -->
                     <div class="form-group">
-                        <label class="form-label">발매년월</label>
+                        <label class="form-label" th:text="#{field.release}">발매년월</label>
                         <input type="text" id="field-release" class="form-control" placeholder="YYYY.MM" autocomplete="off">
                     </div>
                     <!-- Price -->
                     <div class="form-group">
-                        <label class="form-label">출시가격</label>
+                        <label class="form-label" th:text="#{field.price}">출시가격</label>
                         <div class="price-group">
                             <select id="field-currency" class="form-control">
-                                <option value="JPY" selected>엔화 (JPY)</option>
-                                <option value="KRW">원화 (KRW)</option>
+                                <option value="JPY" selected th:text="#{currency.jpy}">엔화 (JPY)</option>
+                                <option value="KRW" th:text="#{currency.krw}">원화 (KRW)</option>
                             </select>
                             <input type="number" id="field-price" class="form-control" min="0" placeholder="0">
                         </div>
                     </div>
                     <!-- Series -->
                     <div class="form-group full">
-                        <label class="form-label">출연작</label>
-                        <input type="text" id="field-series" class="form-control" placeholder="기동전사 건담">
+                        <label class="form-label" th:text="#{field.series}">출연작</label>
+                        <input type="text" id="field-series" class="form-control" th:placeholder="#{productModal.series.placeholder}">
                     </div>
-                    <!-- Source URL -->
+                    <!-- Source URL (여러 개 등록 가능 — 칸은 product-modal.js 의 renderUrlList 가 생성, 관리자는 순서 변경 가능) -->
                     <div class="form-group full">
-                        <label class="form-label">출처 URL</label>
-                        <input type="url" id="field-source" class="form-control" placeholder="https://...">
+                        <label class="form-label" th:text="#{field.sourceUrls}">출처 URL</label>
+                        <div id="source-url-list"></div>
+                        <button type="button" id="btn-source-add" class="btn btn-secondary btn-sm gtm-modal-product-source-add" style="align-self:flex-start">
+                            <i class="fa-solid fa-plus"></i> <th:block th:text="#{productModal.url.add}">URL 추가</th:block>
+                        </button>
                     </div>
-                    <!-- Manual URL (여러 개 등록 가능 — 칸은 product-modal.js 의 renderManualUrls 가 생성) -->
-                    <div class="form-group full">
-                        <label class="form-label">매뉴얼 URL</label>
+                    <!-- Manual (관리자 모드) — 메뉴얼 관리에 등록된 메뉴얼을 검색 팝업(fragments/manual-picker.html)으로 골라 연결한다. 끌어서 순서 변경 가능 -->
+                    <div class="form-group full admin-only-field">
+                        <label class="form-label" th:text="#{field.manual}">매뉴얼</label>
+                        <div id="manual-link-list" class="manual-link-list"></div>
+                        <button type="button" id="btn-manual-select" class="btn btn-secondary btn-sm gtm-modal-product-manual-select" style="align-self:flex-start">
+                            <i class="fa-solid fa-magnifying-glass"></i> <th:block th:text="#{productModal.manual.select}">메뉴얼 선택</th:block>
+                        </button>
+                    </div>
+                    <!-- Manual URL (사용자 요청/요청 검토 모드 — 요청에 참고용으로 남기는 URL, 제품에는 반영되지 않는다) -->
+                    <div class="form-group full non-admin-field">
+                        <label class="form-label" th:text="#{field.manualUrls}">매뉴얼 URL</label>
                         <div id="manual-url-list"></div>
-                        <button type="button" id="btn-manual-add" class="btn btn-secondary btn-sm" style="align-self:flex-start">
-                            <i class="fa-solid fa-plus"></i> URL 추가
+                        <button type="button" id="btn-manual-add" class="btn btn-secondary btn-sm gtm-modal-product-manual-add" style="align-self:flex-start">
+                            <i class="fa-solid fa-plus"></i> <th:block th:text="#{productModal.url.add}">URL 추가</th:block>
                         </button>
                     </div>
                     <!-- Categories -->
                     <div class="form-group full">
-                        <label class="form-label">구분</label>
+                        <label class="form-label" th:text="#{field.category}">구분</label>
                         <div id="selected-categories" style="min-height:28px;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
                         <div id="category-picker" style="display:flex;flex-wrap:wrap;gap:4px"></div>
                     </div>
@@ -105,16 +134,16 @@
             </form>
         </div>
         <div class="modal-footer">
-            <button id="btn-product-cancel" class="btn btn-secondary">취소</button>
+            <button id="btn-product-cancel" class="btn btn-secondary gtm-modal-product-cancel" th:text="#{common.cancel}">취소</button>
             <!-- 요청 검토 모드에서만 노출 -->
             <button id="btn-product-reject" class="btn btn-danger" style="display:none">
-                <i class="fa-solid fa-ban"></i> 반려
+                <i class="fa-solid fa-ban"></i> <th:block th:text="#{request.status.rejected.action}">반려</th:block>
             </button>
             <button id="btn-product-approve" class="btn btn-primary" style="display:none">
-                <i class="fa-solid fa-check"></i> 승인
+                <i class="fa-solid fa-check"></i> <th:block th:text="#{request.status.approved.action}">승인</th:block>
             </button>
-            <button id="btn-product-save" class="btn btn-primary">
-                <i class="fa-solid fa-floppy-disk"></i> 저장
+            <button id="btn-product-save" class="btn btn-primary gtm-modal-product-save">
+                <i class="fa-solid fa-floppy-disk"></i> <th:block th:text="#{common.save}">저장</th:block>
             </button>
         </div>
     </div>

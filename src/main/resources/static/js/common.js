@@ -1,3 +1,21 @@
+// 화면 문구 — 서버가 화면 언어에 맞춰 렌더링한 /js/i18n/{lang}.js (I18nMessageController) 가 window.I18N_MESSAGES 를 채운다
+// 문구는 서버의 messages*.properties 에서만 관리하고, JS 는 키로만 꺼내 쓴다 — common.js 보다 먼저 불러와야 한다
+// 문구 안의 {0}, {1} … 자리에는 args 를 순서대로 넣는다 — 예: t('onSale.selected', 3). 없는 키는 키를 그대로 보여준다
+function t(key, ...args) {
+    const message = window.I18N_MESSAGES?.[key] ?? key;
+    return args.length ? message.replace(/\{(\d+)\}/g, (m, i) => (args[i] ?? m)) : message;
+}
+
+// 화면에 보여줄 제품명 — 서버가 화면 언어에 맞춰 고른 displayName (없으면 한국어 제품명)
+function productDisplayName(p) {
+    return p?.displayName || p?.name || '';
+}
+
+// 제품명 검색 대상 — 어느 언어로 검색해도 찾을 수 있게 한국어/영어/일본어 제품명을 모두 합친다
+function productNamesText(p) {
+    return [p?.name, p?.nameEn, p?.nameJa].filter(Boolean).join(' ');
+}
+
 const GRADE_COLORS = {
     HG:   '#2563EB',
     RE:   '#EA580C',
@@ -90,8 +108,8 @@ const Confirm = {
                     <div class="confirm-box">
                         <p class="confirm-text" id="confirm-text"></p>
                         <div class="confirm-actions">
-                            <button class="btn btn-danger" id="confirm-ok">확인</button>
-                            <button class="btn btn-secondary" id="confirm-cancel">취소</button>
+                            <button class="btn btn-danger" id="confirm-ok">${t('common.ok')}</button>
+                            <button class="btn btn-secondary" id="confirm-cancel">${t('common.cancel')}</button>
                         </div>
                     </div>`;
                 document.body.appendChild(overlay);
@@ -120,10 +138,16 @@ const Confirm = {
 const _ctxPath = (window.CONTEXT_PATH || '/').replace(/\/$/, '');
 function _url(path) { return path.startsWith('/') ? _ctxPath + path : path; }
 
+// Spring Security CSRF — 서버가 내려준 XSRF-TOKEN 쿠키 값을 X-XSRF-TOKEN 헤더로 돌려보낸다
+function csrfHeaders() {
+    const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+    return m ? { 'X-XSRF-TOKEN': decodeURIComponent(m[1]) } : {};
+}
+
 const Api = {
     async request(url, options = {}) {
         const resp = await fetch(_url(url), {
-            headers: { 'Content-Type': 'application/json', ...options.headers },
+            headers: { 'Content-Type': 'application/json', ...csrfHeaders(), ...options.headers },
             ...options
         });
         if (!resp.ok) {
@@ -140,7 +164,7 @@ const Api = {
     async upload(url, file) {
         const fd = new FormData();
         fd.append('file', file);
-        const resp = await fetch(_url(url), { method: 'POST', body: fd });
+        const resp = await fetch(_url(url), { method: 'POST', body: fd, headers: csrfHeaders() });
         if (!resp.ok) {
             const err = await resp.json().catch(() => ({ message: 'Error' }));
             throw new Error(err.message || `HTTP ${resp.status}`);
@@ -149,11 +173,105 @@ const Api = {
     }
 };
 
+// ---- 관리자 검색 콤보박스 (Tom Select 단일 선택) ----
+// 브라우저 기본 select 는 펼친 목록을 OS 가 그려 사이트 스타일과 맞지 않으므로 Tom Select 로 바꾼다
+// 값 읽기(select.value)와 change 이벤트는 Tom Select 가 원본 select 에 반영하므로 기존 코드 그대로 동작한다
+function initSearchSelect(el) {
+    if (!el || el.tomselect || typeof TomSelect === 'undefined') return null;
+    return new TomSelect(el, {
+        controlInput: null,      // 검색 입력칸 없이 목록에서 고르기만 한다
+        allowEmptyOption: true,  // "등급 전체" 같은 빈 값 옵션도 항목으로 유지
+        maxOptions: null,
+    });
+}
+
+// 코드에서 값을 바꿀 때 사용 — Tom Select 가 붙어 있으면 화면 표시도 함께 바꾼다 (change 이벤트는 발생시키지 않음)
+function setSelectValue(el, value) {
+    if (el?.tomselect) el.tomselect.setValue(value, true);
+    else if (el) el.value = value;
+}
+
+// select 의 option 을 innerHTML 로 다시 그린 뒤 호출 — Tom Select 의 목록과 선택값을 원본 select 에 맞춘다
+function syncSelectOptions(el) {
+    el?.tomselect?.sync();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.admin-main .toolbar select.search-select').forEach(initSearchSelect);
+});
+
+// 출시년도 FROM-TO 처럼 입력칸 두 개를 하나로 묶은 .search-range 입력창 동작
+// 숫자만 4자리까지 받고, FROM 을 4자리 채우면 TO 로, 빈 TO 에서 Backspace 를 누르면 FROM 으로 이동한다
+document.addEventListener('input', e => {
+    const input = e.target;
+    if (!input.classList?.contains('search-range-input')) return;
+    const digits = input.value.replace(/\D/g, '').slice(0, 4);
+    if (input.value !== digits) {
+        input.value = digits;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+    }
+    const inputs = [...input.closest('.search-range').querySelectorAll('.search-range-input')];
+    if (digits.length === 4 && input === inputs[0] && e.inputType?.startsWith('insert')) inputs[1].focus();
+});
+document.addEventListener('keydown', e => {
+    const input = e.target;
+    if (e.key !== 'Backspace' || !input.classList?.contains('search-range-input') || input.value) return;
+    const inputs = [...input.closest('.search-range').querySelectorAll('.search-range-input')];
+    if (input === inputs[1]) {
+        e.preventDefault();
+        inputs[0].focus();
+    }
+});
+
 function debounce(fn, delay) {
     let timer;
     return (...args) => {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), delay);
+    };
+}
+
+// 서버 조회 중 그리드에 띄우는 로딩 오버레이 — 그리드 옵션 overlayLoadingTemplate 에 넣는다
+const GRID_LOADING_OVERLAY =
+    '<span style="color:var(--text-secondary)"><i class="fa-solid fa-spinner fa-spin"></i> ' + t('common.loading') + '</span>';
+
+// 서버 조회 중 표시 — 검색 버튼 아이콘을 스피너로 바꾸고 그리드에 로딩 오버레이를 띄운다
+// lockButtons 는 아이콘은 그대로 두고 조회가 끝날 때까지 누르지 못하게만 한다 (새로고침 버튼 등)
+// 반환된 함수를 호출하면 원래대로 돌아온다 (조회가 겹치면 마지막 조회가 끝날 때 호출할 것)
+function startGridLoading(gridApi, button, lockButtons = []) {
+    const icon = button?.querySelector('i');
+    if (icon) {
+        // 겹친 조회에서 스피너를 원래 아이콘으로 기억하지 않도록 처음 한 번만 저장한다
+        button.dataset.icon ??= icon.className;
+        icon.className = 'fa-solid fa-spinner fa-spin';
+        button.disabled = true;
+    }
+    lockButtons.forEach(b => { if (b) b.disabled = true; });
+    gridApi.setGridOption('loading', true);
+    return () => {
+        if (icon) {
+            icon.className = button.dataset.icon;
+            button.disabled = false;
+        }
+        lockButtons.forEach(b => { if (b) b.disabled = false; });
+        // loading 을 끄면 행이 없을 때 '데이터 없음' 오버레이는 그리드가 알아서 보여준다
+        gridApi.setGridOption('loading', false);
+    };
+}
+
+// async 함수가 끝나기 전에 들어오는 호출은 무시한다
+// 서버사이드 검색에서 Enter 를 누르고 있거나 연타해도, 이전 검색이 끝날 때까지 검색 API 를 다시 호출하지 않도록 할 때 쓴다
+function ignoreWhileRunning(fn) {
+    let running = false;
+    return async (...args) => {
+        if (running) return;
+        running = true;
+        try {
+            return await fn(...args);
+        } finally {
+            running = false;
+        }
     };
 }
 
@@ -168,11 +286,17 @@ function escHtml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// href 에 넣을 외부 URL — http(s) 가 아니면(javascript: 등) '#' 으로 바꾼다. 결과는 escHtml 을 한 번 더 거쳐 출력할 것
+function safeUrl(url) {
+    const s = String(url ?? '').trim();
+    return /^https?:\/\//i.test(s) ? s : '#';
+}
+
 // 그리드 박스아트 셀에 덧붙이는 장수 표시 — 박스아트가 두 장 이상일 때만 보여준다 (.cell-boxart 안에 넣는다)
 function boxArtCountHtml(product) {
     const count = product?.boxArts?.length || 0;
     return count > 1
-        ? `<span class="cell-boxart-count" title="박스아트 ${count}장"><i class="fa-regular fa-images"></i>${count}</span>`
+        ? `<span class="cell-boxart-count" title="${t('boxArt.count', count)}"><i class="fa-regular fa-images"></i>${count}</span>`
         : '';
 }
 
@@ -351,25 +475,65 @@ function createColumnDropdown(root, gridApi) {
 // 그리드 매뉴얼 컬럼 — 앞의 2개까지만 아이콘으로 보여준다 (나머지는 상세/수정 팝업에서 확인, admin/user 공용)
 const MANUAL_LIMIT = 2;
 
+// 출처 링크 아이콘 — 2개까지는 아이콘을 나란히 걸고(번호 아래첨자), 3개부터는 첫 번째 링크 아이콘 하나에 오른쪽 아래 전체 개수를 붙인다
+// attrs 는 <a> 에 그대로 붙일 추가 속성 문자열 (GTM 클래스 등)
+const SOURCE_ICON_LIMIT = 2;
+
+function sourceLinksHtml(urls, attrs = '') {
+    if (!urls || !urls.length) return '';
+    const link = (url, inner) => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer"
+              ${attrs}
+              style="color:var(--accent);font-size:14px"
+              onclick="event.stopPropagation()">${inner}</a>`;
+    if (urls.length > SOURCE_ICON_LIMIT) {
+        return link(urls[0],
+            `<span class="source-icon-count"><i class="fa-solid fa-link"></i><span class="source-count">${urls.length}</span></span>`);
+    }
+    return urls
+        .map((url, i) => link(url, `<i class="fa-solid fa-link"></i>${manualIndexHtml(urls.length, i)}`))
+        .join('');
+}
+
 // 2개를 나란히 보여줄 때만 아래첨자로 번호를 붙인다 — 1개뿐이면 번호로 구분할 대상이 없다
 function manualIndexHtml(shown, index) {
     return shown > 1 ? `<sub class="manual-index">${index + 1}</sub>` : '';
 }
 
-// 마지막으로 클릭한 행의 배경을 바꿔 어느 행을 보고 있었는지 남긴다 — 다른 행을 클릭하면 이전 행은 원래대로 돌아간다
-// createGrid 의 옵션에 펼쳐 넣어 쓴다: agGrid.createGrid(el, { ...lastClickedRowHighlight(), columnDefs, ... })
-function lastClickedRowHighlight() {
+// 모든 그리드 공통 — 마지막으로 클릭한 행의 배경을 바꿔 어느 행을 보고 있었는지 남긴다 (다른 행을 클릭하면 이전 행은 원래대로)
+// common.js 는 ag-grid 다음에 로드되므로 agGrid.createGrid 를 감싸 각 페이지 옵션에 자동으로 합친다
+// 페이지가 rowClassRules / onRowClicked 를 따로 지정해도 함께 동작한다
+function lastClickedRowHighlight(options) {
     let markedId = null;
+    const ownRowClicked = options.onRowClicked;
     return {
         // 스크롤로 행이 다시 그려질 때도 표시가 유지되도록 클래스 규칙으로 건다
-        rowClassRules: { 'row-last-clicked': params => params.node.id === markedId },
-        onRowClicked: params => {
-            if (params.node.id === markedId) return;
-            const previous = markedId == null ? null : params.api.getRowNode(markedId);
-            markedId = params.node.id;
-            // 클래스 규칙은 행을 다시 그릴 때 평가되므로, 표시가 바뀌는 두 행만 다시 그린다
-            params.api.redrawRows({ rowNodes: previous ? [previous, params.node] : [params.node] });
+        rowClassRules: {
+            ...(options.rowClassRules || {}),
+            'row-last-clicked': params => params.node.id === markedId,
         },
+        onRowClicked: params => {
+            if (params.node.id !== markedId) {
+                const previous = markedId == null ? null : params.api.getRowNode(markedId);
+                markedId = params.node.id;
+                // 클래스 규칙은 행을 다시 그릴 때 평가되므로, 표시가 바뀌는 두 행만 다시 그린다
+                params.api.redrawRows({ rowNodes: previous ? [previous, params.node] : [params.node] });
+            }
+            if (ownRowClicked) ownRowClicked(params);
+        },
+    };
+}
+
+// ag-grid 의 export 는 읽기 전용(getter)이라 직접 덮어쓸 수 없어, 복사한 객체로 교체한다
+// 테마도 여기서 공통으로 지정한다 — 운영(AG Grid 31) 때와 같은 모양을 유지하려고 JS 테마(Theming API) 대신 레거시 CSS 테마를 쓴다
+// 37 번들도 31 처럼 레거시 CSS 를 <head> 끝에 넣으므로, 그리드 div 의 ag-theme-alpine-dark 클래스로 31 때와 같은 색·여백이 나온다
+// (37 에서 'legacy' 는 폐기 예정이라 콘솔에 경고만 남긴다)
+if (window.agGrid?.createGrid) {
+    const originalCreateGrid = window.agGrid.createGrid;
+    const defaultTheme = 'legacy';
+    window.agGrid = {
+        ...window.agGrid,
+        createGrid: (el, options = {}, ...rest) =>
+            originalCreateGrid(el, { theme: defaultTheme, ...options, ...lastClickedRowHighlight(options) }, ...rest),
     };
 }
 
@@ -403,8 +567,8 @@ function lastClickedRowHighlight() {
             const scale = img.clientWidth ? Math.round(img.clientWidth / img.naturalWidth * 100) : 100;
             const size = fileSize(img.currentSrc || img.src);
             info.innerHTML =
-                `<strong>원본 ${img.naturalWidth} × ${img.naturalHeight} px</strong>` +
-                (scale < 100 ? `<span>화면 표시 ${scale}%</span>` : '') +
+                `<strong>${t('lightbox.original', img.naturalWidth, img.naturalHeight)}</strong>` +
+                (scale < 100 ? `<span>${t('lightbox.scale', scale)}</span>` : '') +
                 (size ? `<span>${size}</span>` : '');
             info.hidden = false;
             // 오버레이(fixed, 화면 전체) 기준 좌표 = 화면 좌표이므로 이미지 표시 영역의 상단 가운데에 맞춘다

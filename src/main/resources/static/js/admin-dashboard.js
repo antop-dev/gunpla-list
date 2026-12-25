@@ -1,4 +1,4 @@
-/* 어드민 대시보드 — 요약 KPI, 차트(Chart.js), 판매제품 수집 상태, 사용자 목록, 인기 제품 TOP 10
+/* 어드민 대시보드 — 요약 KPI, 차트(Chart.js), 판매제품 수집 상태, 사용자 목록, 인기 제품 TOP 20
  * 사용자 목록 행을 클릭하면 해당 사용자의 보유 제품 목록을 팝업으로 보여준다
  * 판매제품 수집 상태는 출처별 최근 결과(정상/0건/실패/지연)이며, 출처를 클릭하면 수집 이력을 팝업으로 보여준다
  * 차트는 모두 단일 시리즈라 범례 없이 제목으로 대상을 표시하고, 값은 툴팁으로 확인한다
@@ -72,7 +72,11 @@
         charts[id] = new Chart(document.getElementById(id), config);
     }
 
+    // 등급 순서는 제품관리 등급 콤보박스(GRADE_COLORS 키 순서)와 맞추고, 목록에 없는 등급은 뒤로 보낸다
     function renderGradeChart(gradeDistribution) {
+        const GRADE_ORDER = Object.keys(GRADE_COLORS);
+        const gradeRank = grade => (GRADE_ORDER.includes(grade) ? GRADE_ORDER.indexOf(grade) : GRADE_ORDER.length);
+        gradeDistribution = [...gradeDistribution].sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade));
         const total = gradeDistribution.reduce((sum, g) => sum + g.count, 0);
         renderChart('chart-grade', {
             type: 'bar',
@@ -162,7 +166,7 @@
             : `적재 ${numberFormat(s.storedCount)}건`;
 
         let note = '';
-        if (s.stale) note = '10분 넘게 수집 기록이 없습니다 — 서버/배치 확인 필요';
+        if (s.stale) note = '수집 주기보다 한참 오래 수집 기록이 없습니다 — 서버/배치 확인 필요';
         else if (latest?.status === 'EMPTY') note = '0건 수집 — 사이트 구조 변경 의심';
         else if (latest?.errorMessage) note = latest.errorMessage;
         if (note && s.consecutiveProblems > 1) note = `연속 ${s.consecutiveProblems}회 · ${note}`;
@@ -175,7 +179,64 @@
             </div>`;
     }
 
+    // ---- 판매제품 수집 설정 팝업 (켜기/끄기, 주기) ----
+
+    const syncSettingModal = document.getElementById('modal-onsale-sync-setting');
+    const syncEnabledField = document.getElementById('field-onsale-sync-enabled');
+    const syncIntervalField = document.getElementById('field-onsale-sync-interval');
+
+    function renderSyncEnabledLabel() {
+        document.getElementById('field-onsale-sync-enabled-label').textContent = syncEnabledField.checked ? '켜짐' : '꺼짐';
+    }
+
+    async function openSyncSetting() {
+        try {
+            const setting = await Api.get('/api/admin/on-sale/sync-setting');
+            syncEnabledField.checked = setting.enabled;
+            syncIntervalField.value = setting.intervalMinutes;
+            renderSyncEnabledLabel();
+            syncSettingModal.classList.add('active');
+            PopupNav.open(closeSyncSetting);
+            syncIntervalField.focus();
+        } catch (e) {
+            Toast.error(e.message || '오류가 발생했습니다.');
+        }
+    }
+
+    function closeSyncSetting() {
+        if (!syncSettingModal.classList.contains('active')) return;
+        syncSettingModal.classList.remove('active');
+        PopupNav.close();
+    }
+
+    async function saveSyncSetting() {
+        const enabled = syncEnabledField.checked;
+        const intervalMinutes = Number(syncIntervalField.value);
+        if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 1440) {
+            Toast.error('수집 주기는 1~1440분 사이로 입력해주세요.');
+            syncIntervalField.focus();
+            return;
+        }
+        const btnSave = document.getElementById('btn-onsale-sync-setting-save');
+        btnSave.disabled = true;
+        try {
+            await Api.put('/api/admin/on-sale/sync-setting', { enabled, intervalMinutes });
+            closeSyncSetting();
+            Toast.success('수집 설정을 저장했습니다.');
+            renderOnSaleStatus(await Api.get('/api/admin/on-sale/status'));
+        } catch (e) {
+            Toast.error(e.message || '오류가 발생했습니다.');
+        } finally {
+            btnSave.disabled = false;
+        }
+    }
+
     function renderOnSaleStatus(status) {
+        // 톱니 버튼 색으로 수집 켜짐(녹색)/꺼짐(빨간색) 표시
+        const btnSetting = document.getElementById('btn-onsale-sync-setting');
+        btnSetting.classList.toggle('on', status.enabled);
+        btnSetting.classList.toggle('off', !status.enabled);
+        btnSetting.title = `수집 설정 (${status.enabled ? '켜짐' : '꺼짐'})`;
         const box = document.getElementById('onsale-sources');
         box.innerHTML = status.sources.length
             ? status.sources.map(onSaleSourceHtml).join('')
@@ -194,7 +255,7 @@
                 { field: 'status', headerName: '결과', width: 100, cellStyle: centerStyle, cellRenderer: p => scrapeStatusPillHtml(p.value) },
                 { field: 'itemCount', headerName: '건수', width: 90, cellStyle: rightStyle, valueFormatter: p => numberFormat(p.value) },
                 { field: 'durationMs', headerName: '소요', width: 90, cellStyle: rightStyle, valueFormatter: p => formatDuration(p.value) },
-                { field: 'errorMessage', headerName: '오류', flex: 1, minWidth: 200, tooltipField: 'errorMessage', cellClass: 'onsale-error-text' },
+                { field: 'errorMessage', headerName: '오류', flex: 1, minWidth: 200, tooltip: p => p.data?.errorMessage, cellClass: 'onsale-error-text' },
             ],
             defaultColDef: { sortable: true, resizable: true },
             getRowId: p => String(p.data.id),
@@ -270,7 +331,7 @@
         const picture = params.data.picture;
         el.innerHTML =
             (picture ? `<img src="${escHtml(picture)}" alt="" referrerpolicy="no-referrer">` : '') +
-            `<span>${escHtml(params.data.name || '(이름 없음)')}</span>`;
+            `<span>${escHtml(params.data.nickname || '(닉네임 없음)')}</span>`;
         return el;
     }
 
@@ -278,12 +339,11 @@
         const centerStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
         const rightStyle = { display: 'flex', alignItems: 'center', justifyContent: 'flex-end' };
         usersGridApi = agGrid.createGrid(document.getElementById('users-grid'), {
-            ...lastClickedRowHighlight(),
             columnDefs: [
-                { colId: 'name', headerName: '사용자', flex: 1, minWidth: 140, cellRenderer: UserRenderer, valueGetter: p => p.data?.name || '' },
+                { colId: 'nickname', headerName: '닉네임', flex: 1, minWidth: 140, cellRenderer: UserRenderer, valueGetter: p => p.data?.nickname || '' },
                 { field: 'email', headerName: '이메일', flex: 1, minWidth: 160 },
                 {
-                    field: 'ownedCount', headerName: '보유', width: 80, sort: 'desc', cellStyle: rightStyle,
+                    field: 'ownedCount', headerName: '보유', width: 80, cellStyle: rightStyle,
                     valueFormatter: p => numberFormat(p.value),
                 },
                 {
@@ -294,13 +354,11 @@
                     field: 'notifyOnSale', headerName: '알림', width: 70, cellStyle: centerStyle,
                     cellRenderer: p => p.value ? '<i class="fa-solid fa-bell" title="판매 알림 구독"></i>' : '',
                 },
-                { field: 'createdAt', headerName: '가입일시', width: 140, cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
-                { field: 'lastActivityAt', headerName: '최근 활동', width: 140, cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
+                { field: 'lastActivityAt', headerName: '최근 활동', width: 140, sort: 'desc', cellStyle: centerStyle, valueFormatter: p => formatDateTime(p.value) },
             ],
             defaultColDef: { sortable: true, resizable: true },
             getRowId: p => String(p.data.id),
             rowHeight: 40,
-            // onRowClicked 는 lastClickedRowHighlight() 가 사용하므로 팝업은 onCellClicked 에서 연다
             onCellClicked: params => openUserProducts(params.data),
             overlayNoRowsTemplate: '<span class="dash-empty">사용자가 없습니다.</span>',
         });
@@ -394,6 +452,17 @@
     document.getElementById('onsale-sources').addEventListener('click', e => {
         const item = e.target.closest('.onsale-source');
         if (item) openOnSaleLogs(item.dataset.source);
+    });
+    document.getElementById('btn-onsale-sync-setting').addEventListener('click', openSyncSetting);
+    document.getElementById('modal-onsale-sync-setting-close').addEventListener('click', closeSyncSetting);
+    document.getElementById('btn-onsale-sync-setting-cancel').addEventListener('click', closeSyncSetting);
+    document.getElementById('btn-onsale-sync-setting-save').addEventListener('click', saveSyncSetting);
+    syncSettingModal.addEventListener('click', e => {
+        if (e.target === syncSettingModal) closeSyncSetting();
+    });
+    syncEnabledField.addEventListener('change', renderSyncEnabledLabel);
+    syncIntervalField.addEventListener('keypress', e => {
+        if (e.key === 'Enter') saveSyncSetting();
     });
     document.getElementById('btn-refresh').addEventListener('click', load);
 

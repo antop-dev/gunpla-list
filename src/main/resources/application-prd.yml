@@ -1,3 +1,7 @@
+server:
+  servlet:
+    context-path: /
+
 management:
   endpoints:
     access:
@@ -9,12 +13,13 @@ app:
   box-art:
     original-directory: ${BOX_ART_ORIGINAL_DIRECTORY}
     thumbnail-directory: ${BOX_ART_THUMBNAIL_DIRECTORY}
+    medium-directory: ${BOX_ART_MEDIUM_DIRECTORY}
   ga4: G-CLM1G65S3V
   gtm-id: GTM-TGCM4NZL
 
 logging:
   level:
-    ai.antop.gunpla: DEBUG
+    ai.antop.gunpla: INFO
 
 shorty:
   url: https://s.antop.ai

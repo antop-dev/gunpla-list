@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>제품 출시 정보 - 건담 목록</title>
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-grid.min.css}">
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-theme-alpine.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/tom-select/tom-select.min.css}">
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/admin.css}">
     <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
@@ -50,6 +49,12 @@
                     <option value="">출처 전체</option>
                 </select>
                 <input type="text" id="search-name" class="form-control search-input" placeholder="제품명">
+                <!-- 출시년도 FROM-TO: 입력칸 두 개를 하나의 입력창처럼 보이게 묶는다(동작은 common.js 의 .search-range 처리) -->
+                <label class="form-control search-range" title="출시년도 (FROM 또는 TO 만 입력해도 검색)">
+                    <input type="text" id="search-release-from" class="search-range-input" placeholder="출시 FROM" aria-label="출시년도 시작" inputmode="numeric" maxlength="4" autocomplete="off">
+                    <span class="search-range-sep" aria-hidden="true">~</span>
+                    <input type="text" id="search-release-to" class="search-range-input" placeholder="TO" aria-label="출시년도 끝" inputmode="numeric" maxlength="4" autocomplete="off">
+                </label>
                 <select id="search-checked" class="form-control search-select">
                     <option value="" selected>확인여부</option>
                     <option value="false">미확인</option>
@@ -70,6 +75,8 @@
 
 <!-- Product Modal (fragments/product-modal.html 공용) -->
 <div th:replace="~{fragments/product-modal :: productModal}"></div>
+<!-- 제품 팝업의 메뉴얼 선택 팝업 (fragments/manual-picker.html) -->
+<div th:replace="~{fragments/manual-picker :: manualPicker}"></div>
 
 <!-- Lightbox -->
 <div id="lightbox-overlay" class="lightbox-overlay">
@@ -82,8 +89,12 @@
 <div th:replace="~{fragments/admin-header :: adminPasswordModal}"></div>
 
 <script th:src="@{/vendor/ag-grid/ag-grid-community.min.js}"></script>
+<script th:replace="~{fragments/i18n-script :: i18nScript}"></script>
+<script th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
 <script th:src="@{/js/common.js}"></script>
 <script th:src="@{/js/admin-header.js}"></script>
+<script th:src="@{/vendor/sortablejs/Sortable.min.js}"></script>
+<script th:src="@{/js/manual-picker.js}"></script>
 <script th:src="@{/js/product-modal.js}"></script>
 <script th:src="@{/js/product-release-info.js}"></script>
 </body>

@@ -1,0 +1,558 @@
+/* ── 레이아웃 기본 ── */
+html { overflow-x: auto; }
+body { height: 100vh; overflow: hidden; min-width: 1000px; }
+
+/* ── pretty-scrollbar 배경 자동 감지용 ── */
+#manual-list { background: #111827; padding-right: 15px; }
+#decal-list  { background: #ffffff; }
+
+/* 왼쪽 사이드바 */
+#sidebar { overflow: hidden; min-width: 0; border-right: 1px solid #6b7280; }
+
+/* 사용자 페이지 오른쪽 사이드바 */
+#right-sidebar { overflow: hidden; border-left: 1px solid #6b7280; }
+
+/* 데칼 마커 절대 위치 기준 오버레이 */
+#decal-overlay { position: absolute; inset: 0; pointer-events: none; }
+
+/* PDF 스크롤 영역 */
+#pdf-scroll { width: 100%; height: 100%; overflow: auto; }
+
+/* PDF 캔버스 wrapper: 캔버스와 데칼 오버레이를 함께 감쌈 */
+#pdf-sizer { position: relative; display: inline-block; line-height: 0; }
+
+/* ── 줌 오버레이 패널 ── */
+/* display:none 이 초기값이며 JS에서 display:flex 로 변경 */
+#zoom-overlay {
+  position: absolute; top: 8px; left: 8px; z-index: 20;
+  display: none; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.6); padding: 5px 10px;
+  border-radius: 8px; user-select: none;
+}
+/* 상단 타이틀: 등급 뱃지 + 제품명 */
+#pdf-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+
+/* 관리자 페이지: 줌 툴바는 상단 헤더에, 타이틀은 PDF 왼쪽 위에 띄운다 */
+.page-admin #zoom-overlay { position: static; background: none; padding: 0; }
+.page-admin #pdf-title {
+  position: absolute; top: 8px; left: 8px; z-index: 20;
+  background: rgba(0,0,0,0.6); padding: 5px 10px;
+  border-radius: 8px; user-select: none;
+}
+.page-admin #pdf-title:empty { display: none; }
+
+/* 줌 비율 텍스트 */
+#zoom-label { color: #fff; font-size: 12px; font-weight: 700; min-width: 36px; text-align: right; }
+/* 줌 레이블·슬라이더 사이 구분선 */
+.zoom-divider { width: 1px; height: 14px; background: rgba(255,255,255,0.3); flex-shrink: 0; }
+
+/* ── 줌 슬라이더 ── */
+#zoom-slider { -webkit-appearance: none; width: 100px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.3); outline: none; cursor: pointer; }
+#zoom-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fff; cursor: pointer; }
+#zoom-slider::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: none; cursor: pointer; }
+
+/* ── Tippy 툴팁 ── */
+.tippy-box { font-size: 12px; }
+
+/* ── 가로/세로 맞춤 버튼 ── */
+#fit-width-btn, #fit-height-btn {
+  background: none; border: none; padding: 0 2px;
+  color: rgba(255,255,255,0.6); font-size: 12px; cursor: pointer; line-height: 1;
+}
+#fit-width-btn:hover, #fit-height-btn:hover { color: #fff; }
+
+/* ── 단축키 버튼 ── */
+#shortcut-wrap { position: relative; display: flex; }
+#shortcut-btn {
+  background: none; border: none; padding: 0 2px;
+  color: rgba(255,255,255,0.6); font-size: 12px; cursor: pointer; line-height: 1;
+}
+#shortcut-btn:hover { color: #fff; }
+
+/* ── 전체화면 버튼 ── */
+#fullscreen-btn {
+  display: flex; align-items: center; gap: 4px;
+  background: none; border: none; padding: 0 2px; cursor: pointer;
+}
+#fullscreen-btn i,
+#fullscreen-btn span { font-size: 12px; color: rgba(255,255,255,0.6); transition: color 0.15s; }
+#fullscreen-btn:hover i,
+#fullscreen-btn:hover span { color: #fff; }
+
+/* ── 단축키 팝업 ── */
+#shortcut-popup {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: rgba(0,0,0,0.88);
+  border-radius: 6px;
+  padding: 8px 12px;
+  white-space: nowrap;
+  z-index: 30;
+}
+.sp-row { display: flex; align-items: center; gap: 10px; font-size: 11px; }
+.sp-keys { display: flex; align-items: center; gap: 3px; width: 44px; flex-shrink: 0; justify-content: flex-start; }
+.sp-keys kbd {
+  font-family: monospace; font-size: 10px; color: #fff;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 3px; padding: 1px 5px;
+}
+.sp-keys > span { color: rgba(255,255,255,0.5); font-size: 10px; }
+.sp-desc { color: rgba(255,255,255,0.8); text-align: left; }
+
+/* ── 마커 보이기/숨기기 토글 ── */
+#marker-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+#marker-toggle input { display: none; }
+#marker-toggle i,
+#marker-toggle span { font-size: 12px; color: rgba(255,255,255,0.35); transition: color 0.15s; }
+#marker-toggle input:checked ~ i,
+#marker-toggle input:checked ~ span { color: #fff; }
+
+/* ── 모두 찾기 버튼 (관리자) ── */
+#find-all-btn, .cand-btn {
+  display: flex; align-items: center; gap: 4px;
+  background: none; border: none; padding: 0 2px;
+  color: rgba(255,255,255,0.6); font-size: 12px; cursor: pointer; line-height: 1;
+}
+#find-all-btn:hover, .cand-btn:hover { color: #fff; }
+#cand-accept-btn:not(:disabled):hover { color: #4ade80; }
+#cand-reject-btn:not(:disabled):hover { color: #f87171; }
+/* '찾기' 결과 툴팁: 후보를 찾으면 녹색, 못 찾거나 실패하면 빨간색 */
+.find-tip {
+  position: fixed; z-index: 9999; padding: 5px 10px; border-radius: 6px;
+  color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: opacity 0.5s;
+}
+.find-tip.ok   { background: #16a34a; }
+.find-tip.fail { background: #dc2626; }
+#find-all-btn:disabled, .cand-btn:disabled { color: rgba(255,255,255,0.35); cursor: default; }
+#find-all-btn[hidden], .cand-btn[hidden] { display: none; }
+/* '찾기' 진행 중 PDF 영역을 덮는 오버레이 */
+#find-loading {
+  position: absolute; inset: 0; z-index: 25;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(0,0,0,0.45); color: #fff; font-size: 13px;
+}
+#find-loading i { font-size: 32px; }
+
+/* ── PDF 컨테이너 커서 ── */
+/* body에 page-viewer 또는 page-admin 클래스로 페이지 구분 */
+.page-viewer #pdf-container { cursor: grab; }
+.page-admin  #pdf-container { cursor: crosshair; }
+#pdf-container.dragging { cursor: grabbing; }
+
+/* ── 데칼 마커 (오버레이 위 핀, 원/네모는 인라인 스타일로 결정) ── */
+.decal-marker {
+  position: absolute;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; pointer-events: auto;
+  user-select: none; transform-origin: 50% 50%;
+}
+/* 사용자/관리자 페이지 공통: 23×23 */
+.page-viewer .decal-marker,
+.page-admin  .decal-marker { width: 28px; height: 28px; }
+.page-admin .decal-marker:hover { opacity: 0.85; }
+
+/* 관리자 페이지: '모두 찾기'로 찾은 후보 위치. 번호(cand-box)는 인쇄된 번호를 가리지 않도록
+   찾은 위치에서 오른쪽 위 45도로 올라갔다가 오른쪽으로 꺾이는 선 끝에 띄운다 (클릭하면 수정 모달) */
+.decal-candidate { position: absolute; width: 0; height: 0; }
+.decal-candidate .cand-line {
+  position: absolute; left: 0; top: 0; width: 15px; height: 1px;
+  background: #9ca3af; transform-origin: 0 50%; transform: rotate(-45deg);
+}
+.decal-candidate .cand-line-h {
+  position: absolute; left: 11px; top: -11px; width: 10px; height: 1px;
+  background: #9ca3af;
+}
+.decal-candidate .cand-box {
+  position: absolute; left: 21px; top: -11px; width: 28px; height: 28px;
+  transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #4b5563;
+  cursor: pointer; pointer-events: auto; user-select: none;
+}
+/* 후보 테두리: 인식한 모양(원/네모/다이아)으로 그린다 */
+.decal-candidate .cand-frame {
+  position: absolute; inset: 0;
+  border: 2px dashed #9ca3af; background: #fff;
+}
+.decal-candidate .cand-frame.circle  { border-radius: 50%; }
+.decal-candidate .cand-frame.diamond { transform: rotate(45deg); }
+.decal-candidate .cand-box:hover .cand-frame { background: #f3f4f6; }
+.decal-candidate .cand-label { position: relative; }
+/* 후보에 마우스를 올리면 오른쪽 위에 나타나는 제거 버튼 */
+.decal-candidate .cand-remove {
+  position: absolute; top: -8px; right: -8px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  background: #ef4444; color: #fff; border: none; font-size: 9px; cursor: pointer;
+}
+.decal-candidate .cand-box:hover .cand-remove { display: flex; }
+/* 번호 인식 결과: 찾으면 파란색, 못 찾으면 빨간색 (인식 중에는 회색) */
+.decal-candidate.found .cand-line, .decal-candidate.found .cand-line-h { background: #3b82f6; }
+.decal-candidate.found .cand-frame { border-color: #3b82f6; }
+.decal-candidate.found .cand-box { color: #1d4ed8; }
+.decal-candidate.found .cand-box:hover .cand-frame { background: #dbeafe; }
+.decal-candidate.missing .cand-line, .decal-candidate.missing .cand-line-h { background: #ef4444; }
+.decal-candidate.missing .cand-frame { border-color: #ef4444; }
+.decal-candidate.missing .cand-box { color: #b91c1c; }
+.decal-candidate.missing .cand-box:hover .cand-frame { background: #fee2e2; }
+
+/* 사용자 페이지: 클릭 선택된 데칼 강조 펄스 애니메이션 */
+/* 데칼(마커) 자체는 그대로 두고 뒤쪽 box-shadow 링/글로우만 펄스한다 */
+.decal-marker.highlight { z-index: 10; animation: pop 0.6s ease-in-out infinite; }
+@keyframes pop {
+  0%,100% {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(239,68,68,0.9), 0 0 8px 6px rgba(239,68,68,0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(250,204,21,0.95), 0 0 24px 14px rgba(239,68,68,0.7);
+  }
+}
+/* 사이드바: 현재 하이라이트된 데칼 번호 버튼 — 버튼 안 배경만 펄스 */
+#right-sidebar .decal-btn.highlight,
+#right-sidebar .decal-icon-btn.highlight { animation: btn-pop 0.6s ease-in-out infinite; }
+@keyframes btn-pop {
+  0%,100% { background-color: rgba(239,68,68,0.35); }
+  50%     { background-color: rgba(250,204,21,0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #right-sidebar .decal-btn.highlight,
+  #right-sidebar .decal-icon-btn.highlight { animation: none; background-color: rgba(239,68,68,0.35); }
+  .decal-marker.highlight {
+    animation: none;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(239,68,68,0.9);
+  }
+}
+
+/* ── 썸네일 스트립 ── */
+.thumb-item {
+  flex-shrink: 0; cursor: pointer;
+  border: 2px solid transparent; border-radius: 3px;
+  overflow: hidden; position: relative;
+}
+.thumb-item.active { border-color: #3b82f6; }
+.thumb-item canvas { display: block; }
+.thumb-item img { display: block; }
+/* 페이지 번호 레이블 */
+.thumb-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.55); color: #fff;
+  font-size: 9px; text-align: center; padding: 1px 0;
+}
+.strip-inner { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 8px; }
+/* 처리 중 화면 잠금 오버레이 (관리자) — 화면 전체를 덮어 모든 조작을 막는다 */
+#processing-overlay {
+  position: fixed; inset: 0; z-index: 9998;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(17,24,39,0.75);
+  color: #fff; font-size: 13px; cursor: wait; user-select: none;
+}
+
+/* 페이지 선택 체크박스 (관리자 편집 화면) */
+.thumb-check {
+  position: absolute; top: 2px; left: 2px;
+  width: 13px; height: 13px; margin: 0; cursor: pointer;
+}
+
+/* ── 사용자 페이지: 오른쪽 사이드바 아이콘 모드 툴팁 (왼쪽으로 표시) ── */
+.rs-icon-tip { position: relative; }
+.rs-icon-tip:hover::after {
+  content: attr(data-tip);
+  position: absolute; right: calc(100% + 8px); left: auto; top: 50%;
+  transform: translateY(-50%);
+  background: rgba(17,24,39,0.92); color: #fff;
+  font-size: 11px; white-space: pre; padding: 4px 8px;
+  border-radius: 4px; pointer-events: none; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* ── 메뉴얼 목록 제품명 툴팁 (position: fixed — overflow 컨테이너 클리핑 회피) ── */
+#manual-item-tip {
+  display: none; position: fixed;
+  background: rgba(17,24,39,0.95); color: #fff;
+  font-size: 11px; white-space: pre; padding: 4px 8px;
+  border-radius: 4px; pointer-events: none; z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ── 메뉴얼 아이템 간격 ── */
+.manual-item + .manual-item { margin-top: 1px; }
+
+/* ── 등급 뱃지 ── */
+.grade-badge {
+  font-size: 9px; font-weight: 700; padding: 1px 4px;
+  border-radius: 3px; flex-shrink: 0; letter-spacing: 0.02em;
+}
+.grade-HG  { background: #e5e7eb; color: #374151; }
+.grade-RE  { background: #fee2e2; color: #b91c1c; }
+.grade-RG  { background: #dcfce7; color: #15803d; }
+.grade-MG  { background: #dbeafe; color: #1d4ed8; }
+.grade-MGEX { background: #cffafe; color: #0e7490; }
+.grade-MGSD { background: #fce7f3; color: #be185d; }
+.grade-PG  { background: #f3e8ff; color: #7e22ce; }
+.grade-ETC { background: #fef3c7; color: #92400e; }
+
+/* ── 관리자 페이지: gunpla-list 공통 스타일과 함께 쓰기 ── */
+/* 공통 헤더(52px, admin.css) 아래부터 목록/편집 화면을 그린다 */
+.page-admin { --manual-top: 52px; }
+/* common.css 는 html 글자 크기를 14px 로 줄이는데, 이 화면의 tailwind 크기(rem)는 16px 기준이라 되돌린다 */
+html, body.page-admin { font-size: 16px; }
+/* common.css 는 body 글자색을 밝은 회색으로 바꾸는데, 이 화면은 기본 검은 글자를 전제로 흰 팝업의 제목·흰 버튼에 글자색을 따로 주지 않았다
+   — 원래 기본값(검정)으로 되돌린다 (어두운 영역은 text-white 등으로 각자 색을 지정한다) */
+.page-admin main { color: #000; }
+/* common.css 의 링크 색은 버튼·탭 모양 링크에 맞지 않으므로 tailwind 기본(부모 색 상속)으로 되돌린다 */
+.page-admin main a { color: inherit; }
+.page-admin main a.grid-link { color: #60a5fa; }
+.page-admin main a.grid-link:hover { color: #93c5fd; }
+
+/* ── 관리자 페이지: 헤더 안의 탭 ── */
+/* 탭은 헤더의 actions 자리에 들어가므로, actions 를 헤더 남은 폭 전체로 늘리고 탭이 버튼들 앞의 공간을 차지하게 한다 */
+.page-admin .admin-header-actions { flex: 1; min-width: 0; align-self: stretch; }
+/* 첫 번째 탭은 왼쪽 메뉴 버튼과 조금 띄운다. 탭은 헤더 높이의 2/3 이고 아래에 붙어 밑줄이 메뉴 버튼 밑줄과 같은 선에 온다 */
+.manual-tabs {
+  display: flex; align-items: flex-end; gap: 4px;
+  flex: 1; min-width: 0; align-self: stretch;
+  margin-left: 16px; margin-right: 8px;
+}
+#tab-bar { gap: 4px; scrollbar-width: none; }
+#tab-bar::-webkit-scrollbar { height: 0; }
+
+/* 탭이 넘칠 때만 표시되는 좌우 스크롤 화살표 (표시 여부는 JS가 inline style로 제어) */
+.tab-scroll {
+  display: none; align-items: center; justify-content: center; flex-shrink: 0; align-self: flex-end;
+  width: 20px; height: 35px; padding: 0;
+  background: none; border: none; border-radius: 4px;
+  color: #94a3b8; font-size: 11px; cursor: pointer;
+}
+.tab-scroll:hover { background: rgba(148, 163, 184, 0.18); color: #f8fafc; }
+
+/* 탭 모양은 공통 헤더의 메뉴 버튼(admin.css 의 .admin-nav-toggle)과 같은 글로우 언더라인 */
+.admin-tab {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0; align-self: flex-end;
+  height: 35px; min-width: 80px; max-width: 160px; padding: 0 12px;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: #94a3b8; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  cursor: pointer; transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.admin-tab:hover { color: #f8fafc; }
+.admin-tab.active {
+  color: #60a5fa;
+  border-bottom-color: #3b82f6;
+  text-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
+  box-shadow: inset 0 -12px 16px -12px #3b82f6;
+}
+.admin-tab-home { max-width: none; }
+.admin-tab-icon { flex-shrink: 0; font-size: 12px; }
+/* 제품명이 탭 폭을 넘으면 말줄임 (풀 네임은 title 속성 툴팁으로 보여준다) */
+.admin-tab-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.admin-tab-close {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 15px; height: 15px; border-radius: 3px; font-size: 10px; color: #64748b;
+}
+.admin-tab:hover .admin-tab-close { color: #94a3b8; }
+.admin-tab-close:hover { background: rgba(148, 163, 184, 0.2); color: #f87171; }
+
+/* ── 관리자 페이지: 콤보박스 (Tom Select) ── */
+/* 원본 select 의 class 가 래퍼에도 복사되므로 래퍼 자체에는 모양을 주지 않는다 */
+.ts-wrapper.manual-select { padding: 0; border: 0; background: none; min-height: 0; }
+
+/* 검색 영역 — 옆의 검색 입력칸(.search-input)과 같은 높이·색 */
+#f-grade + .ts-wrapper { width: 100px; }
+#f-published + .ts-wrapper { width: 90px; }
+.ts-wrapper.single.manual-select-dark .ts-control,
+.ts-wrapper.single.manual-select-dark.input-active .ts-control {
+  height: 28px; min-height: 28px; padding: 0 24px 0 8px;
+  background: #374151; border: 1px solid #4b5563; border-radius: 4px;
+  color: #e5e7eb; font-size: 12px;
+}
+.ts-wrapper.single.manual-select-dark.focus .ts-control { border-color: #60a5fa; }
+.ts-wrapper.single.manual-select-dark .ts-control::after { right: 10px; border-color: #9ca3af; }
+.ts-wrapper.manual-select-dark .ts-dropdown {
+  background: #1f2937; border-color: #4b5563; color: #e5e7eb; font-size: 12px;
+}
+.ts-wrapper.manual-select-dark .ts-dropdown .active { background: #374151; color: #f9fafb; }
+.ts-wrapper.manual-select-dark .ts-dropdown .selected { color: #60a5fa; }
+
+/* 등록/수정 팝업 — 흰 바탕 팝업의 다른 입력칸과 같은 밝은 모양 */
+.ts-wrapper.single.manual-select-light .ts-control,
+.ts-wrapper.single.manual-select-light.input-active .ts-control {
+  height: 38px; min-height: 38px; padding: 0 24px 0 8px;
+  background: #fff; border: 1px solid #d1d5db; border-radius: 4px;
+  color: #111827; font-size: 14px;
+}
+.ts-wrapper.single.manual-select-light.focus .ts-control {
+  border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.6);
+}
+.ts-wrapper.single.manual-select-light .ts-control::after { right: 10px; border-color: #6b7280; }
+.ts-wrapper.single.manual-select-light.disabled .ts-control { background: #f3f4f6; opacity: 1; }
+.ts-wrapper.manual-select-light .ts-dropdown {
+  background: #fff; border-color: #d1d5db; color: #111827; font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+/* 등급 8개가 스크롤 없이 모두 보이게 한다 (common.css 의 어두운 스크롤바가 흰 목록에 붙지 않도록) */
+.ts-wrapper.manual-select-light .ts-dropdown-content { max-height: none; }
+.ts-wrapper.manual-select-light .ts-dropdown .active { background: #eff6ff; color: #1d4ed8; }
+.ts-wrapper.manual-select-light .ts-dropdown .selected { color: #2563eb; }
+
+/* ── 관리자 페이지: 검색 영역 입력 ── */
+.search-input {
+  height: 28px; padding: 0 8px; font-size: 12px;
+  background: #374151; color: #e5e7eb;
+  border: 1px solid #4b5563; border-radius: 4px; outline: none;
+}
+.search-input:focus { border-color: #60a5fa; }
+.search-input::placeholder { color: #6b7280; }
+
+/* ── 관리자 페이지: 메뉴얼 목록 그리드 (색상·테두리는 admin.css 의 .ag-theme-alpine-dark 를 따른다) ── */
+#manual-grid .ag-cell { display: flex; align-items: center; gap: 6px; }
+#manual-grid .cell-action { cursor: pointer; }
+/* 버튼 열은 좁은 폭에 맞춰 셀 좌우 여백을 줄인다 */
+#manual-grid .cell-center { justify-content: center; padding-left: 4px; padding-right: 4px; }
+#manual-grid .header-center .ag-header-cell-label { justify-content: center; }
+/* 숫자 열(페이지수·용량)은 자릿수를 맞춰 읽도록 우측 정렬한다 */
+#manual-grid .cell-right { justify-content: flex-end; }
+#manual-grid .header-right .ag-header-cell-label { justify-content: flex-end; }
+/* 긴 제품명은 말줄임 처리 (flex 셀에서는 text-overflow가 동작하지 않아 block으로 되돌린다) */
+#manual-grid .cell-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; }
+
+/* 편집·수정·삭제 버튼 (편집: 파랑, 수정: 무채색, 삭제: 빨강) */
+.grid-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 8px; border-radius: 4px; border: none;
+  background: #2563eb; color: #fff; font-size: 11px; cursor: pointer;
+}
+.grid-btn:hover { background: #1d4ed8; }
+.grid-btn + .grid-btn { margin-left: 6px; }
+.grid-btn-plain { background: transparent; border: 1px solid #6b7280; color: #d1d5db; }
+.grid-btn-plain:hover { background: rgba(107,114,128,0.25); }
+.grid-btn-danger { background: #dc2626; }
+.grid-btn-danger:hover { background: #b91c1c; }
+
+/* 게시 상태 뱃지 */
+.pub-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px;
+}
+.pub-on  { background: rgba(74,222,128,0.15); color: #4ade80; }
+.pub-off { background: rgba(156,163,175,0.15); color: #9ca3af; }
+/* 데칼 편집 툴바의 게시 전환 버튼 */
+#editor-pub-btn { border: none; cursor: pointer; white-space: nowrap; }
+#editor-pub-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* 참조 열 외부 링크 아이콘 */
+.grid-link { color: #60a5fa; font-size: 12px; }
+.grid-link:hover { color: #93c5fd; }
+
+/* ── 관리자 페이지: 십자선 가이드 (클릭 위치 가이드) ── */
+#ch-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(40,40,40,0.4); pointer-events: none; z-index: 15; display: none; }
+#ch-v { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(40,40,40,0.4); pointer-events: none; z-index: 15; display: none; }
+
+/* ── 관리자 페이지: 마커 툴팁 (편집/삭제 액션 버튼) ── */
+#marker-tooltip {
+  position: absolute; z-index: 50;
+  background: white;
+  border: 1px solid #e5e7eb; border-radius: 8px;
+  padding: 4px; display: none;
+  gap: 2px; align-items: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+#marker-tooltip button {
+  width: 30px; height: 30px;
+  border-radius: 6px; border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px; outline: none;
+}
+#tt-edit         { background: #eff6ff; color: #2563eb; }
+#tt-edit:hover   { background: #dbeafe; }
+#tt-delete       { background: #fff1f2; color: #dc2626; }
+#tt-delete:hover { background: #fee2e2; }
+
+/* ── 관리자 페이지: 파일 드롭존 상태 ── */
+#drop-zone.drag-over { border-color: #3b82f6; background: #eff6ff; }
+#drop-zone.disabled  { pointer-events: none; opacity: 0.5; }
+
+/* ── 관리자 페이지: 메뉴얼 번호 태그 입력(Tagify) ── */
+#pdf-number-area .tagify {
+  --tag-bg: #f3f4f6;
+  --tag-hover: #e5e7eb;
+  --tag-text-color: #374151;
+  --tag-remove-btn-color: #9ca3af;
+  --tag-remove-btn-bg--hover: #ef4444;
+  --tags-border-color: #d1d5db;
+  --tags-hover-border-color: #d1d5db;
+  --tags-focus-border-color: #60a5fa;
+  --tag-pad: 0.3em 0.5em;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+#pdf-number-area .tagify--focus { box-shadow: 0 0 0 2px #60a5fa; }
+#pdf-number-area .tagify.tagify--disabled { opacity: 0.5; }
+
+/* ── color input 스와치 ── */
+input[type="color"].color-swatch { -webkit-appearance: none; padding: 1px; }
+input[type="color"].color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"].color-swatch::-webkit-color-swatch { border: none; border-radius: 2px; }
+
+/* ── 데칼 모양 토글 ── */
+.shape-toggle .shape-check { display: none; font-size: 0.6rem; }
+input[type="radio"]:checked + .shape-toggle { border-color: #3b82f6; background-color: #eff6ff; }
+input[type="radio"]:checked + .shape-toggle .shape-check { display: block; color: #3b82f6; }
+
+/* ── 데칼 목록 스켈레톤 ── */
+.decal-skel {
+  background: rgba(107,114,128,0.2);
+  border-radius: 2px;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+/* ── PDF 로딩 스켈레톤 ── */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 0.65; }
+}
+#pdf-loading {
+  position: absolute; inset: 0; z-index: 25;
+  display: none; align-items: center; justify-content: center;
+  background: #6b7280;
+}
+#pdf-loading-page {
+  width: 52%; max-width: 460px;
+  aspect-ratio: 210 / 297;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+/* ── Donate 링크 무지개 효과 ── */
+#sb-github a.rainbow-link,
+#sb-github a.rainbow-link:hover {
+  background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: 900;
+  animation: rainbow-flow 1s linear infinite;
+}
+
+@keyframes rainbow-flow {
+  0%   { background-position: 0 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sb-github a.rainbow-link {
+    animation: none;
+  }
+}

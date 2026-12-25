@@ -10,17 +10,18 @@
 const ProductRequestFields = (function () {
     // diff: 'chars' 달라진 글자만 형광 / 'price' 화폐 단위는 통째로 + 금액은 글자 비교 / 'none' 비교 표시 없음
     // compare: false 면 값이 달라도 '변경됨' 으로 보지 않는다 (박스아트는 요청에 첨부하지 않는 쪽이 기본이라)
+    // label 은 화면 문구 키 (messages*.properties)
     const FIELDS = [
-        { key: 'boxArt',      label: '박스아트', diff: 'none',  compare: false },
-        { key: 'grade',       label: '등급',     diff: 'chars' },
-        { key: 'modelNumber', label: '형식번호', diff: 'chars' },
-        { key: 'name',        label: '제품명',   diff: 'chars' },
-        { key: 'release',     label: '발매년월', diff: 'chars' },
-        { key: 'price',       label: '출시가격', diff: 'price' },
-        { key: 'series',      label: '출연작',   diff: 'chars' },
-        { key: 'sourceUrl',   label: '출처 URL', diff: 'chars' },
-        { key: 'manualUrls',  label: '매뉴얼 URL', diff: 'none' },
-        { key: 'category',    label: '구분',     diff: 'none' },
+        { key: 'boxArt',      label: 'field.boxArt',      diff: 'none',  compare: false },
+        { key: 'grade',       label: 'field.grade',       diff: 'chars' },
+        { key: 'modelNumber', label: 'field.modelNumber', diff: 'chars' },
+        { key: 'name',        label: 'field.name',        diff: 'chars' },
+        { key: 'release',     label: 'field.release',     diff: 'chars' },
+        { key: 'price',       label: 'field.price',       diff: 'price' },
+        { key: 'series',      label: 'field.series',      diff: 'chars' },
+        { key: 'sourceUrls',  label: 'field.sourceUrls',  diff: 'none' },
+        { key: 'manualUrls',  label: 'field.manualUrls',  diff: 'none' },
+        { key: 'category',    label: 'field.category',    diff: 'none' },
     ];
 
     const EMPTY_HTML = '<span class="req-empty">-</span>';
@@ -33,6 +34,7 @@ const ProductRequestFields = (function () {
             case 'release':    return formatReleaseDate(fields.releaseYear, fields.releaseMonth);
             case 'price':      return (fields.currency && fields.price != null) ? formatPrice(fields.currency, fields.price) : '';
             case 'manualUrls': return (fields.manualUrls || []).join('\n');
+            case 'sourceUrls': return (fields.sourceUrls || []).join('\n');
             case 'category':   return fields.category ? fields.category.name : '';
             default:           return fields[key] == null ? '' : String(fields[key]);
         }
@@ -45,22 +47,18 @@ const ProductRequestFields = (function () {
         if (key === 'boxArt') {
             const full = fields.boxArtUrl || text;
             return `<a href="${escHtml(full)}" target="_blank" rel="noopener noreferrer">
-                <img class="req-boxart-img" src="${escHtml(text)}" alt="박스아트"></a>`;
+                <img class="req-boxart-img" src="${escHtml(text)}" alt="${t('field.boxArt')}"></a>`;
         }
         if (key === 'category') {
             const c = fields.category;
             return `<span class="chip" style="background:${hexToRgba(c.color, 0.2)};border-color:${c.color};color:${c.color}">${escHtml(c.name)}</span>`;
         }
-        if (key === 'manualUrls') {
+        if (key === 'manualUrls' || key === 'sourceUrls') {
             return text.split('\n')
-                .map(url => `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(url)}</a>`)
+                .map(url => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${escHtml(url)}</a>`)
                 .join('<br>');
         }
-        const inner = segs ? segmentsHtml(segs) : escHtml(text);
-        if (key === 'sourceUrl') {
-            return `<a href="${escHtml(text)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
-        }
-        return inner;
+        return segs ? segmentsHtml(segs) : escHtml(text);
     }
 
     function segmentsHtml(segs) {
@@ -158,11 +156,11 @@ const ProductRequestFields = (function () {
 
         // 헤더 셀에도 같은 클래스를 붙인다 — table-layout:fixed 는 첫 행의 셀 너비로 열 폭을 정하므로
         const head = showCurrent
-            ? '<tr><th class="req-label"></th><th class="req-from">기존</th><th>요청</th></tr>'
+            ? `<tr><th class="req-label"></th><th class="req-from">${t('request.compare.current')}</th><th>${t('request.compare.requested')}</th></tr>`
             : '';
 
         const rows = FIELDS.map(f => {
-            const label = `<td class="req-label">${f.label}</td>`;
+            const label = `<td class="req-label">${t(f.label)}</td>`;
             if (!showCurrent) {
                 return `<tr>${label}<td class="req-to">${displayHtml(requested, f.key)}</td></tr>`;
             }
@@ -187,13 +185,26 @@ const ProductRequestFields = (function () {
 
 // ---- 요청 상태/종류 표시 공용 ----
 
+// 요청 종류/상태 코드 → 화면 문구 키 (messages*.properties) — 화면에는 t() 로 바꿔 보여준다
 const PRODUCT_REQUEST_LABELS = {
-    type: { REGISTER: '등록', MODIFY: '수정' },
-    status: { PENDING: '대기', APPROVED: '승인', REJECTED: '반려', CANCELED: '취소' },
+    type: { REGISTER: 'request.type.register', MODIFY: 'request.type.modify' },
+    status: {
+        PENDING: 'request.status.pending',
+        APPROVED: 'request.status.approved',
+        REJECTED: 'request.status.rejected',
+        CANCELED: 'request.status.canceled',
+    },
 };
 
+// 요청 종류 코드(REGISTER/MODIFY)의 화면 문구 — 모르는 코드는 그대로 보여준다
+function productRequestTypeLabel(type) {
+    const key = PRODUCT_REQUEST_LABELS.type[type];
+    return key ? t(key) : type;
+}
+
 function productRequestStatusHtml(status) {
-    const label = PRODUCT_REQUEST_LABELS.status[status] || status;
+    const key = PRODUCT_REQUEST_LABELS.status[status];
+    const label = key ? t(key) : status;
     return `<span class="req-status req-status-${String(status).toLowerCase()}">${label}</span>`;
 }
 

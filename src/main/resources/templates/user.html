@@ -1,42 +1,40 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>건담 목록</title>
+    <title th:text="#{site.title}">건담 목록</title>
     <!-- SEO: Primary -->
-    <meta name="description" content="건담 프라모델(건프라) 목록을 조회하고 보유 현황을 기록하세요. HG, RG, MG, PG 등 다양한 건프라 제품 정보와 출시가격을 제공합니다.">
+    <meta name="description" th:content="#{site.description}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" th:href="${baseUrl + '/'}">
     <!-- SEO: Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="건담 목록">
-    <meta property="og:title" content="건담 목록">
-    <meta property="og:description" content="건담 프라모델(건프라) 목록을 조회하고 보유 현황을 기록하세요. HG, RG, MG, PG 등 다양한 건프라 제품 정보와 출시가격을 제공합니다.">
+    <meta property="og:site_name" th:content="#{site.title}">
+    <meta property="og:title" th:content="#{site.title}">
+    <meta property="og:description" th:content="#{site.description}">
     <meta property="og:url" th:content="${baseUrl + '/'}">
     <meta property="og:image" th:content="${baseUrl + '/favicon/android-icon-192x192.png'}">
-    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale" th:content="#{site.ogLocale}">
     <!-- SEO: Twitter Card -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="건담 목록">
-    <meta name="twitter:description" content="건담 프라모델(건프라) 목록을 조회하고 보유 현황을 기록하세요. HG, RG, MG, PG 등 다양한 건프라 제품 정보와 출시가격을 제공합니다.">
+    <meta name="twitter:title" th:content="#{site.title}">
+    <meta name="twitter:description" th:content="#{site.description}">
     <meta name="twitter:image" th:content="${baseUrl + '/favicon/android-icon-192x192.png'}">
     <!-- SEO: JSON-LD -->
     <script type="application/ld+json" th:inline="javascript">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "건담 목록",
+      "name": /*[[#{site.title}]]*/ "",
       "url": /*[[${baseUrl}]]*/ "",
-      "description": "건담 프라모델(건프라) 목록을 조회하고 보유 현황을 기록하세요. HG, RG, MG, PG 등 다양한 건프라 제품 정보와 출시가격을 제공합니다."
+      "description": /*[[#{site.description}]]*/ ""
     }
     </script>
     <link rel="icon" type="image/png" sizes="192x192"  th:href="@{/favicon/android-icon-192x192.png}">
     <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
     <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
     <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-grid.min.css}">
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-theme-alpine.min.css}">
     <link rel="stylesheet" th:if="${loggedIn}" th:href="@{/vendor/tom-select/tom-select.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/drawflow/drawflow.min.css}">
     <link rel="stylesheet" th:href="@{/css/common.css}">
@@ -83,10 +81,10 @@
 </script>
 
 <div class="user-layout">
-    <header th:replace="~{fragments/user-header :: userHeader('products', '건담 목록', ~{::#view-mode-toggle})}">
+    <header th:replace="~{fragments/user-header :: userHeader('products', #{site.title}, ~{::#view-mode-toggle})}">
         <div class="view-mode-toggle" id="view-mode-toggle">
-            <button class="mode-btn active gtm-header-view-normal" data-mode="normal">일반</button>
-            <button class="mode-btn gtm-header-view-tab" data-mode="tab">탭</button>
+            <button class="mode-btn active gtm-header-view-normal" data-mode="normal" th:text="#{products.view.normal}">일반</button>
+            <button class="mode-btn gtm-header-view-tab" data-mode="tab" th:text="#{products.view.tab}">탭</button>
         </div>
     </header>
 
@@ -96,11 +94,11 @@
             <!-- 모바일 전용: 통합 검색 인풋 (등급/형식번호/제품명) -->
             <input type="text" id="search-keyword-mobile"
                    class="form-control user-search-mobile"
-                   placeholder="형식번호/제품명" autocomplete="off"
-                   aria-label="형식번호/제품명 검색">
+                   placeholder="형식번호/제품명" th:placeholder="#{products.search.keyword}" autocomplete="off"
+                   aria-label="형식번호/제품명 검색" th:aria-label="#{products.search.keyword.aria}">
             <div class="toolbar-right">
-                <select id="search-grade" class="form-control search-select user-search-pc" aria-label="등급 필터">
-                    <option value="">등급 전체</option>
+                <select id="search-grade" class="form-control search-select user-search-pc" th:aria-label="#{filter.grade.aria}">
+                    <option value="" th:text="#{filter.grade.all}">등급 전체</option>
                     <option value="HG">HG</option>
                     <option value="RE">RE</option>
                     <option value="RG">RG</option>
@@ -108,24 +106,24 @@
                     <option value="MGSD">MGSD</option>
                     <option value="MGEX">MGEX</option>
                     <option value="PG">PG</option>
-                    <option value="OTHER">기타</option>
+                    <option value="OTHER" th:text="#{grade.other}">기타</option>
                 </select>
-                <select id="search-category" class="form-control search-select user-search-pc" aria-label="구분 필터">
-                    <option value="">구분 전체</option>
+                <select id="search-category" class="form-control search-select user-search-pc" th:aria-label="#{filter.category.aria}">
+                    <option value="" th:text="#{filter.category.all}">구분 전체</option>
                 </select>
                 <input type="text" id="search-model" class="form-control search-input user-search-pc"
-                       placeholder="형식번호" autocomplete="off" aria-label="형식번호 검색">
+                       th:placeholder="#{field.modelNumber}" autocomplete="off" th:aria-label="#{products.search.model.aria}">
                 <input type="text" id="search-name" class="form-control search-input user-search-pc"
-                       placeholder="제품명" autocomplete="off" aria-label="제품명 검색">
+                       th:placeholder="#{field.name}" autocomplete="off" th:aria-label="#{products.search.name.aria}">
                 <input type="text" id="search-series" class="form-control search-input user-search-pc"
-                       placeholder="출연작" autocomplete="off" aria-label="출연작 검색">
+                       th:placeholder="#{field.series}" autocomplete="off" th:aria-label="#{products.search.series.aria}">
                 <select id="search-owned" class="form-control search-select user-search-pc"
-                        th:if="${loggedIn}" aria-label="보유 여부 필터">
-                    <option value="">전체</option>
-                    <option value="true">보유</option>
-                    <option value="false">미보유</option>
+                        th:if="${loggedIn}" th:aria-label="#{products.search.owned.aria}">
+                    <option value="" th:text="#{common.all}">전체</option>
+                    <option value="true" th:text="#{products.owned}">보유</option>
+                    <option value="false" th:text="#{products.notOwned}">미보유</option>
                 </select>
-                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm gtm-toolbar-refresh" title="새로고침" aria-label="새로고침">
+                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm gtm-toolbar-refresh" th:title="#{common.refresh}" th:aria-label="#{common.refresh}">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
@@ -137,7 +135,7 @@
                 <div id="products-grid" class="ag-theme-alpine-dark" style="width:100%;height:100%"></div>
             </div>
             <div class="grade-tabs" id="grade-tabs">
-                <button class="grade-tab active gtm-grade-tab" data-grade="" data-gtm-grade="">전체</button>
+                <button class="grade-tab active gtm-grade-tab" data-grade="" data-gtm-grade="" th:text="#{common.all}">전체</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="HG" data-gtm-grade="HG">HG</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="RE" data-gtm-grade="RE">RE</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="RG" data-gtm-grade="RG">RG</button>
@@ -156,8 +154,8 @@
 <div id="modal-detail" class="modal-overlay gtm-modal-detail-backdrop">
     <div class="modal detail-modal">
         <div class="modal-header">
-            <span class="modal-title">제품 상세</span>
-            <button id="modal-detail-close" class="modal-close gtm-modal-detail-close" aria-label="닫기">×</button>
+            <span class="modal-title" th:text="#{products.detail.title}">제품 상세</span>
+            <button id="modal-detail-close" class="modal-close gtm-modal-detail-close" th:aria-label="#{common.close}">×</button>
         </div>
         <div class="modal-body">
             <div class="detail-product-info">
@@ -168,7 +166,7 @@
         <div class="modal-footer" th:if="${loggedIn}">
             <button id="btn-detail-modify-request" class="btn btn-secondary btn-sm gtm-modal-detail-modify-request rainbow-border"
                     data-hint="modify-request">
-                <i class="fa-solid fa-pen-to-square"></i> 수정 요청
+                <i class="fa-solid fa-pen-to-square"></i> <span th:text="#{products.detail.modifyRequest}">수정 요청</span>
             </button>
         </div>
     </div>
@@ -178,16 +176,16 @@
 <div id="modal-variation" class="modal-overlay gtm-modal-variation-backdrop">
     <div class="modal variation-modal">
         <div class="modal-header">
-            <span class="modal-title" id="modal-variation-title">바리에이션 구성도</span>
-            <button id="modal-variation-close" class="modal-close gtm-modal-variation-close" aria-label="닫기">×</button>
+            <span class="modal-title" id="modal-variation-title" th:text="#{variation.title}">바리에이션 구성도</span>
+            <button id="modal-variation-close" class="modal-close gtm-modal-variation-close" th:aria-label="#{common.close}">×</button>
         </div>
         <div class="variation-modal-body">
             <div id="variation-board"></div>
         </div>
         <div class="variation-modal-legend">
-            <span><i class="variation-legend-current"></i>보고 있던 제품</span>
-            <span th:if="${loggedIn}"><i class="fa-solid fa-check variation-legend-owned"></i>보유</span>
-            <span class="variation-legend-hint">화살표는 원본 → 바리에이션 방향입니다</span>
+            <span><i class="variation-legend-current"></i><th:block th:text="#{variation.legend.current}">보고 있던 제품</th:block></span>
+            <span th:if="${loggedIn}"><i class="fa-solid fa-check variation-legend-owned"></i><th:block th:text="#{products.owned}">보유</th:block></span>
+            <span class="variation-legend-hint" th:text="#{variation.legend.hint}">화살표는 원본 → 바리에이션 방향입니다</span>
         </div>
     </div>
 </div>
@@ -202,10 +200,10 @@
     <div id="lightbox-spinner" class="lightbox-spinner"><i class="fa-solid fa-spinner fa-spin"></i></div>
     <img id="lightbox-img" class="lightbox-img" src="" alt="Original" style="display:none">
     <!-- 박스아트가 여러 장인 제품만 노출 (user.js 의 showLightboxImage 가 제어) -->
-    <button id="lightbox-prev" type="button" class="boxart-nav boxart-nav-prev lightbox-nav gtm-lightbox-prev" aria-label="이전 이미지" hidden>
+    <button id="lightbox-prev" type="button" class="boxart-nav boxart-nav-prev lightbox-nav gtm-lightbox-prev" th:aria-label="#{common.prevImage}" hidden>
         <i class="fa-solid fa-chevron-left"></i>
     </button>
-    <button id="lightbox-next" type="button" class="boxart-nav boxart-nav-next lightbox-nav gtm-lightbox-next" aria-label="다음 이미지" hidden>
+    <button id="lightbox-next" type="button" class="boxart-nav boxart-nav-next lightbox-nav gtm-lightbox-next" th:aria-label="#{common.nextImage}" hidden>
         <i class="fa-solid fa-chevron-right"></i>
     </button>
     <span id="lightbox-counter" class="boxart-counter lightbox-counter" hidden></span>
@@ -213,6 +211,7 @@
 
 <script th:src="@{/vendor/ag-grid/ag-grid-community.min.js}"></script>
 <script th:if="${loggedIn}" th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
+<script th:replace="~{fragments/i18n-script :: i18nScript}"></script>
 <script th:src="@{/js/common.js(v=${T(java.util.UUID).randomUUID()})}"></script>
 <script th:if="${loggedIn}" th:src="@{/js/product-modal.js(v=${T(java.util.UUID).randomUUID()})}"></script>
 <script th:src="@{/js/user-header.js(v=${T(java.util.UUID).randomUUID()})}"></script>

@@ -26,7 +26,7 @@
     };
     TypeRenderer.prototype.getGui = function () { return this.eGui; };
     TypeRenderer.prototype.refresh = function (params) {
-        this.eGui.textContent = PRODUCT_REQUEST_LABELS.type[params.value] || params.value;
+        this.eGui.textContent = productRequestTypeLabel(params.value);
         return true;
     };
 
@@ -48,7 +48,7 @@
         this.eGui.className = 'cell-request-name';
         const name = params.data.requested?.name || '';
         if (params.data.current) {
-            this.eGui.innerHTML = `<a href="#" class="req-product-link" title="현재 제품 정보 보기">${escHtml(name)}</a>`;
+            this.eGui.innerHTML = `<a href="#" class="req-product-link gtm-my-requests-grid-product" data-gtm-product-id="${escHtml(String(params.data.productId ?? ''))}" title="${t('myRequests.viewProduct')}">${escHtml(name)}</a>`;
             this.eGui.querySelector('a').addEventListener('click', e => {
                 e.preventDefault();
                 openProductDetail(params.data);
@@ -64,7 +64,7 @@
     ActionsRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('div');
         this.eGui.className = 'cell-actions';
-        this.eGui.innerHTML = `<button class="btn btn-sm btn-secondary" data-action="detail">상세</button>`;
+        this.eGui.innerHTML = `<button class="btn btn-sm btn-secondary gtm-my-requests-grid-detail" data-action="detail" data-gtm-request-type="${escHtml(params.data.type || '')}">${t('common.detail')}</button>`;
         this.eGui.querySelector('[data-action="detail"]').addEventListener('click', () => openDetail(params.data));
     };
     ActionsRenderer.prototype.getGui = function () { return this.eGui; };
@@ -79,24 +79,24 @@
         gridApi = agGrid.createGrid(document.getElementById('requests-grid'), {
             columnDefs: [
                 // 순번은 요청이 들어온 차례(오래된 것이 1번) — 기본 정렬은 역순이라 최신 요청이 맨 위에 온다
-                { field: 'seq', headerName: '순번', width: 96, sort: 'desc', sortIndex: 0, cellStyle: centerStyle },
-                { field: 'type', headerName: '유형', width: 80, cellRenderer: TypeRenderer, cellStyle: centerStyle },
+                { field: 'seq', headerName: t('myRequests.col.seq'), width: 96, sort: 'desc', sortIndex: 0, cellStyle: centerStyle },
+                { field: 'type', headerName: t('field.requestType'), width: 80, cellRenderer: TypeRenderer, cellStyle: centerStyle },
                 {
-                    colId: 'name', headerName: '제품명', width: 320, minWidth: 160,
+                    colId: 'name', headerName: t('field.name'), width: 320, minWidth: 160,
                     valueGetter: p => p.data?.requested?.name || '',
                     cellRenderer: NameRenderer, cellStyle: leftStyle,
                 },
-                { field: 'status', headerName: '상태', width: 90, cellRenderer: StatusRenderer, cellStyle: centerStyle },
+                { field: 'status', headerName: t('field.status'), width: 90, cellRenderer: StatusRenderer, cellStyle: centerStyle },
                 {
                     colId: 'actions', headerName: '', cellRenderer: ActionsRenderer, width: 80,
                     resizable: false, sortable: false, cellStyle: centerStyle,
                 },
                 {
-                    field: 'processedAt', headerName: '처리일시', width: 150, minWidth: 120,
+                    field: 'processedAt', headerName: t('field.processedAt'), width: 150, minWidth: 120,
                     cellRenderer: DateTimeRenderer, cellStyle: centerStyle,
                 },
                 // 반려 사유는 길이가 제각각이라 남는 너비를 모두 쓰게 한다
-                { field: 'rejectReason', headerName: '반려 사유', flex: 1, minWidth: 160, cellStyle: leftStyle },
+                { field: 'rejectReason', headerName: t('field.rejectReason'), flex: 1, minWidth: 160, cellStyle: leftStyle },
             ],
             rowData: [],
             rowHeight: 44,
@@ -107,7 +107,7 @@
             getRowId: params => String(params.data.id),
             isExternalFilterPresent: isFilterActive,
             doesExternalFilterPass: filterPass,
-            overlayNoRowsTemplate: '<span style="color:var(--text-muted)">요청 내역이 없습니다.</span>',
+            overlayNoRowsTemplate: '<span style="color:var(--text-muted)">' + t('myRequests.empty') + '</span>',
             unSortIcon: true,
             icons: { sortUnSort: '<span style="color:var(--text-muted)">–</span>' },
         });
@@ -159,16 +159,16 @@
 
     function openDetail(request) {
         detailRequest = request;
-        const typeLabel = PRODUCT_REQUEST_LABELS.type[request.type] || request.type;
-        document.getElementById('modal-request-detail-title').textContent = `제품 ${typeLabel} 요청 상세`;
+        const typeLabel = productRequestTypeLabel(request.type);
+        document.getElementById('modal-request-detail-title').textContent = t('myRequests.detail.titleType', typeLabel);
 
         // 격자(라벨 | 값 | 라벨 | 값)에 채워지므로 왼쪽 열 -> 오른쪽 열 순서로 나열한다
         const rows = [
-            ['유형', typeLabel],
-            ['상태', productRequestStatusHtml(request.status)],
-            ['요청일시', formatRequestDateTime(request.createdAt)],
+            [t('field.requestType'), typeLabel],
+            [t('field.status'), productRequestStatusHtml(request.status)],
+            [t('field.requestedAt'), formatRequestDateTime(request.createdAt)],
         ];
-        if (request.processedAt) rows.push(['처리일시', formatRequestDateTime(request.processedAt)]);
+        if (request.processedAt) rows.push([t('field.processedAt'), formatRequestDateTime(request.processedAt)]);
         document.getElementById('request-detail-meta').innerHTML = rows
             .map(([label, value]) =>
                 `<span class="req-meta-label">${label}</span><span class="req-meta-value">${value}</span>`)
@@ -176,7 +176,7 @@
 
         const rejectEl = document.getElementById('request-detail-reject');
         if (request.status === 'REJECTED') {
-            rejectEl.innerHTML = `<b>반려 사유</b><br>${escHtml(request.rejectReason || '-')}`;
+            rejectEl.innerHTML = `<b>${t('field.rejectReason')}</b><br>${escHtml(request.rejectReason || '-')}`;
             rejectEl.style.display = '';
         } else {
             rejectEl.style.display = 'none';
@@ -204,13 +204,13 @@
     // 취소해도 요청은 지워지지 않고 '취소' 상태로 남아 이력으로 계속 보인다
     async function cancelRequest() {
         if (!detailRequest) return;
-        const ok = await Confirm.show('요청을 취소하시겠습니까? 취소하면 다시 되돌릴 수 없습니다.');
+        const ok = await Confirm.show(t('myRequests.cancel.confirm'));
         if (!ok) return;
         const btn = document.getElementById('btn-request-cancel');
         btn.disabled = true;
         try {
             const response = await Api.post(`/api/user/product-requests/${detailRequest.id}/cancel`);
-            Toast.success('요청이 취소되었습니다.');
+            Toast.success(t('myRequests.canceled'));
             const idx = allRequests.findIndex(r => r.id === response.id);
             // 서버 응답에는 화면에서만 쓰는 순번이 없으므로 기존 행의 순번을 이어 붙인다
             const updated = { ...response, seq: idx !== -1 ? allRequests[idx].seq : undefined };

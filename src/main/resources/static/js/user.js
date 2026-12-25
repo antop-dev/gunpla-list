@@ -95,7 +95,7 @@
         this.eGui.className = 'cell-name gtm-grid-name';
         this.eGui.dataset.gtmProductId = String(p?.id ?? '');
         this.eGui.dataset.gtmProductName = p?.name ?? '';
-        const name = p?.name || '';
+        const name = productDisplayName(p);
         const grade = p?.grade || '';
         const cat = p?.category;
         const catHtml = cat
@@ -110,7 +110,7 @@
             : (document.getElementById('search-name')?.value.trim() || '');
         // 바리에이션 구성도 보드에 올라간 제품만 구성도 아이콘을 붙인다 — 클릭은 onCellClicked 에서 상세 팝업과 구분한다
         const variationHtml = p?.variationId
-            ? `<button type="button" class="variation-tree-icon gtm-grid-variation" data-gtm-product-id="${escHtml(String(p.id))}" title="바리에이션 구성도" aria-label="바리에이션 구성도"><i class="fa-solid fa-sitemap"></i></button>`
+            ? `<button type="button" class="variation-tree-icon gtm-grid-variation" data-gtm-product-id="${escHtml(String(p.id))}" title="${t('variation.title')}" aria-label="${t('variation.title')}"><i class="fa-solid fa-sitemap"></i></button>`
             : '';
         this.eGui.innerHTML = `
             <div class="name-line1"><span class="name-text">${highlightText(name, nameKw)}</span><i class="fa-solid fa-up-right-from-square name-popup-icon"></i>${variationHtml}</div>
@@ -159,6 +159,7 @@
         return true;
     };
 
+    // 보유 셀 — 보유면 "- {n}개 +" (-/+ 는 셀 양쪽 끝), 클릭 처리는 onCellClicked → onOwnedCellClicked
     function OwnedRenderer() {}
     OwnedRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('span');
@@ -172,11 +173,14 @@
             this.eGui.className = 'gtm-grid-owned';
             this.eGui.textContent = '-';
         } else if (params.data.owned) {
-            this.eGui.className = 'cell-owned-yes gtm-grid-owned';
-            this.eGui.textContent = '보유';
+            this.eGui.className = 'cell-owned gtm-grid-owned';
+            this.eGui.innerHTML =
+                `<button type="button" class="cell-owned-step cell-owned-minus gtm-grid-owned-minus" data-owned-step="-1" aria-label="${t('products.owned.decrease')}">-</button>` +
+                `<span class="cell-owned-yes cell-owned-count">${t('products.owned.count', params.data.ownedCount ?? 1)}</span>` +
+                `<button type="button" class="cell-owned-step cell-owned-plus gtm-grid-owned-plus" data-owned-step="1" aria-label="${t('products.owned.increase')}">+</button>`;
         } else {
             this.eGui.className = 'cell-owned-no gtm-grid-owned';
-            this.eGui.textContent = '미보유';
+            this.eGui.textContent = t('products.notOwned');
         }
         return true;
     };
@@ -195,10 +199,10 @@
             this.eGui.textContent = '-';
         } else if (params.data.assembled) {
             this.eGui.className = 'cell-owned-yes gtm-grid-assembled';
-            this.eGui.textContent = '조립';
+            this.eGui.textContent = t('products.assembled');
         } else {
             this.eGui.className = 'cell-owned-no gtm-grid-assembled';
-            this.eGui.textContent = '미조립';
+            this.eGui.textContent = t('products.notAssembled');
         }
         return true;
     };
@@ -217,10 +221,10 @@
             this.eGui.textContent = '-';
         } else if (params.data.decalAttached) {
             this.eGui.className = 'cell-owned-yes gtm-grid-decal-attached';
-            this.eGui.textContent = '부착';
+            this.eGui.textContent = t('products.decalAttached');
         } else {
             this.eGui.className = 'cell-owned-no gtm-grid-decal-attached';
-            this.eGui.textContent = '미부착';
+            this.eGui.textContent = t('products.decalNotAttached');
         }
         return true;
     };
@@ -237,6 +241,11 @@
         return true;
     };
 
+    // 제품에 연결된 메뉴얼의 뷰어 주소 (절대 URL) — 서버가 context-path 를 포함한 경로를 내려준다
+    function manualViewerUrls(p) {
+        return (p?.manuals || []).map(m => location.origin + m.url);
+    }
+
     function ManualRenderer() {}
     ManualRenderer.prototype.init = function (params) {
         this.eGui = document.createElement('div');
@@ -244,20 +253,24 @@
         this.refresh(params);
     };
     ManualRenderer.prototype.getGui = function () { return this.eGui; };
-    // 매뉴얼이 여러 개인 제품이 있어 앞의 2개까지 아이콘으로 걸고 아래첨자로 번호를 매긴다 (전체는 상세 팝업에서 확인)
+    // 출처 컬럼과 동일 — 1개면 아이콘에 바로 링크, 2개 이상이면 아이콘 + 개수 버튼을 누르면 아래에 링크 선택 툴팁
     ManualRenderer.prototype.refresh = function (params) {
         const p = getProd(params.data);
-        const all = p?.manualUrls || [];
-        const urls = all.slice(0, MANUAL_LIMIT);
-        this.eGui.innerHTML = urls
-            .map((url, i) => `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer"
-                  class="gtm-grid-manual" data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"
-                  title="매뉴얼 ${i + 1} (총 ${all.length}건)"
-                  style="color:var(--accent);font-size:14px"
-                  onclick="event.stopPropagation()">
-                <i class="fa-solid fa-book-open"></i>${manualIndexHtml(urls.length, i)}
-               </a>`)
-            .join('');
+        // 연결된 메뉴얼은 메뉴얼 뷰어(/manuals/{id}) 로 연다 — safeUrl 이 http(s) 만 허용하므로 절대 주소로 바꾼다
+        const urls = manualViewerUrls(p);
+        const gtmAttrs = `class="gtm-grid-manual" data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"`;
+        if (!urls.length) {
+            this.eGui.innerHTML = '';
+            return true;
+        }
+        if (urls.length === 1) {
+            this.eGui.innerHTML = `<a href="${escHtml(safeUrl(urls[0]))}" target="_blank" rel="noopener noreferrer"
+                  ${gtmAttrs} style="color:var(--accent);font-size:14px"
+                  onclick="event.stopPropagation()"><i class="fa-solid fa-book-open"></i></a>`;
+            return true;
+        }
+        this.eGui.innerHTML = linkMenuToggleHtml(t('field.manual'), 'fa-book-open', urls.length);
+        bindLinkMenuToggle(this.eGui, t('field.manual'), 'fa-book-open', urls, gtmAttrs);
         return true;
     };
 
@@ -268,19 +281,106 @@
         this.refresh(params);
     };
     SourceRenderer.prototype.getGui = function () { return this.eGui; };
+    // 1개면 링크 아이콘 하나에 바로 링크, 2개 이상이면 아이콘 + 개수를 버튼으로 두고 클릭 시 아래에 링크 선택 툴팁을 띄운다
     SourceRenderer.prototype.refresh = function (params) {
         const p = getProd(params.data);
-        const url = p?.sourceUrl;
-        this.eGui.innerHTML = url
-            ? `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer"
-                  class="gtm-grid-source" data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"
-                  style="color:var(--accent);font-size:14px"
-                  onclick="event.stopPropagation()">
-                <i class="fa-solid fa-link"></i>
-               </a>`
-            : '';
+        const urls = p?.sourceUrls || [];
+        const gtmAttrs = `class="gtm-grid-source" data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"`;
+        if (urls.length <= 1) {
+            this.eGui.innerHTML = sourceLinksHtml(urls, gtmAttrs);
+            return true;
+        }
+        this.eGui.innerHTML = linkMenuToggleHtml(t('field.source'), 'fa-link', urls.length);
+        bindLinkMenuToggle(this.eGui, t('field.source'), 'fa-link', urls, gtmAttrs);
         return true;
     };
+
+    // 링크가 2개 이상일 때 셀에 두는 아이콘 + 개수 버튼 (출처/매뉴얼 공용)
+    function linkMenuToggleHtml(label, icon, count) {
+        return `<button type="button" class="source-menu-toggle" aria-label="${t('products.links.count', label, count)}"
+                aria-haspopup="menu" aria-expanded="false">
+            <span class="source-icon-count"><i class="fa-solid ${icon}"></i><span class="source-count">${count}</span></span>
+           </button>`;
+    }
+
+    function bindLinkMenuToggle(cell, label, icon, urls, gtmAttrs) {
+        const toggle = cell.querySelector('.source-menu-toggle');
+        toggle.addEventListener('click', e => {
+            e.stopPropagation(); // 행 클릭(상세 팝업)으로 번지지 않게
+            SourceMenu.toggle(toggle, label, icon, urls, gtmAttrs);
+        });
+    }
+
+    // 링크 선택 툴팁 (출처/매뉴얼 공용) — 그리드 셀은 overflow 로 잘리므로 body 에 하나만 두고 버튼 위치에 맞춰 fixed 로 띄운다
+    const SourceMenu = (function () {
+        let menu = null;
+        let owner = null;
+
+        function close() {
+            if (!menu) return;
+            menu.remove();
+            menu = null;
+            if (owner) owner.setAttribute('aria-expanded', 'false');
+            owner = null;
+        }
+
+        function position(toggle) {
+            const r = toggle.getBoundingClientRect();
+            const gap = 8;
+            const margin = 8;
+            const w = menu.offsetWidth;
+            const h = menu.offsetHeight;
+            // 버튼 가운데 아래에 두되 화면 밖으로 나가지 않게 좌우를 맞춘다
+            let left = r.left + r.width / 2 - w / 2;
+            left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+            // 아래 공간이 모자라면 위로 뒤집는다
+            const below = r.bottom + gap + h <= window.innerHeight - margin;
+            const top = below ? r.bottom + gap : r.top - gap - h;
+            menu.classList.toggle('above', !below);
+            menu.style.left = `${left}px`;
+            menu.style.top = `${top}px`;
+            // 꼬리(화살표)는 항상 버튼 가운데를 가리키게
+            menu.style.setProperty('--caret-x', `${r.left + r.width / 2 - left}px`);
+        }
+
+        function open(toggle, label, icon, urls, gtmAttrs) {
+            close();
+            menu = document.createElement('div');
+            menu.className = 'source-menu';
+            menu.setAttribute('role', 'menu');
+            // 아이콘에 번호를 붙여 4열로 나열한다
+            menu.innerHTML = urls
+                .map((url, i) => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer"
+                      ${gtmAttrs} role="menuitem" aria-label="${label} ${i + 1}"
+                      ><i class="fa-solid ${icon}"></i><sub class="manual-index">${i + 1}</sub></a>`)
+                .join('');
+            // 링크를 골라 새 탭으로 열어도 툴팁은 열어둔다 (다른 링크도 이어서 열 수 있게)
+            menu.addEventListener('click', e => e.stopPropagation());
+            document.body.appendChild(menu);
+            owner = toggle;
+            owner.setAttribute('aria-expanded', 'true');
+            position(toggle);
+        }
+
+        function toggle(btn, label, icon, urls, gtmAttrs) {
+            if (menu && owner === btn) close();
+            else open(btn, label, icon, urls, gtmAttrs);
+        }
+
+        // 바깥 클릭, ESC, 스크롤(그리드 포함), 리사이즈 시 닫는다
+        document.addEventListener('click', e => {
+            if (menu && !menu.contains(e.target)) close();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') close();
+        });
+        document.addEventListener('scroll', e => {
+            if (menu && !menu.contains(e.target)) close();
+        }, true);
+        window.addEventListener('resize', close);
+
+        return { toggle, close };
+    })();
 
     // ---- Column definitions ----
 
@@ -291,50 +391,54 @@
         const left   = { display: 'flex', alignItems: 'center' };
         const right  = { display: 'flex', alignItems: 'center', justifyContent: 'flex-end' };
 
+        // 모바일이거나 비로그인이면 틀고정을 풀고 제품명이 남는 폭을 채운다
+        const nameFlex = mobile || !isLoggedIn;
+
         return [
             {
                 colId: 'boxArt',
                 field: 'boxArtThumbUrl',
-                headerName: '박스아트',
+                headerName: t('field.boxArt'),
                 cellRenderer: BoxArtRenderer,
                 width: 100, resizable: false,
                 sortable: false,
                 hide: mobile && isLoggedIn,
-                pinned: mobile ? null : 'left',
+                pinned: nameFlex ? null : 'left',
                 cellStyle: { padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
             },
             {
                 colId: 'modelNumber',
                 field: 'modelNumber',
-                headerName: '형식번호',
+                headerName: t('field.modelNumber'),
                 width: 170, minWidth: 100,
                 valueGetter: p => getProd(p.data)?.modelNumber,
                 cellRenderer: ModelNumberRenderer,
                 hide: mobile,
-                pinned: mobile ? null : 'left',
+                pinned: nameFlex ? null : 'left',
                 cellStyle: left,
             },
             {
                 colId: 'name',
                 field: 'name',
-                headerName: '제품명',
-                flex: mobile ? 1 : undefined,
-                width: mobile ? undefined : 400,
+                headerName: t('field.name'),
+                // 모바일이거나 비로그인(보유~ 컬럼 숨김)이면 남는 폭을 제품명이 채운다 — 고정(pinned) 컬럼은 flex 가 안 되므로 고정도 푼다
+                flex: nameFlex ? 1 : undefined,
+                width: nameFlex ? undefined : 400,
                 minWidth: 200,
                 cellRenderer: NameCellRenderer,
-                pinned: mobile ? null : 'left',
+                pinned: nameFlex ? null : 'left',
                 sortable: true,
-                valueGetter: p => getProd(p.data)?.name,
+                valueGetter: p => productDisplayName(getProd(p.data)),
                 getQuickFilterText: params => {
                     const p = getProd(params.data);
-                    return [p?.name, p?.grade, p?.category?.name, p?.modelNumber].filter(Boolean).join(' ');
+                    return [productNamesText(p), p?.grade, p?.category?.name, p?.modelNumber].filter(Boolean).join(' ');
                 },
                 cellStyle: { ...left, cursor: 'pointer' },
             },
             {
                 colId: 'releaseDate',
                 field: 'releaseYear',
-                headerName: '발매년월',
+                headerName: t('field.release'),
                 cellRenderer: ReleaseDateRenderer,
                 width: 110, resizable: false,
                 headerClass: 'header-center',
@@ -352,7 +456,7 @@
             {
                 colId: 'price',
                 field: 'price',
-                headerName: '출시가격',
+                headerName: t('field.price'),
                 cellRenderer: PriceRenderer,
                 width: 140, minWidth: 100,
                 headerClass: 'header-right',
@@ -360,10 +464,28 @@
                 cellStyle: right,
                 valueGetter: p => getProd(p.data)?.price,
             },
+            // 품번 — 반다이 제품 고유 번호
+            {
+                colId: 'productNo',
+                headerName: t('field.productNo'),
+                width: 110, minWidth: 80,
+                hide: mobile,
+                cellStyle: left,
+                valueGetter: p => getProd(p.data)?.productNo,
+            },
+            // JAN — 제품 바코드 코드
+            {
+                colId: 'jan',
+                headerName: 'JAN',
+                width: 140, minWidth: 80,
+                hide: mobile,
+                cellStyle: left,
+                valueGetter: p => getProd(p.data)?.jan,
+            },
             // 출연작 — 해당 건프라가 등장하는 작품명
             {
                 colId: 'series',
-                headerName: '출연작',
+                headerName: t('field.series'),
                 width: 200, minWidth: 100,
                 hide: mobile,
                 cellStyle: left,
@@ -373,9 +495,9 @@
             // 출처 — 제품 정보 원출처 링크 (아이콘 렌더러)
             {
                 colId: 'source',
-                headerName: '출처',
+                headerName: t('field.source'),
                 cellRenderer: SourceRenderer,
-                width: 70, resizable: false,
+                width: 75, resizable: false,
                 sortable: false, filter: false,
                 headerClass: 'header-center',
                 hide: mobile,
@@ -383,9 +505,9 @@
             },
             {
                 colId: 'manual',
-                headerName: '매뉴얼',
+                headerName: t('field.manual'),
                 cellRenderer: ManualRenderer,
-                width: 80, resizable: false,
+                width: 75, resizable: false,
                 sortable: false, filter: false,
                 headerClass: 'header-center',
                 hide: mobile,
@@ -394,45 +516,46 @@
             {
                 colId: 'owned',
                 field: 'owned',
-                headerName: '보유',
+                headerName: t('products.owned'),
                 cellRenderer: OwnedRenderer,
                 width: 100, resizable: false,
                 headerClass: 'header-center',
                 pinned: null,
-                hide: mobile && !isLoggedIn,
-                cellStyle: { ...center, cursor: isLoggedIn ? 'pointer' : 'default' },
+                hide: !isLoggedIn,
+                // -/+ 를 연달아 눌러도 글자가 선택(파랗게 칠해짐)되지 않도록 텍스트 선택을 막는다
+                cellStyle: { ...center, cursor: isLoggedIn ? 'pointer' : 'default', userSelect: 'none' },
             },
             {
                 colId: 'purchaseDate',
                 field: 'purchaseDate',
-                headerName: '구매일자',
+                headerName: t('field.purchaseDate'),
                 width: 130, resizable: false,
                 editable: isLoggedIn,
                 cellEditor: DateCellEditor,
                 headerClass: 'header-center',
                 cellClass: 'gtm-grid-purchase-date',
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 cellStyle: center,
                 valueFormatter: p => p.value ? String(p.value).replace(/-/g, '.') : '',
             },
             {
                 colId: 'purchasePlace',
                 field: 'purchasePlace',
-                headerName: '구매처',
+                headerName: t('field.purchasePlace'),
                 width: 120, minWidth: 80,
                 editable: isLoggedIn,
                 cellClass: 'gtm-grid-purchase-place',
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 cellStyle: left,
             },
             {
                 colId: 'purchaseAmount',
                 field: 'purchasePrice',
-                headerName: '구매가격',
+                headerName: t('field.purchasePrice'),
                 width: 140, minWidth: 100,
                 headerClass: 'header-right',
                 cellClass: 'gtm-grid-purchase-price',
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 editable: isLoggedIn,
                 cellStyle: right,
                 sortable: true,
@@ -449,40 +572,40 @@
             {
                 colId: 'assembled',
                 field: 'assembled',
-                headerName: '조립',
+                headerName: t('products.assembled'),
                 cellRenderer: AssembledRenderer,
                 width: 100, resizable: false,
                 headerClass: 'header-center',
                 pinned: null,
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 cellStyle: { ...center, cursor: isLoggedIn ? 'pointer' : 'default' },
             },
             {
                 colId: 'decalAttached',
                 field: 'decalAttached',
-                headerName: '데칼',
+                headerName: t('field.decalAttached'),
                 cellRenderer: DecalAttachedRenderer,
                 width: 100, resizable: false,
                 headerClass: 'header-center',
                 pinned: null,
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 cellStyle: { ...center, cursor: isLoggedIn ? 'pointer' : 'default' },
             },
             {
                 colId: 'decal',
                 field: 'decal',
-                headerName: '데칼 브랜드',
+                headerName: t('field.decal'),
                 width: 240, minWidth: 80,
                 editable: isLoggedIn,
                 cellClass: 'gtm-grid-decal',
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
                 cellStyle: left,
             },
             {
                 colId: 'filler',
                 headerName: '', flex: 1,
                 sortable: false, resizable: false, filter: false,
-                hide: mobile,
+                hide: mobile || !isLoggedIn,
             },
         ];
     }
@@ -511,7 +634,7 @@
         if (isMobileView()) {
             const keyword = document.getElementById('search-keyword-mobile')?.value.trim();
             if (keyword) {
-                const haystack = [p?.modelNumber, p?.name].filter(Boolean).join(' ');
+                const haystack = [p?.modelNumber, productNamesText(p)].filter(Boolean).join(' ');
                 if (!matchesAllTokens(haystack, keyword)) return false;
             }
             return true;
@@ -526,7 +649,7 @@
         if (category && String(p?.category?.id) !== category) return false;
         if (grade && p?.grade !== grade) return false;
         if (model && !p?.modelNumber?.toLowerCase().includes(model)) return false;
-        if (name && !matchesAllTokens(p?.name, name)) return false;
+        if (name && !matchesAllTokens(productNamesText(p), name)) return false;
         if (series && !p?.series?.toLowerCase().includes(series)) return false;
         if (owned === 'true' && !node.data.owned) return false;
         if (owned === 'false' && !!node.data.owned) return false;
@@ -576,7 +699,7 @@
         allCategories = await Api.get('/api/categories');
         const sel = document.getElementById('search-category');
         if (!sel) return;
-        sel.innerHTML = `<option value="">구분 전체</option>` +
+        sel.innerHTML = `<option value="">${t('filter.category.all')}</option>` +
             allCategories.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
     }
 
@@ -600,6 +723,8 @@
             },
             animateRows: false,
             enableCellTextSelection: true,
+            // 행 id 를 제품 id 로 고정해 목록을 다시 불러와도 마지막 클릭 행 표시(common.js)가 같은 제품에 남게 한다
+            getRowId: params => String(getProd(params.data).id),
             singleClickEdit: true,
             stopEditingWhenCellsLoseFocus: true,
             onCellClicked: onCellClicked,
@@ -623,24 +748,29 @@
         const newTabMode = mobile || desktopTabMode;
         if (tabMode !== newTabMode) setTabMode(newTabMode);
 
+        // 비로그인이면 보유부터 오른쪽 컬럼은 숨기고 틀고정을 풀어 제품명이 남는 폭을 채운다
+        const nameFlex = mobile || !isLoggedIn;
+
         gridApi.applyColumnState({
             state: [
-                { colId: 'boxArt',          hide: mobile && isLoggedIn,  pinned: mobile ? null : 'left' },
-                { colId: 'modelNumber',     hide: mobile,                 pinned: mobile ? null : 'left' },
-                { colId: 'name',            hide: false,                  pinned: mobile ? null : 'left', flex: mobile ? 1 : null, width: mobile ? undefined : 300 },
+                { colId: 'boxArt',          hide: mobile && isLoggedIn,  pinned: nameFlex ? null : 'left' },
+                { colId: 'modelNumber',     hide: mobile,                 pinned: nameFlex ? null : 'left' },
+                { colId: 'name',            hide: false,                  pinned: nameFlex ? null : 'left', flex: nameFlex ? 1 : null, width: nameFlex ? undefined : 300 },
                 { colId: 'releaseDate',     hide: mobile,                 pinned: null },
                 { colId: 'price',           hide: mobile,                 pinned: null },
+                { colId: 'productNo',       hide: mobile,                 pinned: null }, // 품번
+                { colId: 'jan',             hide: mobile,                 pinned: null }, // JAN
                 { colId: 'series',          hide: mobile,                 pinned: null }, // 출연작
                 { colId: 'source',          hide: mobile,                 pinned: null }, // 출처
                 { colId: 'manual',          hide: mobile,                 pinned: null },
-                { colId: 'owned',           hide: mobile && !isLoggedIn,  pinned: null },
-                { colId: 'purchaseDate',    hide: mobile,                 pinned: null },
-                { colId: 'purchasePlace',   hide: mobile,                 pinned: null },
-                { colId: 'purchaseAmount',  hide: mobile,                 pinned: null },
-                { colId: 'assembled',       hide: mobile,                 pinned: null },
-                { colId: 'decalAttached',   hide: mobile,                 pinned: null },
-                { colId: 'decal',           hide: mobile,                 pinned: null },
-                { colId: 'filler',          hide: mobile },
+                { colId: 'owned',           hide: !isLoggedIn,            pinned: null },
+                { colId: 'purchaseDate',    hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'purchasePlace',   hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'purchaseAmount',  hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'assembled',       hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'decalAttached',   hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'decal',           hide: mobile || !isLoggedIn,  pinned: null },
+                { colId: 'filler',          hide: mobile || !isLoggedIn },
             ],
             applyOrder: false,
         });
@@ -667,7 +797,7 @@
                 openDetailPopup(params.data);
             }
         } else if (colId === 'owned' && isLoggedIn) {
-            toggleOwned(params.data, params.node);
+            onOwnedCellClicked(params);
         } else if (colId === 'assembled' && isLoggedIn) {
             toggleAssembled(params.data, params.node);
         } else if (colId === 'decalAttached' && isLoggedIn) {
@@ -675,16 +805,53 @@
         }
     }
 
-    async function toggleOwned(data, node) {
-        const productId = isLoggedIn ? data.product?.id : null;
-        if (!productId) return;
-        const body = buildUpdateBody(data, 'owned', !data.owned);
-        try {
-            const updated = await Api.put(`/api/user/products/${productId}`, body);
-            node.setData({ ...data, ...updated });
-        } catch (e) {
-            Toast.error(e.message);
+    // 미보유 클릭 → 1개 / "{n}개" 클릭 → 미보유 / + → 1개 늘림 / - → 1개 줄임 (1개에서 누르면 미보유)
+    function onOwnedCellClicked(params) {
+        const data = params.data;
+        const step = Number(params.event?.target.closest('[data-owned-step]')?.dataset.ownedStep || 0);
+        if (!data.owned) {
+            changeOwned(params.node, true, 1);
+        } else if (step > 0) {
+            changeOwned(params.node, true, (data.ownedCount ?? 1) + 1);
+        } else if (step < 0) {
+            const count = data.ownedCount ?? 1;
+            count > 1 ? changeOwned(params.node, true, count - 1) : changeOwned(params.node, false, 0);
+        } else {
+            changeOwned(params.node, false, 0);
         }
+    }
+
+    // +/- 를 빠르게 연타해도 화면이 바로 반응하도록 먼저 그리드에 반영하고,
+    // 저장 요청은 제품별로 줄을 세워 앞 요청이 끝난 뒤 그 시점의 최신 값으로 보낸다 (요청 순서가 뒤바뀌지 않도록)
+    // 실패하면 마지막으로 서버에 저장된 값으로 되돌린다 (연타 중이면 중간 값이 아니라 첫 클릭 이전 값)
+    const ownedSaveQueues = new Map();
+    const ownedSaved = new Map();
+
+    function changeOwned(node, owned, ownedCount) {
+        const productId = node.data.product?.id;
+        if (!productId) return;
+        if (!ownedSaveQueues.has(productId)) {
+            ownedSaved.set(productId, { owned: node.data.owned, ownedCount: node.data.ownedCount });
+        }
+        node.setData({ ...node.data, owned, ownedCount });
+
+        const prev = ownedSaveQueues.get(productId) || Promise.resolve();
+        const next = prev.then(async () => {
+            // 뒤에 같은 제품의 변경이 더 쌓여 있으면 마지막 것만 보내면 되므로 건너뛴다
+            if (ownedSaveQueues.get(productId) !== next) return;
+            try {
+                const updated = await Api.put(`/api/user/products/${productId}`, buildUpdateBody(node.data));
+                ownedSaved.set(productId, { owned: updated.owned, ownedCount: updated.ownedCount });
+                // 응답을 기다리는 동안 다시 바뀌었다면 화면 값을 유지한다
+                if (ownedSaveQueues.get(productId) === next) node.setData({ ...node.data, ...updated });
+            } catch (e) {
+                Toast.error(e.message);
+                if (ownedSaveQueues.get(productId) === next) node.setData({ ...node.data, ...ownedSaved.get(productId) });
+            } finally {
+                if (ownedSaveQueues.get(productId) === next) ownedSaveQueues.delete(productId);
+            }
+        });
+        ownedSaveQueues.set(productId, next);
     }
 
     async function toggleAssembled(data, node) {
@@ -720,7 +887,7 @@
         if (params.colDef.colId === 'purchaseAmount') {
             const val = params.newValue;
             if (val !== null && val !== undefined && (val < 0 || val > 10000000)) {
-                Toast.error('구매가격은 0원 이상 1천만원 이하로 입력해주세요.');
+                Toast.error(t('products.purchasePrice.invalid'));
                 revertingCell = true;
                 params.node.setDataValue(params.colDef.field, params.oldValue);
                 revertingCell = false;
@@ -741,9 +908,10 @@
     }
 
     function buildUpdateBody(data, changedField, changedValue) {
-        const d = { ...data, [changedField]: changedValue };
+        const d = changedField ? { ...data, [changedField]: changedValue } : data;
         return {
             owned: d.owned ?? false,
+            ownedCount: d.owned ? (d.ownedCount ?? 1) : 0,
             assembled: d.assembled ?? false,
             decalAttached: d.decalAttached ?? false,
             purchaseDate: d.purchaseDate || null,
@@ -795,32 +963,39 @@
         const p = getProd(data);
         detailProduct = p;
 
-        // Box art: 원본 이미지 표시 (여러 장이면 < > 로 넘겨 본다)
-        renderDetailBoxArt(boxArtUrlsOf(p), 0);
+        // Box art: 중간 크기 이미지 표시 (여러 장이면 < > 로 넘겨 보고, 누르면 원본을 라이트박스로 본다)
+        renderDetailBoxArt(boxArtMediumUrlsOf(p), boxArtUrlsOf(p), 0);
 
         const rows = [
-            ['구분',    p?.category?.name || '-'],
-            ['등급',       p?.grade || '-'],
-            ['형식번호', p?.modelNumber || '-'],
-            ['제품명',        p?.name || '-'],
-            ['발매년월', formatReleaseDate(p?.releaseYear, p?.releaseMonth) || '-'],
-            ['출시가격',       (p?.currency && p?.price != null) ? formatPrice(p.currency, p.price) : '-'],
+            [t('field.category'),    p?.category?.name || '-'],
+            [t('field.grade'),       p?.grade || '-'],
+            [t('field.modelNumber'), p?.modelNumber || '-'],
+            [t('field.name'),        productDisplayName(p) || '-'],
+            [t('field.release'), formatReleaseDate(p?.releaseYear, p?.releaseMonth) || '-'],
+            [t('field.price'),       (p?.currency && p?.price != null) ? formatPrice(p.currency, p.price) : '-'],
         ];
         let tableHtml = rows.map(([k, v]) =>
             `<tr><td>${escHtml(k)}</td><td>${escHtml(String(v))}</td></tr>`
         ).join('');
-        // 매뉴얼이 여러 개면 줄마다 링크를 나열한다 (그리드 셀에는 첫 번째와 개수만 보이므로 전체는 여기서 확인)
-        const manualUrls = p?.manualUrls || [];
-        if (manualUrls.length) {
-            const links = manualUrls
-                .map(url => `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="gtm-modal-detail-manual" data-gtm-product-id="${escHtml(String(p.id ?? ''))}" onclick="event.stopPropagation()">${escHtml(url)}</a>`)
-                .join('<br>');
-            tableHtml += `<tr><td>매뉴얼</td><td>${links}</td></tr>`;
-        }
+        // 출처 → 매뉴얼 순으로 그리드와 같은 아이콘을 전부 나란히 건다 (여러 개면 아이콘 오른쪽 아래에 번호)
+        const gtmAttrs = `data-gtm-product-id="${escHtml(String(p?.id ?? ''))}"`;
+        tableHtml += detailIconRow(t('field.source'), p?.sourceUrls, 'fa-link', `class="gtm-modal-detail-source" ${gtmAttrs}`);
+        tableHtml += detailIconRow(t('field.manual'), manualViewerUrls(p), 'fa-book-open', `class="gtm-modal-detail-manual" ${gtmAttrs}`);
         document.getElementById('detail-table').innerHTML = tableHtml;
 
         document.getElementById('modal-detail').classList.add('active');
         PopupNav.open(closeDetailPopup);
+    }
+
+    // 상세 팝업의 링크 행 — 링크가 없으면 행을 만들지 않는다
+    function detailIconRow(label, urls, icon, attrs) {
+        if (!urls || !urls.length) return '';
+        const links = urls
+            .map((url, i) => `<a href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer" ${attrs}
+                  title="${label} ${i + 1}" style="color:var(--accent);font-size:14px;margin-right:10px"
+                  onclick="event.stopPropagation()"><i class="fa-solid ${icon}"></i>${manualIndexHtml(urls.length, i)}</a>`)
+            .join('');
+        return `<tr><td>${label}</td><td>${links}</td></tr>`;
     }
 
     function closeDetailPopup() {
@@ -842,7 +1017,7 @@
             Toast.error(e.message);
             return;
         }
-        document.getElementById('modal-variation-title').textContent = `바리에이션 구성도 · ${variation.name}`;
+        document.getElementById('modal-variation-title').textContent = `${t('variation.title')} · ${variation.name}`;
         document.getElementById('modal-variation').classList.add('active');
         PopupNav.open(closeVariationPopup);
 
@@ -878,6 +1053,13 @@
         return p?.boxArtUrl ? [p.boxArtUrl] : [];
     }
 
+    // 제품의 중간 크기 박스아트 URL 목록 (boxArtUrlsOf 와 같은 순서) — 화면 표시용
+    function boxArtMediumUrlsOf(p) {
+        if (p?.boxArts?.length) return p.boxArts.map(b => b.mediumUrl || b.url);
+        const url = p?.boxArtMediumUrl || p?.boxArtUrl;
+        return url ? [url] : [];
+    }
+
     // 목록 끝에서 넘기면 반대쪽 끝으로 돌아간다
     function wrapIndex(index, length) {
         return (index + length) % length;
@@ -885,12 +1067,13 @@
 
     function boxArtNavHtml(index, length) {
         if (length < 2) return '';
-        return `<button type="button" class="boxart-nav boxart-nav-prev" aria-label="이전 이미지"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="boxart-nav boxart-nav-next" aria-label="다음 이미지"><i class="fa-solid fa-chevron-right"></i></button>
+        return `<button type="button" class="boxart-nav boxart-nav-prev gtm-modal-detail-boxart-prev" aria-label="${t('common.prevImage')}"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="boxart-nav boxart-nav-next gtm-modal-detail-boxart-next" aria-label="${t('common.nextImage')}"><i class="fa-solid fa-chevron-right"></i></button>
             <span class="boxart-counter">${index + 1} / ${length}</span>`;
     }
 
-    function renderDetailBoxArt(urls, index) {
+    // urls 는 화면에 보여줄 중간 크기 이미지, originalUrls 는 이미지를 눌렀을 때 라이트박스로 볼 원본 (같은 순서)
+    function renderDetailBoxArt(urls, originalUrls, index) {
         const boxartEl = document.getElementById('detail-boxart');
         if (!urls.length) {
             boxartEl.innerHTML = `<div class="detail-boxart-placeholder">NO IMAGE</div>`;
@@ -900,13 +1083,14 @@
             <img src="${escHtml(urls[index])}" alt="boxart">
             ${boxArtNavHtml(index, urls.length)}
         </div>`;
+        boxartEl.querySelector('img').addEventListener('click', () => openLightbox(originalUrls, index));
         boxartEl.querySelector('.boxart-nav-prev')?.addEventListener('click', () =>
-            renderDetailBoxArt(urls, wrapIndex(index - 1, urls.length)));
+            renderDetailBoxArt(urls, originalUrls, wrapIndex(index - 1, urls.length)));
         boxartEl.querySelector('.boxart-nav-next')?.addEventListener('click', () =>
-            renderDetailBoxArt(urls, wrapIndex(index + 1, urls.length)));
+            renderDetailBoxArt(urls, originalUrls, wrapIndex(index + 1, urls.length)));
         if (urls.length > 1) {
             bindSwipe(boxartEl.querySelector('.boxart-carousel'), step =>
-                renderDetailBoxArt(urls, wrapIndex(index + step, urls.length)));
+                renderDetailBoxArt(urls, originalUrls, wrapIndex(index + step, urls.length)));
         }
     }
 
@@ -1071,7 +1255,7 @@
         const HINT_KEY = 'hint:detail-popup';
         if (!localStorage.getItem(HINT_KEY)) {
             setTimeout(() => {
-                Toast.info('제품명을 클릭하면 상세 정보를 볼 수 있어요');
+                Toast.info(t('products.hint.detail'));
                 localStorage.setItem(HINT_KEY, '1');
             }, 1000);
         }

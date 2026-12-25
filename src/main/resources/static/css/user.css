@@ -145,6 +145,69 @@ body {
     flex-shrink: 0;
 }
 
+/* 설정 팝업 탭(일반/알림) — 헤더 아래에 밑줄형 탭으로 둔다 */
+.settings-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-tab {
+    padding: 10px 12px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-tab:hover:not(.active) {
+    color: var(--text-primary);
+}
+
+.settings-tab.active {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+}
+
+/* 설정 팝업 — 탭 패널을 같은 그리드 칸에 겹쳐 두고 숨긴 탭은 visibility 로만 가려서,
+   팝업 높이가 항상 더 높은 탭에 맞춰지도록 한다(탭을 바꿔도 높이가 변하지 않음) */
+.settings-modal {
+    width: 380px;
+}
+
+.settings-body {
+    display: grid;
+}
+
+.settings-panel {
+    grid-area: 1 / 1;
+}
+
+.settings-panel[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+/* 모바일 — 상세/이용 안내 팝업처럼 전체 화면으로 */
+@media (max-width: 600px) {
+    .settings-modal {
+        width: 100vw;
+        height: 100dvh;
+        max-width: 100vw;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+    }
+    .settings-body {
+        align-content: start;
+    }
+}
+
 /* 설정 팝업 — 영역(보유상품 공유, 신규 판매제품 알림 …)을 구분선으로 나눈다 */
 .settings-section + .settings-section {
     margin-top: 18px;
@@ -168,15 +231,23 @@ body {
 
 .share-url-row {
     display: flex;
+    align-items: center;
     gap: 6px;
 }
 
-.share-url-row .form-control {
-    flex: 1;
+/* 공유 URL 링크 — 글자 너비만큼만 링크가 걸리고, 긴 URL 도 팝업 밖으로 넘치지 않게 줄바꿈한다 */
+.share-url-link {
     min-width: 0;
+    font-size: 13px;
+    color: var(--accent);
+    word-break: break-all;
 }
 
+.share-url-link:hover { text-decoration: underline; }
+
+/* 링크가 글자 너비만 차지하므로 복사 버튼은 margin 으로 오른쪽 끝에 붙인다 */
 .share-url-row .btn {
+    margin-left: auto;
     flex-shrink: 0;
     white-space: nowrap;
 }
@@ -197,11 +268,7 @@ body {
     background: #f7f7f5;
     box-shadow: inset 0 0 0 1px #fff, 0 2px 0 #9fa3a8;
     cursor: pointer;
-    transition: transform 0.1s;
 }
-
-.share-qr-frame:hover { transform: translateY(-1px); }
-.share-qr-frame:active { transform: translateY(1px); }
 
 .share-qr-frame:focus-visible {
     outline: 2px solid #f0b92a;
@@ -453,7 +520,8 @@ body {
         min-width: 0;
     }
     .user-header-title,
-    .user-header-onsale-link {
+    .user-header-onsale-link,
+    .user-header-request-btn {
         display: none;
     }
     /* 좁은 화면에서 등급 탭 6개가 모두 들어가도록 여백 축소 */
@@ -526,6 +594,37 @@ body {
     cursor: pointer;
 }
 
+/* 보유 개수 — "- {n}개 +" : {n}개 는 셀 가운데, -/+ 는 셀 양쪽 끝에 고정 (자릿수가 늘어도 버튼 위치가 밀리지 않도록)
+   렌더러 요소는 내용 폭만큼만 잡히므로, -/+ 는 셀(.ag-cell, absolute 배치) 기준으로 위치를 잡는다 */
+.cell-owned-step {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 24px;
+    padding: 0;
+    /* 버튼처럼 보이지 않게 기호만 보여준다 */
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 24px;
+    cursor: pointer;
+}
+
+.cell-owned-minus {
+    left: 6px;
+}
+
+.cell-owned-plus {
+    right: 6px;
+}
+
+.cell-owned-step:hover {
+    color: #6fcf97;
+}
+
 /* Box art */
 
 
@@ -591,6 +690,7 @@ body {
 
 .detail-boxart img {
     display: block;
+    cursor: zoom-in;
     max-width: 100%;
     height: auto;
     max-height: 320px;
@@ -1055,4 +1155,80 @@ body {
     .guide-access {
         grid-template-columns: 1fr;
     }
+}
+
+/* 그리드 출처/매뉴얼 컬럼 — 2개 이상일 때 아이콘 버튼 + 링크 선택 툴팁 */
+.source-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.source-menu-toggle:hover,
+.source-menu-toggle[aria-expanded="true"] {
+    color: var(--accent-hover);
+}
+
+.source-menu {
+    position: fixed;
+    z-index: 2000;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 2px;
+    padding: 6px;
+    background: var(--bg-modal);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px var(--shadow);
+    animation: source-menu-in 0.12s ease-out;
+}
+
+/* 버튼을 가리키는 꼬리 */
+.source-menu::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: var(--caret-x, 50%);
+    width: 10px;
+    height: 10px;
+    background: var(--bg-modal);
+    border-left: 1px solid var(--border-light);
+    border-top: 1px solid var(--border-light);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.source-menu.above::before {
+    top: auto;
+    bottom: -6px;
+    transform: translateX(-50%) rotate(225deg);
+}
+
+.source-menu a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.source-menu a:hover,
+.source-menu a:focus-visible {
+    background: var(--bg-input);
+    color: var(--accent-hover);
+}
+
+@keyframes source-menu-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
 }

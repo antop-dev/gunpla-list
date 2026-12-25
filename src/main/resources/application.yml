@@ -37,10 +37,18 @@ spring:
               - profile
               - email
 
+  # 사용자 페이지 화면 문구 — messages.properties(영어, 기본) / messages_ko / messages_ja
+  # 해당 언어 파일에 없는 문구는 서버 OS 언어가 아니라 기본 파일(영어)로 대신한다
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      # 메뉴얼 PDF 업로드를 위해 50MB 까지 허용
+      max-file-size: 50MB
+      max-request-size: 50MB
 
   mail:
     # SMTP 서버. 비어 있으면 신규 판매제품 알림 메일 발송을 건너뛴다(운영 값은 배포 워크플로가 준다)
@@ -64,9 +72,12 @@ server:
   port: 10002
   forward-headers-strategy: framework
   servlet:
-    context-path: /gunpla-list
+    context-path: /
     session:
       timeout: -1s
+      cookie:
+        # 다른 사이트에서 시작된 POST 요청에는 세션 쿠키를 보내지 않는다 (CSRF 2차 방어)
+        same-site: lax
 
 app:
   db-path: ${DB_PATH:./data/gunpla-list.db}
@@ -74,6 +85,7 @@ app:
   box-art:
     original-directory: ${BOX_ART_ORIGINAL_DIRECTORY:./data/boxart/original}
     thumbnail-directory: ${BOX_ART_THUMBNAIL_DIRECTORY:./data/boxart/thumbnail}
+    medium-directory: ${BOX_ART_MEDIUM_DIRECTORY:./data/boxart/medium}
   mail:
     # SMTP 연결 암호화 방식. starttls(587 기본) / ssl(465 암시적 TLS) / none(평문, 로컬 더미 SMTP 전용)
     tls: ${MAIL_TLS:starttls}
@@ -81,9 +93,24 @@ app:
     from: ${MAIL_FROM:}
     from-name: ${MAIL_FROM_NAME:}
     reply-to: ${MAIL_REPLY_TO:}
+  manual:
+    # 메뉴얼 PDF·썸네일 저장 디렉터리
+    upload-dir: ${MANUAL_UPLOAD_DIR:./data/manual}
+    # 데칼 번호/색상 AI 인식용 OpenAI API 키 — 비어 있으면 AI 인식 버튼을 숨긴다
+    open-ai-key: ${OPENAI_KEY:}
+    # 데칼 인식 ONNX 모델 — 경로가 비어 있으면 해당 기능을 끈다
+    onnx:
+      model: ${ONNX_MODEL:}
+      labels: ${ONNX_LABELS:}
+      threshold: ${ONNX_THRESHOLD:0.9}
+      detect-model: ${ONNX_DETECT_MODEL:}
+      detect-threshold: ${ONNX_DETECT_THRESHOLD:0.3}
+  admin:
+    # 기본 어드민 비밀번호(admin123)를 교체할 값. 비어 있으면 난수를 만들어 시작 로그에 한 번 출력한다
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}
 
-cage:
-  session-key: ${CAGE_SESSION_KEY:CAGE_TOKEN}
+captcha:
+  session-key: ${CAPTCHA_SESSION_KEY:CAPTCHA_ANSWER}
 
 # 단축 URL 서비스 — 값이 비어 있으면 단축 없이 원본 URL 을 그대로 저장한다
 shorty:

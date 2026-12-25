@@ -22,6 +22,10 @@ class UserAccount(
     var name: String? = null,
     @Column
     var picture: String? = null,
+    // 사용자가 정한 닉네임 — 구글 이름과 달리 로그인 시 갱신되지 않는다
+    // null 이면 아직 닉네임을 정하지 않은 신규 사용자로, 로그인 후 닉네임 설정 팝업을 띄운다 (ProfileSettingsService 참고)
+    @Column
+    var nickname: String? = null,
     // 신규 판매제품 알림 수신 동의 여부 — 신규 생성/기본값은 항상 미동의(false)
     @Column(name = "notify_on_sale", nullable = false)
     var notifyOnSale: Boolean = false,
@@ -32,6 +36,10 @@ class UserAccount(
     @Convert(converter = NewlineSeparatedListConverter::class)
     @Column(name = "notify_grades")
     var notifyGrades: List<String> = emptyList(),
+    // 알림을 받을 출처(판매처) 목록 — 비어 있으면 알림 메일을 보내지 않는다 (OnSaleNotificationService 참조)
+    @Convert(converter = NewlineSeparatedListConverter::class)
+    @Column(name = "notify_sources")
+    var notifySources: List<String> = emptyList(),
     // 보유상품 공유 허용 여부 — 신규 생성/기본값은 비공개(false)
     @Column(name = "share_enabled", nullable = false)
     var shareEnabled: Boolean = false,
@@ -41,6 +49,14 @@ class UserAccount(
     // 공유 URL 의 Shorty 단축 URL — null 이면 원본 공유 URL 을 쓴다 (ShareService 참고)
     @Column(name = "share_short_url")
     var shareShortUrl: String? = null,
+    // 마지막 Google 로그인 일시 — V35 이전 가입자는 다음 로그인 전까지 null
+    @Column(name = "last_login_at")
+    var lastLoginAt: LocalDateTime? = null,
+    // 어드민이 차단한 사용자 — 로그인이 거부되고 알림 메일 대상에서도 빠진다
+    @Column(nullable = false)
+    var blocked: Boolean = false,
+    @Column(name = "blocked_at")
+    var blockedAt: LocalDateTime? = null,
     @Column(name = "created_at", nullable = false)
     var createdAt: LocalDateTime = LocalDateTime.now(ZoneOffset.UTC),
     @Column(name = "updated_at", nullable = false)

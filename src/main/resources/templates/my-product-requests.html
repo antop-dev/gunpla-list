@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>요청 현황 - 건담 목록</title>
+    <title th:text="#{myRequests.pageTitle}">요청 현황 - 건담 목록</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" sizes="192x192" th:href="@{/favicon/android-icon-192x192.png}">
     <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
     <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
     <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-grid.min.css}">
-    <link rel="stylesheet" th:href="@{/vendor/ag-grid/ag-theme-alpine.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/tom-select/tom-select.min.css}">
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/user.css}">
@@ -51,24 +49,24 @@
 </script>
 
 <div class="user-layout">
-    <header th:replace="~{fragments/user-header :: userHeader('my-requests', '요청 현황', ~{})}"></header>
+    <header th:replace="~{fragments/user-header :: userHeader('my-requests', #{myRequests.title}, ~{})}"></header>
 
     <main class="user-main">
         <div class="toolbar">
             <div class="toolbar-left">
-                <select id="search-type" class="form-control search-select" aria-label="유형 필터">
-                    <option value="">유형 전체</option>
-                    <option value="REGISTER">등록</option>
-                    <option value="MODIFY">수정</option>
+                <select id="search-type" class="form-control search-select" th:aria-label="#{filter.type.aria}">
+                    <option value="" th:text="#{filter.type.all}">유형 전체</option>
+                    <option value="REGISTER" th:text="#{request.type.register}">등록</option>
+                    <option value="MODIFY" th:text="#{request.type.modify}">수정</option>
                 </select>
-                <select id="search-status" class="form-control search-select" aria-label="상태 필터">
-                    <option value="">상태 전체</option>
-                    <option value="PENDING">대기</option>
-                    <option value="APPROVED">승인</option>
-                    <option value="REJECTED">반려</option>
-                    <option value="CANCELED">취소</option>
+                <select id="search-status" class="form-control search-select" th:aria-label="#{filter.status.aria}">
+                    <option value="" th:text="#{filter.status.all}">상태 전체</option>
+                    <option value="PENDING" th:text="#{request.status.pending}">대기</option>
+                    <option value="APPROVED" th:text="#{request.status.approved}">승인</option>
+                    <option value="REJECTED" th:text="#{request.status.rejected}">반려</option>
+                    <option value="CANCELED" th:text="#{request.status.canceled}">취소</option>
                 </select>
-                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm" title="새로고침" aria-label="새로고침">
+                <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm gtm-my-requests-refresh" th:title="#{common.refresh}" th:aria-label="#{common.refresh}">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
@@ -83,11 +81,11 @@
 <th:block th:replace="~{fragments/user-header :: userHeaderModals}"></th:block>
 
 <!-- 요청 상세 팝업 (읽기 전용) -->
-<div id="modal-request-detail" class="modal-overlay">
+<div id="modal-request-detail" class="modal-overlay gtm-modal-request-detail-backdrop">
     <div class="modal modal-req-detail">
         <div class="modal-header">
-            <span id="modal-request-detail-title" class="modal-title">요청 상세</span>
-            <button id="modal-request-detail-close" class="modal-close" aria-label="닫기">×</button>
+            <span id="modal-request-detail-title" class="modal-title" th:text="#{myRequests.detail.title}">요청 상세</span>
+            <button id="modal-request-detail-close" class="modal-close gtm-modal-request-detail-close" th:aria-label="#{common.close}">×</button>
         </div>
         <div class="modal-body">
             <div id="request-detail-meta" class="req-meta"></div>
@@ -95,32 +93,33 @@
             <div id="request-detail-fields"></div>
         </div>
         <div class="modal-footer">
-            <button id="btn-request-cancel" class="btn btn-danger" style="display:none">
-                <i class="fa-solid fa-xmark"></i> 요청 취소
+            <button id="btn-request-cancel" class="btn btn-danger gtm-modal-request-detail-cancel-request" style="display:none">
+                <i class="fa-solid fa-xmark"></i> <th:block th:text="#{myRequests.cancel}">요청 취소</th:block>
             </button>
-            <button id="btn-request-detail-close" class="btn btn-secondary">닫기</button>
+            <button id="btn-request-detail-close" class="btn btn-secondary gtm-modal-request-detail-ok" th:text="#{common.close}">닫기</button>
         </div>
     </div>
 </div>
 
 <!-- 제품 상세 팝업 — 요청 목록에서 제품명을 클릭하면 대상 제품의 현재 정보를 보여준다 -->
-<div id="modal-product-detail" class="modal-overlay">
+<div id="modal-product-detail" class="modal-overlay gtm-modal-product-detail-backdrop">
     <div class="modal" style="width:620px">
         <div class="modal-header">
-            <span class="modal-title">제품 상세</span>
-            <button id="modal-product-detail-close" class="modal-close" aria-label="닫기">×</button>
+            <span class="modal-title" th:text="#{products.detail.title}">제품 상세</span>
+            <button id="modal-product-detail-close" class="modal-close gtm-modal-product-detail-close" th:aria-label="#{common.close}">×</button>
         </div>
         <div class="modal-body">
             <div id="product-detail-fields"></div>
         </div>
         <div class="modal-footer">
-            <button id="btn-product-detail-close" class="btn btn-secondary">닫기</button>
+            <button id="btn-product-detail-close" class="btn btn-secondary gtm-modal-product-detail-ok" th:text="#{common.close}">닫기</button>
         </div>
     </div>
 </div>
 
 <script th:src="@{/vendor/ag-grid/ag-grid-community.min.js}"></script>
 <script th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
+<script th:replace="~{fragments/i18n-script :: i18nScript}"></script>
 <script th:src="@{/js/common.js}"></script>
 <script th:src="@{/js/user-header.js}"></script>
 <script th:src="@{/js/product-request-fields.js}"></script>
