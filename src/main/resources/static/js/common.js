@@ -17,6 +17,7 @@ function productNamesText(p) {
 }
 
 const GRADE_COLORS = {
+    SD:   '#DB2777',
     HG:   '#2563EB',
     RE:   '#EA580C',
     RG:   '#4B5563',

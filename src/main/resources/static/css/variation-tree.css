@@ -150,6 +150,7 @@
     background: color-mix(in srgb, var(--grade-color) 15%, transparent);
 }
 
+.vt-grade[data-grade="SD"]   { --grade-color: #DB2777; }
 .vt-grade[data-grade="HG"]   { --grade-color: #2563EB; }
 .vt-grade[data-grade="RE"]   { --grade-color: #EA580C; }
 .vt-grade[data-grade="RG"]   { --grade-color: #4B5563; }

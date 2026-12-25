@@ -53,8 +53,10 @@ class BnkrmallScraperService : OnSaleScraperService {
     // "HG 지라인 라이트 아머 [프리미엄 반다이]" → grade="HG", name="지라인 라이트 아머 [프리미엄 반다이]"
     // "RE/100 ..." 처럼 축척이 붙은 표기는 GRADE_ALIASES 로 앱 등급값(RE)으로 바꾼다
     // 첫 단어가 GRADES 에 없으면(건프라 외 제품 등) 건너뜀
+    // SD 계열(SD건담/SDW/레전드BB/BB전사 등)은 앞 표기가 등급 코드가 아니라 제품 라인명이므로 떼지 않고 원래 제품명을 그대로 사용
     private fun splitGradeAndName(rawName: String): Pair<String, String>? {
         if (rawName.isBlank()) return null
+        if (SD_PATTERN.containsMatchIn(rawName)) return SD_GRADE to rawName
         val firstWord = rawName.substringBefore(' ')
         val grade = GRADE_ALIASES[firstWord] ?: firstWord
         if (grade !in GRADES) return null
@@ -98,6 +100,10 @@ class BnkrmallScraperService : OnSaleScraperService {
         private const val PREMIUM_URL = "https://www.bnkrmall.co.kr/premium/p_category.do?gun=Y"
         private const val USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+
+        // SD 계열 제품명 — "SD건담 ...", "SD 건담월드 ..." 외에 SD 로 시작하지 않는 "레전드BB ...", "BB전사 ..." 도 SD 로 본다
+        private const val SD_GRADE = "SD"
+        private val SD_PATTERN = Regex("""^(SD|레전드\s*BB|BB\s*전사)""", RegexOption.IGNORE_CASE)
 
         // 제품명 앞 표기 → 앱 등급값 (프리미엄반다이 목록에서 사용)
         private val GRADE_ALIASES = mapOf("RE/100" to "RE")

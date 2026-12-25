@@ -293,6 +293,7 @@ body { height: 100vh; overflow: hidden; min-width: 1000px; }
   font-size: 9px; font-weight: 700; padding: 1px 4px;
   border-radius: 3px; flex-shrink: 0; letter-spacing: 0.02em;
 }
+.grade-SD  { background: #ffedd5; color: #c2410c; }
 .grade-HG  { background: #e5e7eb; color: #374151; }
 .grade-RE  { background: #fee2e2; color: #b91c1c; }
 .grade-RG  { background: #dcfce7; color: #15803d; }

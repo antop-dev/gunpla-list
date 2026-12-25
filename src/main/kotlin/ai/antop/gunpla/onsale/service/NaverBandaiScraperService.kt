@@ -88,8 +88,10 @@ class NaverBandaiScraperService : OnSaleScraperService {
     // "MGEX 스트라이크 프리덤 건담" → grade="MGEX", "MGSD 프리덤 건담" → grade="MGSD"
     // (앞 두 글자로 줄이면 둘 다 MG 가 되므로 첫 단어 완전 일치를 먼저 확인)
     // "RE/100 ..." → grade="RE" (첫 단어 전체가 GRADE_ALIASES 에 있으면 그 값을 등급으로 사용)
+    // SD 계열(SD건담/SDW/레전드BB/BB전사 등)은 앞 표기가 등급 코드가 아니라 제품 라인명이므로 떼지 않고 원래 제품명을 그대로 사용
     private fun splitGradeAndName(rawName: String): Pair<String, String>? {
         if (rawName.isBlank()) return null
+        if (SD_PATTERN.containsMatchIn(rawName)) return SD_GRADE to rawName
         val firstWord = rawName.substringBefore(' ')
         val upperFirstWord = firstWord.uppercase()
         val grade =
@@ -140,6 +142,10 @@ class NaverBandaiScraperService : OnSaleScraperService {
         private const val FETCH_CONCURRENCY = 4
         private const val USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+
+        // SD 계열 제품명 — "SD건담 ...", "SD 건담월드 ..." 외에 SD 로 시작하지 않는 "레전드BB ...", "BB전사 ..." 도 SD 로 본다
+        private const val SD_GRADE = "SD"
+        private val SD_PATTERN = Regex("""^(SD|레전드\s*BB|BB\s*전사)""", RegexOption.IGNORE_CASE)
 
         // 앞 두 글자만 떼면 MG 가 되어버리는 MG 계열 파생 등급 — 첫 단어 완전 일치로 먼저 판정해야 함
         private val EXACT_GRADES = setOf("MGSD", "MGEX")

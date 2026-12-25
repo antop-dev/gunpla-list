@@ -81,6 +81,6 @@ class NotificationSettingsService(
         private val NOTIFY_SOURCES = listOf("반다이남코코리아몰", "네이버+ 스토어", "PREMIUM BANDAI")
 
         // 알림 설정에서 고를 수 있는 등급 — 판매제품 스크래퍼들이 파싱하는 등급과 같다(user.html 옵션과 맞춘다)
-        private val NOTIFY_GRADES = listOf("HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG")
+        private val NOTIFY_GRADES = listOf("SD", "HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG")
     }
 }

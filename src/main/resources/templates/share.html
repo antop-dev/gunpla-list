@@ -1,49 +1,15 @@
 <!DOCTYPE html>
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/head :: common}"></th:block>
     <title th:text="${nickname != null} ? #{share.title.nickname(${nickname})} : #{share.title}">보유 건담 목록 - 건담 목록</title>
     <!-- 개인 공유 페이지라 검색엔진 수집 제외 -->
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" sizes="192x192"  th:href="@{/favicon/android-icon-192x192.png}">
-    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
-    <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
-    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-    <link rel="stylesheet" th:href="@{/css/user.css}">
-    <link rel="stylesheet" th:href="@{/css/share.css}">
-    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
-    <th:block th:if="${not #strings.isEmpty(ga4)}">
-        <script th:src="@{https://www.googletagmanager.com/gtag/js(id=${ga4})}" async="async"></script>
-        <script th:inline="javascript">
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', /*[[${ga4}]]*/ '');
-        </script>
-    </th:block>
-    <!-- Google Tag Manager -->
-    <th:block th:if="${not #strings.isEmpty(gtmId)}">
-        <script th:inline="javascript">
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer',/*[[${gtmId}]]*/ '');
-        </script>
-    </th:block>
-    <!-- End Google Tag Manager -->
+    <th:block th:replace="~{fragments/head :: styles('user', ${ {'/css/share.css'} })}"></th:block>
+    <th:block th:replace="~{fragments/head :: analytics}"></th:block>
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<th:block th:if="${not #strings.isEmpty(gtmId)}">
-    <noscript>
-        <iframe th:src="'https://www.googletagmanager.com/ns.html?id=' + ${gtmId}"
-                height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-</th:block>
-<!-- End Google Tag Manager (noscript) -->
+<th:block th:replace="~{fragments/head :: gtmNoscript}"></th:block>
 
 <script th:inline="javascript">
     window.CONTEXT_PATH = /*[[@{/}]]*/ '/';

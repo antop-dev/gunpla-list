@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280">
+  <th:block th:replace="~{fragments/head :: common(viewport='width=1280')}"></th:block>
   <meta name="context-path" th:content="@{/}">
   <title>메뉴얼 관리 - 건담 목록</title>
   <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
@@ -59,6 +58,7 @@
     <label for="f-grade" class="text-xs text-gray-400">등급</label>
     <select id="f-grade" class="manual-select manual-select-dark">
       <option value="">전체</option>
+      <option value="SD">SD</option>
       <option value="HG">HG</option>
       <option value="RE">RE</option>
       <option value="RG">RG</option>
@@ -189,6 +189,7 @@
         <div class="flex-shrink-0" style="width:88px;">
           <label for="inp-grade" class="block text-xs font-medium text-gray-700 mb-1">등급 *</label>
           <select id="inp-grade" required class="manual-select manual-select-light">
+            <option value="SD">SD</option>
             <option value="HG">HG</option>
             <option value="RE">RE</option>
             <option value="RG" selected>RG</option>
@@ -488,6 +489,7 @@
         <div class="flex-shrink-0" style="width:88px;">
           <label for="edit-inp-grade" class="block text-xs font-medium text-gray-700 mb-1">등급 *</label>
           <select id="edit-inp-grade" required class="manual-select manual-select-light">
+            <option value="SD">SD</option>
             <option value="HG">HG</option>
             <option value="RE">RE</option>
             <option value="RG">RG</option>

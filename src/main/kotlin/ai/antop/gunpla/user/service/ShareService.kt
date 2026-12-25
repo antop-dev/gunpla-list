@@ -99,6 +99,6 @@ class ShareService(
     companion object {
         private const val SHARE_ID_BYTES = 16
         private val random = SecureRandom()
-        private val GRADE_ORDER = listOf("HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG")
+        private val GRADE_ORDER = listOf("SD", "HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG")
     }
 }

@@ -1,14 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/head :: common}"></th:block>
     <title>바리에이션 구성도 - 건담 목록</title>
     <link rel="stylesheet" th:href="@{/vendor/drawflow/drawflow.min.css}">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
-    <link rel="stylesheet" th:href="@{/css/variation-tree.css}">
-    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
+    <th:block th:replace="~{fragments/head :: styles('admin', ${ {'/css/variation-tree.css'} })}"></th:block>
 </head>
 <body>
 

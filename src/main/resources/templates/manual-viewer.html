@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280">
+  <th:block th:replace="~{fragments/head :: common(viewport='width=1280')}"></th:block>
   <meta name="context-path" th:content="@{/}">
   <title th:text="${manual != null} ? (${manual.productName} + ' | ' + #{manualViewer.site.title}) : #{manualViewer.site.title}">Gundam Manual</title>
   <meta name="description" th:content="${manual != null} ? (${manual.grade + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
@@ -14,44 +13,16 @@
   <script id="json-ld" type="application/ld+json" th:utext="${jsonLd}"></script>
   <link rel="alternate" type="application/rss+xml" title="RSS Feed" th:href="${baseUrl + '/manuals/rss.xml'}">
   <link rel="alternate" type="application/atom+xml" title="Atom Feed" th:href="${baseUrl + '/manuals/atom.xml'}">
-  <link rel="icon" type="image/png" sizes="192x192" th:href="@{/favicon/android-icon-192x192.png}">
-  <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
-  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
-  <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
   <link rel="shortcut icon" th:href="@{/favicon/favicon.ico}">
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
   <script th:src="@{/vendor/tailwind/tailwind.min.js}"></script>
   <script th:src="@{/vendor/pdfjs/pdf.min.js}"></script>
   <link rel="stylesheet" th:href="@{/css/manual.css}">
-  <th:block th:if="${not #strings.isEmpty(ga4)}">
-    <script th:src="@{https://www.googletagmanager.com/gtag/js(id=${ga4})}" async="async"></script>
-    <script th:inline="javascript">
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', /*[[${ga4}]]*/ '');
-    </script>
-  </th:block>
-  <th:block th:if="${not #strings.isEmpty(gtmId)}">
-    <!-- Google Tag Manager -->
-    <script th:inline="javascript">
-      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer',/*[[${gtmId}]]*/ '');
-    </script>
-    <!-- End Google Tag Manager -->
-  </th:block>
+  <th:block th:replace="~{fragments/head :: analytics}"></th:block>
 </head>
 <body class="page-viewer flex bg-gray-900">
-<th:block th:if="${not #strings.isEmpty(gtmId)}">
-  <!-- Google Tag Manager (noscript) -->
-  <noscript th:inline="text"><iframe th:src="'https://www.googletagmanager.com/ns.html?id=' + ${gtmId}"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-</th:block>
+<th:block th:replace="~{fragments/head :: gtmNoscript}"></th:block>
 
 <!-- ── 왼쪽 사이드바 ── -->
 <aside id="sidebar" aria-labelledby="왼쪽 사이드바"

@@ -136,6 +136,7 @@
                         <label class="form-label" for="field-notify-grades" th:text="#{settings.notify.grades}">알림 받을 등급</label>
                         <!-- 옵션은 NotificationSettingsService.NOTIFY_GRADES 와 맞춘다 — 선택하지 않으면 메일을 보내지 않는다 -->
                         <select id="field-notify-grades" class="search-multi notify-grades" multiple th:aria-label="#{settings.notify.grades}" th:data-placeholder="#{settings.notify.grades.placeholder}">
+                            <option value="SD">SD</option>
                             <option value="HG">HG</option>
                             <option value="RE">RE</option>
                             <option value="RG">RG</option>

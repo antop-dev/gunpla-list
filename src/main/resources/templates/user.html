@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/head :: common}"></th:block>
     <title th:text="#{site.title}">건담 목록</title>
     <!-- SEO: Primary -->
     <meta name="description" th:content="#{site.description}">
@@ -31,48 +30,15 @@
       "description": /*[[#{site.description}]]*/ ""
     }
     </script>
-    <link rel="icon" type="image/png" sizes="192x192"  th:href="@{/favicon/android-icon-192x192.png}">
-    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/favicon/favicon-32x32.png}">
-    <link rel="icon" type="image/png" sizes="96x96" th:href="@{/favicon/favicon-96x96.png}">
-    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/favicon/favicon-16x16.png}">
     <link rel="stylesheet" th:if="${loggedIn}" th:href="@{/vendor/tom-select/tom-select.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/drawflow/drawflow.min.css}">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-    <link rel="stylesheet" th:href="@{/css/user.css}">
-    <link rel="stylesheet" th:href="@{/css/variation-tree.css}">
-    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
+    <th:block th:replace="~{fragments/head :: styles('user', ${ {'/css/variation-tree.css'} })}"></th:block>
     <!-- 이미 본 안내(data-hint)를 화면이 그려지기 전에 꺼야 하므로 head 에서 읽는다 -->
     <script th:src="@{/js/rainbow-hint.js}"></script>
-    <th:block th:if="${not #strings.isEmpty(ga4)}">
-        <script th:src="@{https://www.googletagmanager.com/gtag/js(id=${ga4})}" async="async"></script>
-        <script th:inline="javascript">
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', /*[[${ga4}]]*/ '');
-        </script>
-    </th:block>
-    <!-- Google Tag Manager -->
-    <th:block th:if="${not #strings.isEmpty(gtmId)}">
-        <script th:inline="javascript">
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer',/*[[${gtmId}]]*/ '');
-        </script>
-    </th:block>
-    <!-- End Google Tag Manager -->
+    <th:block th:replace="~{fragments/head :: analytics}"></th:block>
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<th:block th:if="${not #strings.isEmpty(gtmId)}">
-    <noscript>
-        <iframe th:src="'https://www.googletagmanager.com/ns.html?id=' + ${gtmId}"
-                height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-</th:block>
-<!-- End Google Tag Manager (noscript) -->
+<th:block th:replace="~{fragments/head :: gtmNoscript}"></th:block>
 
 <script th:inline="javascript">
     window.USER_LOGGED_IN = /*[[${loggedIn}]]*/ false;
@@ -99,6 +65,7 @@
             <div class="toolbar-right">
                 <select id="search-grade" class="form-control search-select user-search-pc" th:aria-label="#{filter.grade.aria}">
                     <option value="" th:text="#{filter.grade.all}">등급 전체</option>
+                    <option value="SD">SD</option>
                     <option value="HG">HG</option>
                     <option value="RE">RE</option>
                     <option value="RG">RG</option>
@@ -136,6 +103,7 @@
             </div>
             <div class="grade-tabs" id="grade-tabs">
                 <button class="grade-tab active gtm-grade-tab" data-grade="" data-gtm-grade="" th:text="#{common.all}">전체</button>
+                <button class="grade-tab gtm-grade-tab" data-grade="SD" data-gtm-grade="SD">SD</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="HG" data-gtm-grade="HG">HG</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="RE" data-gtm-grade="RE">RE</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="RG" data-gtm-grade="RG">RG</button>

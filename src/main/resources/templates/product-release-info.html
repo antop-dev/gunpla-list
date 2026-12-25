@@ -1,13 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/head :: common}"></th:block>
     <title>제품 출시 정보 - 건담 목록</title>
     <link rel="stylesheet" th:href="@{/vendor/tom-select/tom-select.min.css}">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
-    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/all.min.css}">
+    <th:block th:replace="~{fragments/head :: styles('admin', ${null})}"></th:block>
 </head>
 <body>
 
@@ -36,6 +33,7 @@
             <div class="toolbar-right">
                 <select id="search-grade" class="form-control search-select">
                     <option value="">등급 전체</option>
+                    <option value="SD">SD</option>
                     <option value="HG">HG</option>
                     <option value="RE">RE</option>
                     <option value="RG">RG</option>

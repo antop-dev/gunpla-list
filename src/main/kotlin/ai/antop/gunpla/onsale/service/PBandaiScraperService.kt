@@ -59,6 +59,8 @@ class PBandaiScraperService(
             val productCode = product.get("productCode")?.asString() ?: return@mapNotNull null
             val rawName = product.get("productName")?.get("en")?.asString()?.trim().orEmpty()
             val (grade, name) = splitGradeAndName(rawName) ?: return@mapNotNull null
+            // SD 로 시작하는 의류/잡화는 건프라가 아니므로 제외
+            if (grade == SD_GRADE && !productCode.startsWith(HOBBY_CODE_PREFIX)) return@mapNotNull null
             val saleStatus = product.get("saleStatus")?.asString()
             val flags = product.get("flags").orEmpty().map { it.asString() }
             val outOfStock = flags.contains("OUT_OF_STOCK")
@@ -100,8 +102,10 @@ class PBandaiScraperService(
     // (앞 두 글자로 줄이면 둘 다 MG 가 되므로 첫 단어 완전 일치를 먼저 확인)
     // "RE/100 ..." → grade="RE" (첫 단어 전체가 GRADE_ALIASES 에 있으면 그 값을 등급으로 사용)
     // 등급 다음에 오는 축척 표기(1/144, 1/100, 1/60)는 제품명에서 제외
+    // SD 계열(SD GUNDAM/SDW/LEGENDBB/BB SENSHI 등)은 앞 표기가 등급 코드가 아니라 제품 라인명이므로 떼지 않고 원래 제품명을 그대로 사용
     private fun splitGradeAndName(rawName: String): Pair<String, String>? {
         if (rawName.isBlank()) return null
+        if (SD_PATTERN.containsMatchIn(rawName)) return SD_GRADE to rawName
         val firstWord = rawName.substringBefore(' ')
         val upperFirstWord = firstWord.uppercase()
         val grade =
@@ -142,6 +146,13 @@ class PBandaiScraperService(
         private const val FETCH_CONCURRENCY = 4
         private const val USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+
+        // SD 계열 제품명 — "SD GUNDAM ...", "SDW HEROES ..." 외에 SD 로 시작하지 않는 BB SENSHI/LEGENDBB/GANSO SD 도 SD 로 본다
+        private const val SD_GRADE = "SD"
+        private val SD_PATTERN = Regex("""^(SD|BB\s|LEGEND\s*BB|GANSO\s+SD)""", RegexOption.IGNORE_CASE)
+
+        // 상품코드 앞 글자 — F 는 프라모델 등 하비 제품, N 은 의류/잡화("SD Gundam ... T-Shirt" 등)
+        private const val HOBBY_CODE_PREFIX = "F"
 
         // 앞 두 글자만 떼면 MG 가 되어버리는 MG 계열 파생 등급 — 첫 단어 완전 일치로 먼저 판정해야 함
         private val EXACT_GRADES = setOf("MGSD", "MGEX")
