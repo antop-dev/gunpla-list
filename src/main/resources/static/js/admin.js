@@ -77,6 +77,10 @@
         const gradeHtml = grade
             ? `<span class="chip" style="background:${hexToRgba(gradeColor,0.15)};border-color:${gradeColor};color:${gradeColor}">${escHtml(gradeLabel(grade))}</span>`
             : '';
+        const scale = params.data.scale;
+        const scaleHtml = scale
+            ? `<span class="chip" style="background:${hexToRgba('#6c7a8d',0.15)};border-color:#6c7a8d;color:#6c7a8d">${escHtml(scale)}</span>`
+            : '';
         const nameKw = appliedCriteria.name || '';
         const variationHtml = params.data.variationId
             ? `<button type="button" class="variation-tree-icon" title="바리에이션 구성도" aria-label="바리에이션 구성도"><i class="fa-solid fa-sitemap"></i></button>`
@@ -84,7 +88,7 @@
         const copyHtml = `<button type="button" class="name-copy-icon" title="제품명 복사" aria-label="제품명 복사"><i class="fa-regular fa-copy"></i></button>`;
         this.eGui.innerHTML = `
             <div class="name-line1">${highlightText(name, nameKw)}${copyHtml}${variationHtml}</div>
-            <div class="name-line2">${gradeHtml}${catHtml}</div>
+            <div class="name-line2">${gradeHtml}${scaleHtml}${catHtml}</div>
         `;
         this.eGui.querySelector('.name-copy-icon').addEventListener('click', e => {
             e.stopPropagation();
