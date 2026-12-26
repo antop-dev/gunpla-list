@@ -107,6 +107,7 @@ class OnSaleMailService(
         private const val DEFAULT_GRADE_COLOR = "#6c7a8d"
         private val GRADE_COLORS =
             mapOf(
+                "EG" to "#0891B2",
                 "SD" to "#DB2777",
                 "HG" to "#2563EB",
                 "RE" to "#EA580C",

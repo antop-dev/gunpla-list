@@ -238,7 +238,7 @@
         }
         const onBoard = boardProductIds();
         const matched = [...productMap.values()]
-            .filter(p => matchesAllTokens([p.modelNumber, p.name, p.grade, p.series].filter(Boolean).join(' '), query))
+            .filter(p => matchesAllTokens([p.modelNumber, p.name, gradeLabel(p.grade), p.series].filter(Boolean).join(' '), query))
             .sort((a, b) => (a.releaseYear || 0) * 100 + (a.releaseMonth || 0) - ((b.releaseYear || 0) * 100 + (b.releaseMonth || 0)));
         if (matched.length === 0) {
             list.innerHTML = '<li class="vr-list-empty">검색 결과가 없습니다.</li>';
@@ -263,7 +263,7 @@
                         <span class="vr-product-thumb">${p.boxArtThumbUrl ? `<img src="${escHtml(p.boxArtThumbUrl)}" alt="">` : 'NO IMAGE'}</span>
                         <span class="vr-product-info">
                             <span class="vr-product-meta">
-                                <span class="chip" style="background:${hexToRgba(color, 0.15)};border-color:${color};color:${color}">${escHtml(p.grade)}</span>
+                                <span class="chip" style="background:${hexToRgba(color, 0.15)};border-color:${color};color:${color}">${escHtml(gradeLabel(p.grade))}</span>
                                 ${escHtml(p.modelNumber || '')}
                                 <span class="vr-product-release">${escHtml(formatReleaseDate(p.releaseYear, p.releaseMonth))}</span>
                             </span>

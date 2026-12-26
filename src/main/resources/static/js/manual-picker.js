@@ -16,7 +16,7 @@ const ManualPicker = (function () {
 
     function badgeHtml(m) {
         const unpublished = m.published ? '' : '<span class="manual-unpublished">미게시</span>';
-        return `<span class="manual-grade">${escHtml(m.grade)}</span>${unpublished}`;
+        return `<span class="manual-grade">${escHtml(gradeLabel(m.grade))}</span>${unpublished}`;
     }
 
     function isSelected(id) {

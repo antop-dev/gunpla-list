@@ -14,6 +14,7 @@ const ProductRequestFields = (function () {
     const FIELDS = [
         { key: 'boxArt',      label: 'field.boxArt',      diff: 'none',  compare: false },
         { key: 'grade',       label: 'field.grade',       diff: 'chars' },
+        { key: 'scale',       label: 'field.scale',       diff: 'chars' },
         { key: 'modelNumber', label: 'field.modelNumber', diff: 'chars' },
         { key: 'name',        label: 'field.name',        diff: 'chars' },
         { key: 'release',     label: 'field.release',     diff: 'chars' },
@@ -31,6 +32,7 @@ const ProductRequestFields = (function () {
         if (!fields) return '';
         switch (key) {
             case 'boxArt':     return fields.boxArtThumbUrl || '';
+            case 'grade':      return gradeLabel(fields.grade);
             case 'release':    return formatReleaseDate(fields.releaseYear, fields.releaseMonth);
             case 'price':      return (fields.currency && fields.price != null) ? formatPrice(fields.currency, fields.price) : '';
             case 'manualUrls': return (fields.manualUrls || []).join('\n');

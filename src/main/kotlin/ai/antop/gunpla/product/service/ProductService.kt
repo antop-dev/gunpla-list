@@ -209,6 +209,7 @@ class ProductService(
         val product =
             Product(
                 grade = request.grade,
+                scale = request.scale?.takeIf { it.isNotBlank() },
                 modelNumber = request.modelNumber?.takeIf { it.isNotBlank() },
                 name = request.name,
                 nameEn = request.nameEn?.trim()?.takeIf { it.isNotEmpty() },
@@ -238,6 +239,7 @@ class ProductService(
         val product = productRepository.findById(id).orElseThrow { NotFoundException("Product not found: $id") }
         UrlUtils.requireHttpUrls(request.sourceUrls, "출처 URL")
         product.grade = request.grade
+        product.scale = request.scale?.takeIf { it.isNotBlank() }
         product.modelNumber = request.modelNumber?.takeIf { it.isNotBlank() }
         product.name = request.name
         product.nameEn = request.nameEn?.trim()?.takeIf { it.isNotEmpty() }
@@ -560,6 +562,7 @@ class ProductService(
     ) = ProductResponseDto(
         id = id!!,
         grade = grade,
+        scale = scale,
         boxArtUrl = boxArts.firstOrNull()?.let { boxArtServingUrl("original", it.boxArtPath) },
         boxArtThumbUrl = boxArts.firstOrNull()?.boxArtThumbPath?.let { boxArtServingUrl("thumbnail", it) },
         boxArtMediumUrl = boxArts.firstOrNull()?.mediumServingUrl(),

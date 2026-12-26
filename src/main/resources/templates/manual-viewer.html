@@ -4,10 +4,10 @@
   <th:block th:replace="~{fragments/head :: common(viewport='width=1280')}"></th:block>
   <meta name="context-path" th:content="@{/}">
   <title th:text="${manual != null} ? (${manual.productName} + ' | ' + #{manualViewer.site.title}) : #{manualViewer.site.title}">Gundam Manual</title>
-  <meta name="description" th:content="${manual != null} ? (${manual.grade + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
+  <meta name="description" th:content="${manual != null} ? (${gradeLabel + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
   <meta property="og:type" content="website">
   <meta property="og:title" th:content="${manual != null} ? (${manual.productName} + ' | ' + #{manualViewer.site.title}) : #{manualViewer.site.title}">
-  <meta property="og:description" th:content="${manual != null} ? (${manual.grade + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
+  <meta property="og:description" th:content="${manual != null} ? (${gradeLabel + ' ' + manual.modelNumber + ' ' + manual.productName} + ' ' + #{manualViewer.site.desc.suffix}) : #{manualViewer.site.desc.list}">
   <meta property="og:url" th:content="${manual != null} ? ${baseUrl + '/manuals/' + manual.id} : ${baseUrl + '/manuals'}">
   <link rel="canonical" th:href="${manual != null} ? ${baseUrl + '/manuals/' + manual.id} : ${baseUrl + '/manuals'}">
   <script id="json-ld" type="application/ld+json" th:utext="${jsonLd}"></script>
@@ -204,6 +204,7 @@
   window.i18n = {
     siteTitle:        /*[[#{manualViewer.site.title}]]*/ 'Gundam Manual',
     siteDescSuffix:   /*[[#{manualViewer.site.desc.suffix}]]*/ 'Gunpla Decal Manual',
+    gradeOther:       /*[[#{grade.other}]]*/ 'No Grade',
     manualLoading:    /*[[#{manualViewer.manual.loading}]]*/ 'Loading…',
     manualSelect:     /*[[#{manualViewer.manual.select}]]*/ 'Select a manual',
     manualEmpty:      /*[[#{manualViewer.manual.empty}]]*/ 'No manuals registered',

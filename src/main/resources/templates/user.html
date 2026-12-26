@@ -65,6 +65,7 @@
             <div class="toolbar-right">
                 <select id="search-grade" class="form-control search-select user-search-pc" th:aria-label="#{filter.grade.aria}">
                     <option value="" th:text="#{filter.grade.all}">등급 전체</option>
+                    <option value="EG">EG</option>
                     <option value="SD">SD</option>
                     <option value="HG">HG</option>
                     <option value="RE">RE</option>
@@ -73,7 +74,7 @@
                     <option value="MGSD">MGSD</option>
                     <option value="MGEX">MGEX</option>
                     <option value="PG">PG</option>
-                    <option value="OTHER" th:text="#{grade.other}">기타</option>
+                    <option value="OTHER" th:text="#{grade.other}">무등급</option>
                 </select>
                 <select id="search-category" class="form-control search-select user-search-pc" th:aria-label="#{filter.category.aria}">
                     <option value="" th:text="#{filter.category.all}">구분 전체</option>
@@ -103,6 +104,7 @@
             </div>
             <div class="grade-tabs" id="grade-tabs">
                 <button class="grade-tab active gtm-grade-tab" data-grade="" data-gtm-grade="" th:text="#{common.all}">전체</button>
+                <button class="grade-tab gtm-grade-tab" data-grade="EG" data-gtm-grade="EG">EG</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="SD" data-gtm-grade="SD">SD</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="HG" data-gtm-grade="HG">HG</button>
                 <button class="grade-tab gtm-grade-tab" data-grade="RE" data-gtm-grade="RE">RE</button>

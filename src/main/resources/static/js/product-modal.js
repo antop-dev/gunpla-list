@@ -190,6 +190,7 @@ const ProductModal = (function () {
     // 입력칸과 기존 값을 이어 주는 표 — 항목별로 '기존' 값을 어느 form-group 아래에 붙일지 결정한다
     const REVIEW_HINT_FIELDS = [
         { key: 'grade', anchor: 'field-grade' },
+        { key: 'scale', anchor: 'field-scale' },
         { key: 'modelNumber', anchor: 'field-model' },
         { key: 'name', anchor: 'field-name' },
         { key: 'release', anchor: 'field-release' },
@@ -287,7 +288,7 @@ const ProductModal = (function () {
         list.innerHTML = selectedManuals.map(m => `
             <div class="manual-link-row" data-id="${escHtml(m.id)}">
                 <span class="url-drag-handle manual-link-handle" title="끌어서 순서 변경"><i class="fa-solid fa-grip-vertical"></i></span>
-                <span class="manual-grade">${escHtml(m.grade)}</span>
+                <span class="manual-grade">${escHtml(gradeLabel(m.grade))}</span>
                 ${m.published ? '' : '<span class="manual-unpublished">미게시</span>'}
                 <a class="manual-link-name" href="${escHtml(_url('/admin/manuals/' + encodeURIComponent(m.id)))}" target="_blank" rel="noopener"
                    title="메뉴얼 관리에서 열기">${escHtml([m.modelNumber, m.productName].filter(Boolean).join(' '))}</a>
@@ -433,6 +434,7 @@ const ProductModal = (function () {
 
     function fillProductForm(p) {
         document.getElementById('field-grade').value = p.grade || '';
+        document.getElementById('field-scale').value = p.scale || '';
         document.getElementById('field-model').value = p.modelNumber || '';
         document.getElementById('field-name').value = p.name || '';
         document.getElementById('field-name-en').value = p.nameEn || '';
@@ -645,6 +647,7 @@ const ProductModal = (function () {
 
         const body = {
             grade: document.getElementById('field-grade').value,
+            scale: document.getElementById('field-scale').value || null,
             modelNumber: document.getElementById('field-model').value.trim() || null,
             name,
             releaseYear,
@@ -785,6 +788,7 @@ const ProductModal = (function () {
     function toBody(product) {
         return {
             grade: product.grade,
+            scale: product.scale,
             modelNumber: product.modelNumber,
             name: product.name,
             releaseYear: product.releaseYear,
@@ -802,6 +806,7 @@ const ProductModal = (function () {
     function comparable(body) {
         return JSON.stringify({
             grade: body.grade || null,
+            scale: body.scale || null,
             modelNumber: body.modelNumber || null,
             name: body.name || null,
             releaseYear: body.releaseYear ?? null,

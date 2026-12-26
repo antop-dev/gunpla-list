@@ -15,6 +15,9 @@ class Product(
     var id: Long? = null,
     @Column(nullable = false)
     var grade: String,
+    // 스케일 — 1/144, 1/100, 1/60 (스케일이 없거나 알 수 없으면 null)
+    @Column
+    var scale: String? = null,
     @Column(name = "model_number")
     var modelNumber: String? = null,
     // 한국어 제품명 — 영어/일본어 제품명이 없을 때 대신 보여주는 기본 제품명

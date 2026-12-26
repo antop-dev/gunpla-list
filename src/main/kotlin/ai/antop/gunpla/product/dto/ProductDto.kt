@@ -9,6 +9,7 @@ import java.time.LocalDateTime
 data class ProductResponseDto(
     val id: Long,
     val grade: String,
+    val scale: String? = null,
     val boxArtUrl: String?,
     val boxArtThumbUrl: String?,
     // 중간 크기(가로 400 px) — 아직 만들지 않았으면 원본 URL
@@ -41,6 +42,7 @@ data class ProductResponseDto(
 // Create / Update 요청 DTO 를 분리 유지 — 향후 필드 차이가 생길 경우를 대비
 data class ProductCreateRequestDto(
     val grade: String,
+    val scale: String? = null,
     val modelNumber: String?,
     val name: String,
     // 영어/일본어 제품명 — 입력하지 않으면 null
@@ -61,6 +63,7 @@ data class ProductCreateRequestDto(
 
 data class ProductUpdateRequestDto(
     val grade: String,
+    val scale: String? = null,
     val modelNumber: String?,
     val name: String,
     // 영어/일본어 제품명 — 입력하지 않으면 null

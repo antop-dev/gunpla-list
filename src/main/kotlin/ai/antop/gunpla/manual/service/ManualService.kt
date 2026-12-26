@@ -270,7 +270,7 @@ class ManualService(
     fun getPdfFileName(manualId: String): String {
         val manual = getManualEntity(manualId)
         val name =
-            "[${manual.grade}] ${manual.modelNumber} ${manual.productName}"
+            "[${manual.grade.label}] ${manual.modelNumber} ${manual.productName}"
                 .replace(Regex("\\s+"), " ")
                 .trim()
                 .replace(Regex("""[\\/:*?"<>|]"""), "_")

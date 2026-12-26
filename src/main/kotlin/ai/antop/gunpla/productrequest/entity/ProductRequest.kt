@@ -28,6 +28,8 @@ class ProductRequest(
     var productId: Long? = null,
     @Column(nullable = false)
     var grade: String,
+    @Column
+    var scale: String? = null,
     @Column(name = "model_number")
     var modelNumber: String? = null,
     @Column(nullable = false)

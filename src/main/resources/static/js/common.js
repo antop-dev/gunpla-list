@@ -16,7 +16,13 @@ function productNamesText(p) {
     return [p?.name, p?.nameEn, p?.nameJa].filter(Boolean).join(' ');
 }
 
+// 화면에 보여줄 등급명 — 무등급(OTHER)만 화면 언어에 맞는 문구로 바꾸고, 나머지는 등급값을 그대로 쓴다
+function gradeLabel(grade) {
+    return grade === 'OTHER' ? t('grade.other') : (grade || '');
+}
+
 const GRADE_COLORS = {
+    EG:   '#0891B2',
     SD:   '#DB2777',
     HG:   '#2563EB',
     RE:   '#EA580C',

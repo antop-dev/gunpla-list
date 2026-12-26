@@ -27,7 +27,7 @@ class ManualFeedService(
                 description = FEED_DESCRIPTION
                 entries =
                     manualAssemblyService.getManuals(onlyPublished = true).map { manual ->
-                        val text = "[${manual.grade}] ${manual.modelNumber} ${manual.productName}"
+                        val text = "[${manual.grade.label}] ${manual.modelNumber} ${manual.productName}"
                         SyndEntryImpl().apply {
                             title = text
                             link = "$baseUrl/manuals/${manual.id}"

@@ -168,7 +168,7 @@ const gridColumnDefs = [
   {
     headerName: '등급', field: 'grade', width: 80,
     headerClass: 'header-center', cellClass: 'cell-center',
-    cellRenderer: p => `<span class="grade-badge grade-${esc(p.value)}">${esc(p.value)}</span>`,
+    cellRenderer: p => `<span class="grade-badge grade-${esc(p.value)}">${esc(gradeLabel(p.value))}</span>`,
   },
   {
     headerName: '편집', width: 80, sortable: false,
@@ -1705,7 +1705,7 @@ async function autoUnpublish() {
 
 async function deleteManual(id) {
   const m = manualList.find(x => x.id === id);
-  const label = m ? `[${m.grade}] ${m.modelNumber} ${m.productName}`.trim() : `ID ${id}`;
+  const label = m ? `[${gradeLabel(m.grade)}] ${m.modelNumber} ${m.productName}`.trim() : `ID ${id}`;
   if (!confirm(`"${label}" 메뉴얼을 삭제하시겠습니까?`)) return;
   await fetch(`/api/admin/manuals/${id}`, { method: 'DELETE' });
   closeTab(id);

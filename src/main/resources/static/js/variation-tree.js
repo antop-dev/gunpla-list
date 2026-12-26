@@ -207,7 +207,7 @@ const VariationTree = (function () {
                 </div>
                 <div class="vt-card-body">
                     <div class="vt-card-head">
-                        <span class="chip vt-grade" data-grade="${escHtml(product.grade || '')}">${escHtml(product.grade || '')}</span>
+                        <span class="chip vt-grade" data-grade="${escHtml(product.grade || '')}">${escHtml(gradeLabel(product.grade))}</span>
                         ${product.modelNumber ? `<span class="vt-model">${escHtml(product.modelNumber)}</span>` : ''}
                     </div>
                     <div class="vt-name">${escHtml(productDisplayName(product))}</div>

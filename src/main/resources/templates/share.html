@@ -65,7 +65,7 @@
                     </div>
                     <div class="share-card-body">
                         <div class="share-card-head">
-                            <span class="chip share-grade" th:data-grade="${p.grade}" th:text="${p.grade}">HG</span>
+                            <span class="chip share-grade" th:data-grade="${p.grade}" th:text="${p.grade == 'OTHER'} ? #{grade.other} : ${p.grade}">HG</span>
                             <span class="share-model" th:if="${p.modelNumber != null}" th:text="${p.modelNumber}"></span>
                         </div>
                         <div class="share-name" th:text="${p.displayName}">제품명</div>

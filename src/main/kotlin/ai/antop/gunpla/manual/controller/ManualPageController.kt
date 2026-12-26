@@ -1,6 +1,7 @@
 package ai.antop.gunpla.manual.controller
 
 import ai.antop.gunpla.common.config.AppProperties
+import ai.antop.gunpla.manual.entity.ManualGrade
 import ai.antop.gunpla.manual.service.ManualAssemblyService
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
@@ -58,7 +59,9 @@ class ManualPageController(
     ): String {
         runCatching { manualAssemblyService.getManual(manualId, onlyPublished = true) }
             .onSuccess { manual ->
+                val gradeLabel = if (manual.grade == ManualGrade.OTHER) message("grade.other") else manual.grade.name
                 model.addAttribute("manual", manual)
+                model.addAttribute("gradeLabel", gradeLabel)
                 model.addAttribute(
                     "jsonLd",
                     objectMapper.writeValueAsString(
@@ -67,7 +70,7 @@ class ManualPageController(
                             "@type" to "Article",
                             "name" to "${manual.productName} | ${message("manualViewer.site.title")}",
                             "description" to
-                                "${manual.grade.name} ${manual.modelNumber} ${manual.productName} ${message(
+                                "$gradeLabel ${manual.modelNumber} ${manual.productName} ${message(
                                     "manualViewer.site.desc.suffix",
                                 )}",
                             "url" to "$baseUrl/manuals/${manual.id}",

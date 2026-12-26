@@ -18,7 +18,7 @@ private val log = KotlinLogging.logger {}
 
 // 반다이남코코리아몰(bnkrmall.co.kr)에서 건프라 목록을 수집 — 프리미엄반다이 건프라 목록 페이지를 스크래핑해
 // 등급/제품명/상태/판매가격/링크를 추출한 순서 그대로 반환(중복 제거/DB 비교는 하지 않음)
-// 프리미엄반다이는 여러 등급이 섞여 있어 제품명 앞의 HG/RG/MG/MGSD/MGEX/PG/RE/100 표기를 등급으로 파싱한다
+// 프리미엄반다이는 여러 등급이 섞여 있어 제품명 앞의 EG/HG/RG/MG/MGSD/MGEX/PG/RE/100 표기를 등급으로 파싱한다
 // (그 외 표기는 건프라가 아닌 것으로 보고 건너뜀)
 @Service
 @Order(1)
@@ -31,7 +31,7 @@ class BnkrmallScraperService : OnSaleScraperService {
         return rows
     }
 
-    // 프리미엄반다이 — 등급이 여러 개 섞여 있어 제품명 앞의 HG/RG/MG/MGSD/MGEX/PG/RE/100 표기를 등급으로 분리
+    // 프리미엄반다이 — 등급이 여러 개 섞여 있어 제품명 앞의 EG/HG/RG/MG/MGSD/MGEX/PG/RE/100 표기를 등급으로 분리
     private fun scrapePremium(): List<OnSaleProductDto> {
         val doc = fetchDoc(PREMIUM_URL)
         return doc.select("div.list a").mapNotNull { a ->
@@ -107,7 +107,7 @@ class BnkrmallScraperService : OnSaleScraperService {
 
         // 제품명 앞 표기 → 앱 등급값 (프리미엄반다이 목록에서 사용)
         private val GRADE_ALIASES = mapOf("RE/100" to "RE")
-        private val GRADES = setOf("HG", "RG", "MG", "MGSD", "MGEX", "PG") + GRADE_ALIASES.values
+        private val GRADES = setOf("EG", "HG", "RG", "MG", "MGSD", "MGEX", "PG") + GRADE_ALIASES.values
 
         private val PRICE_DIGITS_PATTERN = Regex("""[\d,]+""")
         private val BACKGROUND_IMAGE_PATTERN = Regex("""url\(['"]?([^'")]+)['"]?\)""")

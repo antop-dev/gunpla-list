@@ -7,10 +7,15 @@ let markersVisible     = true;  // 마커 보이기/숨기기 상태
 let highlightedDecalId = null;  // 현재 하이라이트된 데칼 ID (줌 후 재적용용)
 minZoomMult = 0.5;              // 사용자 페이지: fitScale의 50%까지 축소 허용
 
+// 화면에 보여줄 등급명 (이 페이지는 common.js 를 쓰지 않으므로 따로 둔다)
+function gradeLabel(grade) {
+  return grade === 'OTHER' ? window.i18n.gradeOther : grade;
+}
+
 // 메뉴얼이 선택될 때 브라우저 title과 OG 메타 태그를 갱신한다 (SEO 무관, 브라우저/SNS 공유 용도).
 function updatePageMeta({ grade, modelNumber, productName, id }) {
   const title = `${productName} | ${window.i18n.siteTitle}`;
-  const desc  = `${grade} ${modelNumber} ${productName} ${window.i18n.siteDescSuffix}`;
+  const desc  = `${gradeLabel(grade)} ${modelNumber} ${productName} ${window.i18n.siteDescSuffix}`;
   const url   = `${location.origin}${window.contextPath}/manuals/${id}`;
   document.title = title;
   document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
@@ -85,7 +90,7 @@ async function loadManuals(q = '') {
            data-id="${m.id}"
            data-gtm-id="${m.id}" data-gtm-grade="${esc(m.grade)}" data-gtm-model="${esc(m.modelNumber)}" data-gtm-name="${esc(m.productName)}">
         <div class="flex items-center gap-1 mb-0.5">
-          <span class="grade-badge grade-${esc(m.grade)}">${esc(m.grade)}</span>
+          <span class="grade-badge grade-${esc(m.grade)}">${esc(gradeLabel(m.grade))}</span>
           <span class="text-xs font-medium text-gray-200 leading-snug truncate flex-1">${esc(m.modelNumber)}</span>
           ${m.link ? `<a class="gtm-manual-ext-link manual-link-btn opacity-0 group-hover:opacity-100 flex-shrink-0 text-gray-500 hover:text-white w-5 h-5 flex items-center justify-center"
                   href="${esc(m.link)}" target="_blank" rel="noopener noreferrer" title="${window.i18n.manualLinkOpen}"
@@ -94,7 +99,7 @@ async function loadManuals(q = '') {
           </a>` : ''}
           <button class="gtm-pdf-download pdf-dl-btn opacity-0 group-hover:opacity-100 flex-shrink-0 text-gray-500 hover:text-white w-5 h-5 flex items-center justify-center"
                   data-id="${m.id}"
-                  data-filename="${esc(m.grade)}_${esc(m.modelNumber)}_${esc(m.productName)}.pdf"
+                  data-filename="${esc(gradeLabel(m.grade))}_${esc(m.modelNumber)}_${esc(m.productName)}.pdf"
                   data-v="${m.resourceVersion}"
                   data-gtm-id="${m.id}" data-gtm-grade="${esc(m.grade)}" data-gtm-model="${esc(m.modelNumber)}"
                   title="${window.i18n.manualPdfDownload}">

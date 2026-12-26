@@ -33,7 +33,7 @@
     function gradeChipHtml(grade) {
         if (!grade) return '';
         const color = GRADE_COLORS[grade] || '#6c7a8d';
-        return `<span class="chip" style="background:${hexToRgba(color, 0.15)};border-color:${color};color:${color}">${escHtml(grade)}</span>`;
+        return `<span class="chip" style="background:${hexToRgba(color, 0.15)};border-color:${color};color:${color}">${escHtml(gradeLabel(grade))}</span>`;
     }
 
     function boxArtHtml(product) {
@@ -81,7 +81,7 @@
         renderChart('chart-grade', {
             type: 'bar',
             data: {
-                labels: gradeDistribution.map(g => g.grade),
+                labels: gradeDistribution.map(g => gradeLabel(g.grade)),
                 datasets: [{ ...barDataset(gradeDistribution.map(g => g.count)), maxBarThickness: 56 }],
             },
             options: {

@@ -293,6 +293,7 @@ body { height: 100vh; overflow: hidden; min-width: 1000px; }
   font-size: 9px; font-weight: 700; padding: 1px 4px;
   border-radius: 3px; flex-shrink: 0; letter-spacing: 0.02em;
 }
+.grade-EG  { background: #ecfccb; color: #4d7c0f; }
 .grade-SD  { background: #ffedd5; color: #c2410c; }
 .grade-HG  { background: #e5e7eb; color: #374151; }
 .grade-RE  { background: #fee2e2; color: #b91c1c; }
@@ -301,7 +302,7 @@ body { height: 100vh; overflow: hidden; min-width: 1000px; }
 .grade-MGEX { background: #cffafe; color: #0e7490; }
 .grade-MGSD { background: #fce7f3; color: #be185d; }
 .grade-PG  { background: #f3e8ff; color: #7e22ce; }
-.grade-ETC { background: #fef3c7; color: #92400e; }
+.grade-OTHER { background: #fef3c7; color: #92400e; }
 
 /* ── 관리자 페이지: gunpla-list 공통 스타일과 함께 쓰기 ── */
 /* 공통 헤더(52px, admin.css) 아래부터 목록/편집 화면을 그린다 */

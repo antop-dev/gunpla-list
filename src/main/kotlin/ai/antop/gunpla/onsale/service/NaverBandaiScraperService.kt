@@ -25,7 +25,7 @@ private val log = KotlinLogging.logger {}
 // 완전히 사라져 화면에 보이는 구조를 그대로 사용한다: 제품명은 <strong> 텍스트, 가격은 "26,400원"처럼
 // 숫자 span 바로 뒤에 "원"만 담긴 단독 span 이 붙는 구조를 이용해 추출한다(배송비도 "...원" 형태지만 span 이 아닌
 // 일반 텍스트 노드라 이 방식에는 걸리지 않는다). CSS 클래스명은 빌드마다 해시가 바뀌므로 절대 의존하지 않는다.
-// 제품명 첫 단어의 앞 두 글자가 등급(HG/RG/MG/PG)인 것만 건프라로 인정(HGUC 등도 앞 두 글자 기준으로 포함)
+// 제품명 첫 단어의 앞 두 글자가 등급(EG/HG/RG/MG/PG)인 것만 건프라로 인정(HGUC 등도 앞 두 글자 기준으로 포함)
 // 단 MGSD/MGEX 는 MG 와 별개 등급이라 첫 단어가 정확히 MGSD/MGEX 일 때 그대로 등급으로 사용
 @Service
 @Order(2)
@@ -151,7 +151,7 @@ class NaverBandaiScraperService : OnSaleScraperService {
         private val EXACT_GRADES = setOf("MGSD", "MGEX")
         // 제품명 첫 단어가 축척까지 붙은 형태로 나오는 등급 — 첫 단어 전체를 앱 등급값으로 바꿔서 사용(앞 두 글자 판정보다 우선)
         private val GRADE_ALIASES = mapOf("RE/100" to "RE")
-        private val GRADES = setOf("HG", "RG", "MG", "PG") + EXACT_GRADES + GRADE_ALIASES.values
+        private val GRADES = setOf("EG", "HG", "RG", "MG", "PG") + EXACT_GRADES + GRADE_ALIASES.values
         private val TOTAL_COUNT_PATTERN = Regex("""총\s*<strong>([\d,]+)</strong>""")
 
         private val HTTP_CLIENT: HttpClient =

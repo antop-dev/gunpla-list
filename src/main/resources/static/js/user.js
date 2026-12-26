@@ -103,7 +103,10 @@
             : '';
         const gradeColor = GRADE_COLORS[grade] || '#6c7a8d';
         const gradeHtml = grade
-            ? `<span class="chip" style="background:${hexToRgba(gradeColor,0.15)};border-color:${gradeColor};color:${gradeColor}">${escHtml(grade)}</span>`
+            ? `<span class="chip" style="background:${hexToRgba(gradeColor,0.15)};border-color:${gradeColor};color:${gradeColor}">${escHtml(gradeLabel(grade))}</span>`
+            : '';
+        const scaleHtml = p?.scale
+            ? `<span class="chip" style="background:${hexToRgba('#6c7a8d',0.15)};border-color:#6c7a8d;color:#6c7a8d">${escHtml(p.scale)}</span>`
             : '';
         const nameKw = isMobileView()
             ? (document.getElementById('search-keyword-mobile')?.value.trim() || '')
@@ -114,7 +117,7 @@
             : '';
         this.eGui.innerHTML = `
             <div class="name-line1"><span class="name-text">${highlightText(name, nameKw)}</span><i class="fa-solid fa-up-right-from-square name-popup-icon"></i>${variationHtml}</div>
-            <div class="name-line2">${gradeHtml}${catHtml}</div>
+            <div class="name-line2">${gradeHtml}${scaleHtml}${catHtml}</div>
         `;
         return true;
     };
@@ -431,7 +434,7 @@
                 valueGetter: p => productDisplayName(getProd(p.data)),
                 getQuickFilterText: params => {
                     const p = getProd(params.data);
-                    return [productNamesText(p), p?.grade, p?.category?.name, p?.modelNumber].filter(Boolean).join(' ');
+                    return [productNamesText(p), gradeLabel(p?.grade), p?.category?.name, p?.modelNumber].filter(Boolean).join(' ');
                 },
                 cellStyle: { ...left, cursor: 'pointer' },
             },
@@ -668,7 +671,7 @@
         if (enabled) {
             // 일반 모드의 등급 선택값을 탭에 반영
             const gradeValue = gradeSelect?.value ?? '';
-            const validGrades = ['SD', 'HG', 'RE', 'RG', 'MG', 'MGSD', 'MGEX', 'PG'];
+            const validGrades = ['EG', 'SD', 'HG', 'RE', 'RG', 'MG', 'MGSD', 'MGEX', 'PG'];
             activeTabGrade = validGrades.includes(gradeValue) ? gradeValue : '';
             document.querySelectorAll('.grade-tab').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.grade === activeTabGrade);
@@ -968,7 +971,8 @@
 
         const rows = [
             [t('field.category'),    p?.category?.name || '-'],
-            [t('field.grade'),       p?.grade || '-'],
+            [t('field.grade'),       gradeLabel(p?.grade) || '-'],
+            [t('field.scale'),       p?.scale || '-'],
             [t('field.modelNumber'), p?.modelNumber || '-'],
             [t('field.name'),        productDisplayName(p) || '-'],
             [t('field.release'), formatReleaseDate(p?.releaseYear, p?.releaseMonth) || '-'],

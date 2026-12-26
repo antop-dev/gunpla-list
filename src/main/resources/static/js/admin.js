@@ -50,7 +50,7 @@
 
     // "{등급} {출시년} {제품명(한글)}" 형식으로 클립보드에 복사 (출시년이 없으면 빼고 이어 붙인다)
     async function copyProductName(product) {
-        const text = [product.grade, product.releaseYear, product.name].filter(Boolean).join(' ');
+        const text = [gradeLabel(product.grade), product.releaseYear, product.name].filter(Boolean).join(' ');
         try {
             await navigator.clipboard.writeText(text);
             Toast.success(`복사했습니다: ${text}`);
@@ -75,7 +75,7 @@
             : '';
         const gradeColor = GRADE_COLORS[grade] || '#6c7a8d';
         const gradeHtml = grade
-            ? `<span class="chip" style="background:${hexToRgba(gradeColor,0.15)};border-color:${gradeColor};color:${gradeColor}">${escHtml(grade)}</span>`
+            ? `<span class="chip" style="background:${hexToRgba(gradeColor,0.15)};border-color:${gradeColor};color:${gradeColor}">${escHtml(gradeLabel(grade))}</span>`
             : '';
         const nameKw = appliedCriteria.name || '';
         const variationHtml = params.data.variationId

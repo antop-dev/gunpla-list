@@ -8,6 +8,7 @@ import java.time.LocalDateTime
 // 요청 내용과 기존 제품 값을 같은 모양으로 내려보내 화면에서 FROM -> TO 비교를 그대로 그릴 수 있게 한다
 data class ProductRequestFieldsDto(
     val grade: String?,
+    val scale: String?,
     val modelNumber: String?,
     val name: String?,
     val releaseYear: Int?,
@@ -43,6 +44,7 @@ data class ProductRequestCreateRequestDto(
     val type: ProductRequestType,
     val productId: Long? = null,
     val grade: String,
+    val scale: String? = null,
     val modelNumber: String? = null,
     val name: String,
     val releaseYear: Int? = null,
@@ -59,6 +61,7 @@ data class ProductRequestCreateRequestDto(
 // applyBoxArt 는 사용자가 첨부한 박스아트를 제품에 적용할지 여부
 data class ProductRequestApproveRequestDto(
     val grade: String,
+    val scale: String? = null,
     val modelNumber: String? = null,
     val name: String,
     val releaseYear: Int? = null,

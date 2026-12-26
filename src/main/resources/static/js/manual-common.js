@@ -338,6 +338,6 @@ function esc(s) {
 // 상단 타이틀에 등급 뱃지와 제품명 표시
 function updatePdfTitle(manual) {
   document.getElementById('pdf-title').innerHTML = manual
-    ? `<span class="grade-badge grade-${esc(manual.grade)}">${esc(manual.grade)}</span>${esc(manual.productName)}`
+    ? `<span class="grade-badge grade-${esc(manual.grade)}">${esc(gradeLabel(manual.grade))}</span>${esc(manual.productName)}`
     : '';
 }

@@ -42,6 +42,7 @@
                     <div class="form-group">
                         <label class="form-label required" th:text="#{field.grade}">등급</label>
                         <select id="field-grade" class="form-control" required>
+                            <option value="EG">EG</option>
                             <option value="SD">SD</option>
                             <option value="HG" selected>HG</option>
                             <option value="RE">RE</option>
@@ -50,11 +51,21 @@
                             <option value="MGSD">MGSD</option>
                             <option value="MGEX">MGEX</option>
                             <option value="PG">PG</option>
-                            <option value="OTHER" th:text="#{grade.other}">기타</option>
+                            <option value="OTHER" th:text="#{grade.other}">무등급</option>
+                        </select>
+                    </div>
+                    <!-- Scale -->
+                    <div class="form-group">
+                        <label class="form-label" for="field-scale" th:text="#{field.scale}">스케일</label>
+                        <select id="field-scale" class="form-control">
+                            <option value="">-</option>
+                            <option value="1/144">1/144</option>
+                            <option value="1/100">1/100</option>
+                            <option value="1/60">1/60</option>
                         </select>
                     </div>
                     <!-- Model Number -->
-                    <div class="form-group">
+                    <div class="form-group full">
                         <label class="form-label" th:text="#{field.modelNumber}">형식번호</label>
                         <input type="text" id="field-model" class="form-control">
                     </div>

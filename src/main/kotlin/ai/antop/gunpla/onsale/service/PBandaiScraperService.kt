@@ -20,7 +20,7 @@ private val log = KotlinLogging.logger {}
 
 // PREMIUM BANDAI USA(p-bandai.com) "GUNDAM" 시리즈(_f_series=03-001)에서 건프라 목록을 수집 — 페이지네이션 전체를 병렬로 순회
 // /api/search 는 서버 렌더링되지 않는 SPA 뒷단 JSON API 로, X-Requested-With 등 프론트엔드가 보내는 헤더가 없으면 500 을 반환함
-// 제품명 첫 단어의 앞 두 글자가 등급(HG/RG/MG/PG)인 것만 건프라로 인정하되 MGSD/MGEX 는 별개 등급으로 인정하며,
+// 제품명 첫 단어의 앞 두 글자가 등급(EG/HG/RG/MG/PG)인 것만 건프라로 인정하되 MGSD/MGEX 는 별개 등급으로 인정하며,
 // flags 에 OUT_OF_STOCK 이 있거나 saleStatus 가 On 이 아니면 품절로 간주
 @Service
 @Order(3)
@@ -158,7 +158,7 @@ class PBandaiScraperService(
         private val EXACT_GRADES = setOf("MGSD", "MGEX")
         // 제품명 첫 단어가 축척까지 붙은 형태로 나오는 등급 — 첫 단어 전체를 앱 등급값으로 바꿔서 사용(앞 두 글자 판정보다 우선)
         private val GRADE_ALIASES = mapOf("RE/100" to "RE")
-        private val GRADES = setOf("HG", "RG", "MG", "PG") + EXACT_GRADES + GRADE_ALIASES.values
+        private val GRADES = setOf("EG", "HG", "RG", "MG", "PG") + EXACT_GRADES + GRADE_ALIASES.values
         private val SCALES = setOf("1/144", "1/100", "1/60")
 
         private val HTTP_CLIENT: HttpClient =
