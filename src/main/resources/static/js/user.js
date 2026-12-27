@@ -671,7 +671,7 @@
         if (enabled) {
             // 일반 모드의 등급 선택값을 탭에 반영
             const gradeValue = gradeSelect?.value ?? '';
-            const validGrades = ['EG', 'SD', 'HG', 'RE', 'RG', 'MG', 'MGSD', 'MGEX', 'PG'];
+            const validGrades = ['EG', 'SD', 'HG', 'RE', 'RG', 'MG', 'MGSD', 'MGEX', 'PG', 'FM'];
             activeTabGrade = validGrades.includes(gradeValue) ? gradeValue : '';
             document.querySelectorAll('.grade-tab').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.grade === activeTabGrade);

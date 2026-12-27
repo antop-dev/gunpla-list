@@ -56,7 +56,7 @@ class ShareService(
         )
     }
 
-    // 정렬: 발매년월 최신순(발매일 없는 제품은 뒤) → 등급 순(HG → PG, 그 외는 뒤) → 형식번호
+    // 정렬: 발매년월 최신순(발매일 없는 제품은 뒤) → 등급 순(EG → FM, 그 외는 뒤) → 형식번호
     private fun findOwnedProducts(user: UserAccount): List<ProductResponseDto> {
         val ownedIds =
             userProductRepository
@@ -99,6 +99,6 @@ class ShareService(
     companion object {
         private const val SHARE_ID_BYTES = 16
         private val random = SecureRandom()
-        private val GRADE_ORDER = listOf("EG", "SD", "HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG")
+        private val GRADE_ORDER = listOf("EG", "SD", "HG", "RE", "RG", "MG", "MGSD", "MGEX", "PG", "FM")
     }
 }

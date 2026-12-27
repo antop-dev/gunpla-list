@@ -59,7 +59,12 @@ class ManualPageController(
     ): String {
         runCatching { manualAssemblyService.getManual(manualId, onlyPublished = true) }
             .onSuccess { manual ->
-                val gradeLabel = if (manual.grade == ManualGrade.OTHER) message("grade.other") else manual.grade.name
+                val gradeLabel =
+                    when (manual.grade) {
+                        ManualGrade.FM -> message("grade.fm")
+                        ManualGrade.OTHER -> message("grade.other")
+                        else -> manual.grade.name
+                    }
                 model.addAttribute("manual", manual)
                 model.addAttribute("gradeLabel", gradeLabel)
                 model.addAttribute(

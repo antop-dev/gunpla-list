@@ -9,6 +9,7 @@ minZoomMult = 0.5;              // 사용자 페이지: fitScale의 50%까지 �
 
 // 화면에 보여줄 등급명 (이 페이지는 common.js 를 쓰지 않으므로 따로 둔다)
 function gradeLabel(grade) {
+  if (grade === 'FM') return window.i18n.gradeFm;
   return grade === 'OTHER' ? window.i18n.gradeOther : grade;
 }
 

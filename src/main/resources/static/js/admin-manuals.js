@@ -166,7 +166,7 @@ async function copyManualLink(id, btn) {
 
 const gridColumnDefs = [
   {
-    headerName: '등급', field: 'grade', width: 80,
+    headerName: '등급', field: 'grade', width: 100,
     headerClass: 'header-center', cellClass: 'cell-center',
     cellRenderer: p => `<span class="grade-badge grade-${esc(p.value)}">${esc(gradeLabel(p.value))}</span>`,
   },

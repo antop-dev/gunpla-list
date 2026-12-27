@@ -159,6 +159,7 @@
 .vt-grade[data-grade="MGSD"] { --grade-color: #7C3AED; }
 .vt-grade[data-grade="MGEX"] { --grade-color: #D4AF37; }
 .vt-grade[data-grade="PG"]   { --grade-color: #991B1B; }
+.vt-grade[data-grade="FM"]   { --grade-color: #65A30D; }
 
 /* 사용자가 보고 있던 제품 */
 .drawflow .drawflow-node.vt-node:has(.vt-card-current) {

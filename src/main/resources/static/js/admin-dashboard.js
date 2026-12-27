@@ -380,7 +380,7 @@
                     cellRenderer: p => boxArtHtml(p.data.product), cellStyle: { padding: 0, ...centerStyle },
                 },
                 {
-                    colId: 'grade', headerName: '등급', width: 90, cellStyle: centerStyle,
+                    colId: 'grade', headerName: '등급', width: 110, cellStyle: centerStyle,
                     valueGetter: p => p.data?.product.grade, cellRenderer: p => gradeChipHtml(p.value),
                 },
                 { colId: 'modelNumber', headerName: '형식번호', width: 130, cellStyle: leftStyle, valueGetter: p => p.data?.product.modelNumber || '' },

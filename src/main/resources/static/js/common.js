@@ -16,8 +16,9 @@ function productNamesText(p) {
     return [p?.name, p?.nameEn, p?.nameJa].filter(Boolean).join(' ');
 }
 
-// 화면에 보여줄 등급명 — 무등급(OTHER)만 화면 언어에 맞는 문구로 바꾸고, 나머지는 등급값을 그대로 쓴다
+// 화면에 보여줄 등급명 — 풀 메카닉스(FM)와 무등급(OTHER)만 화면 언어에 맞는 문구로 바꾸고, 나머지는 등급값을 그대로 쓴다
 function gradeLabel(grade) {
+    if (grade === 'FM') return t('grade.fm');
     return grade === 'OTHER' ? t('grade.other') : (grade || '');
 }
 
@@ -31,6 +32,7 @@ const GRADE_COLORS = {
     MGSD: '#7C3AED',
     MGEX: '#D4AF37',
     PG:   '#991B1B',
+    FM:   '#65A30D',
 };
 
 // 팝업(모달/라이트박스/확인창)을 브라우저 뒤로가기 또는 ESC 키로 닫을 수 있게 해주는 공용 히스토리 스택

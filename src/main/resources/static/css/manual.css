@@ -302,6 +302,7 @@ body { height: 100vh; overflow: hidden; min-width: 1000px; }
 .grade-MGEX { background: #cffafe; color: #0e7490; }
 .grade-MGSD { background: #fce7f3; color: #be185d; }
 .grade-PG  { background: #f3e8ff; color: #7e22ce; }
+.grade-FM  { background: #e0e7ff; color: #4338ca; }
 .grade-OTHER { background: #fef3c7; color: #92400e; }
 
 /* ── 관리자 페이지: gunpla-list 공통 스타일과 함께 쓰기 ── */
