@@ -44,20 +44,15 @@
 
 <main>
 <!-- ── 목록 화면 ── -->
-<div id="list-view" class="flex flex-col text-white" style="height:calc(100vh - var(--manual-top));">
+<div id="list-view" class="admin-main" style="height:calc(100vh - var(--manual-top));">
 
-  <!-- 검색 영역 -->
-  <div class="flex items-center gap-2 px-3 py-2 border-b border-gray-700 flex-shrink-0">
-    <button id="btn-upload" title="메뉴얼 등록"
-      class="flex-shrink-0 h-7 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1.5 text-xs">
-      <i class="fas fa-plus text-xs"></i> 등록
+  <!-- 검색 영역 (모양은 common.css 의 .toolbar, 콤보박스는 common.js 가 Tom Select 로 바꾼다) -->
+  <div class="toolbar">
+    <button id="btn-upload" class="btn btn-primary btn-sm" title="메뉴얼 등록">
+      <i class="fa-solid fa-plus"></i> 등록
     </button>
-
-    <div class="flex-1"></div>
-
-    <label for="f-grade" class="text-xs text-gray-400">등급</label>
-    <select id="f-grade" class="manual-select manual-select-dark">
-      <option value="">전체</option>
+    <select id="f-grade" class="form-control search-select" aria-label="등급">
+      <option value="">등급 전체</option>
       <option value="EG">EG</option>
       <option value="SD">SD</option>
       <option value="HG">HG</option>
@@ -70,29 +65,22 @@
       <option value="FM">풀 메카닉스</option>
       <option value="OTHER">무등급</option>
     </select>
-
-    <label for="f-published" class="text-xs text-gray-400">게시</label>
-    <select id="f-published" class="manual-select manual-select-dark">
-      <option value="">전체</option>
+    <select id="f-published" class="form-control search-select" aria-label="게시">
+      <option value="">게시 전체</option>
       <option value="true">게시</option>
       <option value="false">미게시</option>
     </select>
-
-    <label for="f-model" class="text-xs text-gray-400">형식번호</label>
-    <input id="f-model" type="text" autocomplete="off" class="search-input" style="width:140px;" placeholder="예) RX-78-2">
-
-    <label for="f-name" class="text-xs text-gray-400">제품명</label>
-    <input id="f-name" type="text" autocomplete="off" class="search-input" style="width:180px;" placeholder="제품명">
-
-    <button id="btn-reset"
-      class="flex-shrink-0 h-7 px-3 border border-gray-600 hover:bg-gray-700 text-gray-300 hover:text-white rounded flex items-center gap-1.5 text-xs"
-      title="검색 조건 초기화">
-      <i class="fas fa-rotate-right text-xs"></i> 새로고침
+    <input id="f-model" type="text" autocomplete="off" class="form-control search-input" placeholder="형식번호" aria-label="형식번호">
+    <input id="f-name" type="text" autocomplete="off" class="form-control search-input" placeholder="제품명" aria-label="제품명">
+    <button id="btn-reset" class="btn btn-ghost btn-sm" title="새로고침 (검색 조건 초기화)" aria-label="새로고침">
+      <i class="fa-solid fa-rotate"></i>
     </button>
   </div>
 
   <!-- 그리드 -->
-  <div id="manual-grid" class="ag-theme-alpine-dark flex-1 min-h-0"></div>
+  <div class="grid-container">
+    <div id="manual-grid" class="ag-theme-alpine-dark" style="width:100%;height:100%"></div>
+  </div>
 </div>
 
 <!-- ── 편집 화면 (풀 팝업) ── -->

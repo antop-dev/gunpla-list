@@ -8,8 +8,8 @@
         </header>
         <div class="modal-body">
             <!-- 검색 조건 — /api/admin/manuals 의 검색 조건과 같다 -->
-            <form id="manual-picker-search" class="manual-picker-search" onsubmit="return false">
-                <select id="manual-picker-grade" class="form-control" aria-label="등급">
+            <form id="manual-picker-search" class="toolbar manual-picker-search" onsubmit="return false">
+                <select id="manual-picker-grade" class="form-control search-select" aria-label="등급">
                     <option value="">등급 전체</option>
                     <option value="EG">EG</option>
                     <option value="SD">SD</option>
@@ -29,8 +29,8 @@
                     <i class="fa-solid fa-magnifying-glass"></i> 검색
                 </button>
             </form>
-            <!-- 검색 결과 — 행을 누르면 선택/해제된다 -->
-            <div id="manual-picker-results" class="manual-picker-results" role="listbox" aria-multiselectable="true"></div>
+            <!-- 검색 결과 (AG Grid) — 체크박스나 행을 누르면 선택/해제된다 -->
+            <div id="manual-picker-grid" class="ag-theme-alpine-dark manual-picker-grid"></div>
             <!-- 선택한 메뉴얼 (제품 팝업에 반영될 순서) -->
             <div class="manual-picker-selected-title">선택한 메뉴얼 <span id="manual-picker-count">0</span>개</div>
             <div id="manual-picker-selected" class="manual-picker-selected"></div>

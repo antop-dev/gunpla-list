@@ -315,8 +315,9 @@ html, body.page-admin { font-size: 16px; }
 .page-admin main { color: #000; }
 /* common.css 의 링크 색은 버튼·탭 모양 링크에 맞지 않으므로 tailwind 기본(부모 색 상속)으로 되돌린다 */
 .page-admin main a { color: inherit; }
-.page-admin main a.grid-link { color: #60a5fa; }
-.page-admin main a.grid-link:hover { color: #93c5fd; }
+.page-admin main a.grid-link { color: var(--accent); }
+.page-admin main a.grid-link:hover { color: var(--accent-hover); }
+.page-admin main a.btn-secondary { color: var(--text-primary); }
 
 /* ── 관리자 페이지: 헤더 안의 탭 ── */
 /* 탭은 헤더의 actions 자리에 들어가므로, actions 를 헤더 남은 폭 전체로 늘리고 탭이 버튼들 앞의 공간을 차지하게 한다 */
@@ -369,23 +370,6 @@ html, body.page-admin { font-size: 16px; }
 /* 원본 select 의 class 가 래퍼에도 복사되므로 래퍼 자체에는 모양을 주지 않는다 */
 .ts-wrapper.manual-select { padding: 0; border: 0; background: none; min-height: 0; }
 
-/* 검색 영역 — 옆의 검색 입력칸(.search-input)과 같은 높이·색 */
-#f-grade + .ts-wrapper { width: 100px; }
-#f-published + .ts-wrapper { width: 90px; }
-.ts-wrapper.single.manual-select-dark .ts-control,
-.ts-wrapper.single.manual-select-dark.input-active .ts-control {
-  height: 28px; min-height: 28px; padding: 0 24px 0 8px;
-  background: #374151; border: 1px solid #4b5563; border-radius: 4px;
-  color: #e5e7eb; font-size: 12px;
-}
-.ts-wrapper.single.manual-select-dark.focus .ts-control { border-color: #60a5fa; }
-.ts-wrapper.single.manual-select-dark .ts-control::after { right: 10px; border-color: #9ca3af; }
-.ts-wrapper.manual-select-dark .ts-dropdown {
-  background: #1f2937; border-color: #4b5563; color: #e5e7eb; font-size: 12px;
-}
-.ts-wrapper.manual-select-dark .ts-dropdown .active { background: #374151; color: #f9fafb; }
-.ts-wrapper.manual-select-dark .ts-dropdown .selected { color: #60a5fa; }
-
 /* 등록/수정 팝업 — 흰 바탕 팝업의 다른 입력칸과 같은 밝은 모양 */
 .ts-wrapper.single.manual-select-light .ts-control,
 .ts-wrapper.single.manual-select-light.input-active .ts-control {
@@ -407,18 +391,11 @@ html, body.page-admin { font-size: 16px; }
 .ts-wrapper.manual-select-light .ts-dropdown .active { background: #eff6ff; color: #1d4ed8; }
 .ts-wrapper.manual-select-light .ts-dropdown .selected { color: #2563eb; }
 
-/* ── 관리자 페이지: 검색 영역 입력 ── */
-.search-input {
-  height: 28px; padding: 0 8px; font-size: 12px;
-  background: #374151; color: #e5e7eb;
-  border: 1px solid #4b5563; border-radius: 4px; outline: none;
-}
-.search-input:focus { border-color: #60a5fa; }
-.search-input::placeholder { color: #6b7280; }
-
 /* ── 관리자 페이지: 메뉴얼 목록 그리드 (색상·테두리는 admin.css 의 .ag-theme-alpine-dark 를 따른다) ── */
 #manual-grid .ag-cell { display: flex; align-items: center; gap: 6px; }
 #manual-grid .cell-action { cursor: pointer; }
+/* tailwind 기본 스타일이 버튼에 행 높이만큼의 line-height 를 상속시켜 세로로 늘어나는 것을 막는다 */
+#manual-grid .btn { line-height: normal; }
 /* 버튼 열은 좁은 폭에 맞춰 셀 좌우 여백을 줄인다 */
 #manual-grid .cell-center { justify-content: center; padding-left: 4px; padding-right: 4px; }
 #manual-grid .header-center .ag-header-cell-label { justify-content: center; }
@@ -428,20 +405,7 @@ html, body.page-admin { font-size: 16px; }
 /* 긴 제품명은 말줄임 처리 (flex 셀에서는 text-overflow가 동작하지 않아 block으로 되돌린다) */
 #manual-grid .cell-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; }
 
-/* 편집·수정·삭제 버튼 (편집: 파랑, 수정: 무채색, 삭제: 빨강) */
-.grid-btn {
-  display: inline-flex; align-items: center; gap: 4px;
-  height: 22px; padding: 0 8px; border-radius: 4px; border: none;
-  background: #2563eb; color: #fff; font-size: 11px; cursor: pointer;
-}
-.grid-btn:hover { background: #1d4ed8; }
-.grid-btn + .grid-btn { margin-left: 6px; }
-.grid-btn-plain { background: transparent; border: 1px solid #6b7280; color: #d1d5db; }
-.grid-btn-plain:hover { background: rgba(107,114,128,0.25); }
-.grid-btn-danger { background: #dc2626; }
-.grid-btn-danger:hover { background: #b91c1c; }
-
-/* 게시 상태 뱃지 */
+/* 게시 상태 뱃지 (데칼 편집 툴바) */
 .pub-badge {
   display: inline-flex; align-items: center; gap: 4px;
   height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px;
@@ -453,8 +417,7 @@ html, body.page-admin { font-size: 16px; }
 #editor-pub-btn:disabled { opacity: 0.5; cursor: default; }
 
 /* 참조 열 외부 링크 아이콘 */
-.grid-link { color: #60a5fa; font-size: 12px; }
-.grid-link:hover { color: #93c5fd; }
+.grid-link { font-size: 14px; }
 
 /* ── 관리자 페이지: 십자선 가이드 (클릭 위치 가이드) ── */
 #ch-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(40,40,40,0.4); pointer-events: none; z-index: 15; display: none; }

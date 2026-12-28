@@ -164,24 +164,30 @@ async function copyManualLink(id, btn) {
   setTimeout(() => { btn.innerHTML = '<i class="fas fa-link"></i> 복사'; }, 1500);
 }
 
+// 제품 관리 그리드의 등급 라벨과 같은 모양
+function gradeChipHtml(grade) {
+  const color = GRADE_COLORS[grade] || '#6c7a8d';
+  return `<span class="chip" style="background:${hexToRgba(color, 0.15)};border-color:${color};color:${color}">${esc(gradeLabel(grade))}</span>`;
+}
+
 const gridColumnDefs = [
   {
     headerName: '등급', field: 'grade', width: 100,
     headerClass: 'header-center', cellClass: 'cell-center',
-    cellRenderer: p => `<span class="grade-badge grade-${esc(p.value)}">${esc(gradeLabel(p.value))}</span>`,
+    cellRenderer: p => gradeChipHtml(p.value),
   },
   {
     headerName: '편집', width: 80, sortable: false,
     headerClass: 'header-center', cellClass: 'cell-center cell-action',
-    cellRenderer: () => '<button class="grid-btn" title="데칼 편집"><i class="fas fa-pen-to-square"></i> 편집</button>',
+    cellRenderer: () => '<button class="btn btn-sm btn-secondary" title="데칼 편집"><i class="fas fa-pen-to-square"></i> 편집</button>',
     onCellClicked: p => openManualTab(p.data.id, p.data.productName),
   },
   {
     headerName: '게시', field: 'published', width: 80,
     headerClass: 'header-center', cellClass: 'cell-center cell-action',
     cellRenderer: p => p.value
-      ? '<span class="pub-badge pub-on"><i class="fas fa-eye"></i> 게시</span>'
-      : '<span class="pub-badge pub-off"><i class="fas fa-eye-slash"></i> 미게시</span>',
+      ? '<span class="req-status req-status-approved" title="클릭하면 미게시로 전환">게시</span>'
+      : '<span class="req-status req-status-canceled" title="클릭하면 게시로 전환">미게시</span>',
     onCellClicked: p => togglePublishedRow(p.data.id),
   },
   { headerName: '형식번호', field: 'modelNumber', width: 160, cellClass: 'cell-ellipsis' },
@@ -189,7 +195,7 @@ const gridColumnDefs = [
   {
     headerName: '링크', width: 80, sortable: false,
     headerClass: 'header-center', cellClass: 'cell-center cell-action',
-    cellRenderer: () => '<button class="grid-btn grid-btn-plain" title="메뉴얼 링크 복사"><i class="fas fa-link"></i> 복사</button>',
+    cellRenderer: () => '<button class="btn btn-sm btn-secondary" title="메뉴얼 링크 복사"><i class="fas fa-link"></i> 복사</button>',
     onCellClicked: p => copyManualLink(p.data.id, p.event.target.closest('button')),
   },
   {
@@ -197,11 +203,11 @@ const gridColumnDefs = [
     headerClass: 'header-center', cellClass: 'cell-center',
     // 파일명은 서버가 Content-Disposition으로 지정한다
     cellRenderer: p =>
-      `<a class="grid-btn grid-btn-plain" href="${window.contextPath}/api/admin/manuals/${p.data.id}/download"` +
+      `<a class="btn btn-sm btn-secondary" href="${window.contextPath}/api/admin/manuals/${p.data.id}/download"` +
       ` title="PDF 다운로드"><i class="fas fa-download"></i> 다운로드</a>`,
   },
   {
-    headerName: '페이지수', field: 'pageCount', width: 90,
+    headerName: '페이지수', field: 'pageCount', width: 110,
     headerClass: 'header-right', cellClass: 'cell-right',
   },
   {
@@ -227,11 +233,11 @@ const gridColumnDefs = [
     tooltip: p => fmtDateTime(p.value),
   },
   {
-    headerName: '관리', width: 150, sortable: false,
+    headerName: '관리', width: 130, sortable: false,
     headerClass: 'header-center', cellClass: 'cell-center',
     cellRenderer: () =>
-      '<button class="grid-btn grid-btn-plain" data-act="edit" title="메뉴얼 정보 수정"><i class="fas fa-pen"></i> 수정</button>' +
-      '<button class="grid-btn grid-btn-danger" data-act="del" title="삭제"><i class="fas fa-trash"></i> 삭제</button>',
+      '<div class="cell-actions"><button class="btn btn-sm btn-secondary" data-act="edit" title="메뉴얼 정보 수정"><i class="fa-solid fa-pen-to-square"></i> 수정</button>' +
+      '<button class="btn btn-sm btn-secondary" data-act="del" title="삭제" aria-label="삭제"><i class="fa-solid fa-trash" style="color:#dc3545"></i></button></div>',
     onCellClicked: p => {
       const act = p.event.target.closest('[data-act]')?.dataset.act;
       if (act === 'edit') openManualEditModal(p.data.id);
@@ -1957,7 +1963,7 @@ let searchTimer = null;
     loadManuals();
   });
 });
-// 콤보박스는 gunpla-list 의 다른 어드민 화면처럼 Tom Select 로 바꾼다 (값 읽기·change 이벤트는 원본 select 그대로)
+// 등록/수정 팝업의 콤보박스도 gunpla-list 의 다른 어드민 화면처럼 Tom Select 로 바꾼다 (검색 영역은 common.js 가 바꾼다)
 document.querySelectorAll('select.manual-select').forEach(initSearchSelect);
 ['f-grade', 'f-published'].forEach(id =>
   document.getElementById(id).addEventListener('change', loadManuals));

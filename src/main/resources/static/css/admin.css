@@ -1307,7 +1307,7 @@ body {
     color: var(--text-muted);
 }
 
-/* 메뉴얼 등급 / 미게시 표시 (제품 팝업 · 메뉴얼 선택 팝업 공용) */
+/* 메뉴얼 등급 (제품 팝업) / 미게시 표시 (제품 팝업 · 메뉴얼 선택 팝업 공용) */
 .manual-grade {
     flex-shrink: 0;
     padding: 0 5px;
@@ -1343,13 +1343,10 @@ body {
 }
 
 .manual-picker-search {
-    display: flex;
     gap: 6px;
-    align-items: center;
 }
 
 .manual-picker-search select {
-    width: 110px;
     flex-shrink: 0;
 }
 
@@ -1358,52 +1355,41 @@ body {
     min-width: 0;
 }
 
-.manual-picker-results {
-    height: 320px;
-    overflow-y: auto;
+.manual-picker-grid {
+    height: 360px;
+}
+
+/* 페이지 그리드와 달리 팝업 안에서는 좌우 테두리도 보인다 */
+.manual-picker-grid.ag-theme-alpine-dark .ag-root-wrapper {
     border: 1px solid var(--border);
     border-radius: 4px;
 }
 
-.manual-picker-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 7px 10px;
-    border: none;
-    border-bottom: 1px solid var(--border);
-    background: none;
-    color: var(--text-primary);
-    font-size: 13px;
-    text-align: left;
-    cursor: pointer;
+/* 마지막 클릭 행 표시가 선택된 행과 같은 색이라, 선택을 해제한 행이 선택된 것처럼 보이지 않게 끈다 */
+.manual-picker-grid.ag-theme-alpine-dark .ag-row.row-last-clicked:not(.ag-row-selected) {
+    background-color: var(--ag-background-color);
 }
 
-.manual-picker-row:hover {
-    background: var(--bg-secondary);
+.manual-picker-grid.ag-theme-alpine-dark .ag-row-odd.row-last-clicked:not(.ag-row-selected) {
+    background-color: var(--ag-odd-row-background-color);
 }
 
-.manual-picker-row.selected {
-    background: rgba(79, 142, 247, 0.15);
-}
-
-.manual-picker-row.selected > i {
-    color: var(--accent);
+/* AG Grid 가 셀 내용을 감싸는 span 도 줄어들어야 긴 제품명이 말줄임된다 */
+.manual-picker-grid [col-id="productName"] > span {
+    min-width: 0;
 }
 
 .manual-picker-name {
-    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
+}
+
+.manual-picker-name > span:last-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.manual-picker-pages {
-    flex-shrink: 0;
-    color: var(--text-muted);
-    font-size: 12px;
 }
 
 .manual-picker-empty {
