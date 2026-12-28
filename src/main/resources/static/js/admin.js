@@ -539,18 +539,48 @@
     function closeLightbox() {
         document.getElementById('lightbox-img').removeAttribute('src');
         document.getElementById('lightbox-overlay').classList.remove('active');
+        document.getElementById('lightbox-copy').hidden = true;
         lightboxUrls = [];
         PopupNav.close();
     }
 
     // url 하나 또는 URL 목록을 받는다 — 목록이 두 장 이상이면 < > 버튼과 장수를 보여준다
-    window.openLightbox = function (urls, index = 0) {
+    // copyable 이면 이미지 가운데에 복사 버튼을 보여준다 (이미지 여백 제거 결과)
+    window.openLightbox = function (urls, index = 0, { copyable = false } = {}) {
         lightboxUrls = (Array.isArray(urls) ? urls : [urls]).filter(Boolean);
         if (!lightboxUrls.length) return;
+        document.getElementById('lightbox-copy').hidden = !copyable;
         showLightboxImage(index);
         document.getElementById('lightbox-overlay').classList.add('active');
         PopupNav.open(closeLightbox);
     };
+
+    /** 클립보드는 PNG 만 허용하므로 캔버스로 변환한다 (blob URL 은 같은 출처라 캔버스가 오염되지 않는다) */
+    function toPngBlob(img) {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('이미지 변환 실패'))), 'image/png');
+        });
+    }
+
+    async function copyLightboxImage() {
+        const img = document.getElementById('lightbox-img');
+        if (!img.src || !img.naturalWidth) {
+            Toast.error('이미지를 아직 불러오지 못했습니다.');
+            return;
+        }
+        try {
+            const blob = await toPngBlob(img);
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            Toast.success('이미지를 복사했습니다.');
+            closeLightbox();
+        } catch (e) {
+            Toast.error('이미지 복사에 실패했습니다.');
+        }
+    }
 
     // 목록 끝에서 넘기면 반대쪽 끝으로 돌아간다
     function showLightboxImage(index) {
@@ -622,6 +652,10 @@
         document.getElementById('lightbox-next').addEventListener('click', e => {
             e.stopPropagation();
             showLightboxImage(lightboxIndex + 1);
+        });
+        document.getElementById('lightbox-copy').addEventListener('click', e => {
+            e.stopPropagation(); // 오버레이 클릭(닫기)으로 전파되지 않게 함 — 복사 성공 후에만 닫는다
+            copyLightboxImage();
         });
         document.addEventListener('keydown', e => {
             if (!isLightboxOpen() || lightboxUrls.length < 2) return;

@@ -525,6 +525,10 @@ body {
     display: flex;
 }
 
+.lightbox-overlay.active .lightbox-copy-btn[hidden] {
+    display: none;
+}
+
 .lightbox-copy-btn:hover {
     background: rgba(0, 0, 0, 0.8);
     transform: translate(-50%, -50%) scale(1.08);

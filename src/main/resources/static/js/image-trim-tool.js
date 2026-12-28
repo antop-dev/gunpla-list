@@ -1,7 +1,7 @@
 /* 이미지 여백 제거 도구 팝업 — admin.html 헤더의 "이미지 여백 제거" 버튼에서 열림
  * 업로드/붙여넣기/드롭 즉시 팝업을 닫고 화면 중앙 인디케이터를 표시하며 서버(ImageUtils.trimWhitespace)에서
  * 흰 여백을 잘라낸 뒤, 박스아트 미리보기와 동일한 라이트박스(openLightbox, admin.js)로 결과를 보여줌
- * 복사는 별도 버튼 없이 결과 이미지를 우클릭(브라우저 기본 "이미지 복사")하는 방식으로 처리
+ * 결과 이미지 가운데의 복사 버튼으로 클립보드에 복사한다 (복사 후 라이트박스를 닫음)
  */
 const ImageTrimTool = (function () {
     let resultObjectUrl = null;
@@ -34,7 +34,7 @@ const ImageTrimTool = (function () {
             const blob = await requestTrim(file);
             if (resultObjectUrl) URL.revokeObjectURL(resultObjectUrl);
             resultObjectUrl = URL.createObjectURL(blob);
-            window.openLightbox(resultObjectUrl);
+            window.openLightbox(resultObjectUrl, 0, { copyable: true });
         } catch (e) {
             Toast.error(e.message || '이미지 처리에 실패했습니다.');
         } finally {
