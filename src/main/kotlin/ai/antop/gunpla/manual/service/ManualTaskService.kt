@@ -25,7 +25,6 @@ class ManualTaskService(
         pdfBytes: ByteArray?,
         pdfUrl: String?,
         pdfNumbers: List<String>?,
-        link: String?,
     ) {
         log.info("[메뉴얼 등록] 시작. grade={}, modelNumber={}, productName={}", grade, modelNumber, productName)
         try {
@@ -49,7 +48,7 @@ class ManualTaskService(
 
             log.info("[4/5] 메뉴얼 DB 저장 시작")
             val manual =
-                manualService.saveManualRecord(grade, modelNumber, productName, pdfPath.fileName.toString(), pageCount, link)
+                manualService.saveManualRecord(grade, modelNumber, productName, pdfPath.fileName.toString(), pageCount)
             log.info("[4/5] 메뉴얼 DB 저장 완료. manualId={}, pageCount={}", manual.id, pageCount)
 
             log.info("[5/5] SSE 이벤트 발송. manualId={}", manual.id)

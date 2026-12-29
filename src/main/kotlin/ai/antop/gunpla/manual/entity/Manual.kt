@@ -35,9 +35,6 @@ class Manual(
     // PDF 파일 크기(바이트) — PDF 가 저장되거나 페이지 삭제로 다시 쓰인 뒤 갱신한다
     @Column(name = "file_size", nullable = false)
     var fileSize: Long = 0,
-    // 외부 링크 (선택, https:// 로 시작) — Shorty 짧은 URL 로 저장한다
-    @Column
-    var link: String? = null,
     // 공개 여부
     @Column(nullable = false)
     var published: Boolean = false,

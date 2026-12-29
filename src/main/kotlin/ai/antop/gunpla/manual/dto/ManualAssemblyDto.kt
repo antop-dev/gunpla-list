@@ -12,7 +12,6 @@ data class ManualAssemblyDto(
     val decals: List<DecalItemDto>,
     // 썸네일 URL 목록 (페이지 번호 오름차순, context-path 제외)
     val thumbnails: List<String> = emptyList(),
-    val link: String? = null,
     val published: Boolean = false,
     // PDF·썸네일 URL 의 브라우저 캐시 무효화용 버전 (manual.resource_version)
     val version: Int = 0,

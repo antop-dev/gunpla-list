@@ -216,13 +216,6 @@ const gridColumnDefs = [
     valueFormatter: p => fmtFileSize(p.value),
   },
   {
-    headerName: '참조', field: 'link', width: 70, sortable: false,
-    headerClass: 'header-center', cellClass: 'cell-center',
-    cellRenderer: p => p.value
-      ? `<a href="${esc(p.value)}" target="_blank" rel="noopener" class="grid-link" title="${esc(p.value)}"><i class="fas fa-arrow-up-right-from-square"></i></a>`
-      : '',
-  },
-  {
     headerName: '등록일시', field: 'createdAt', width: 110,
     valueFormatter: p => fmtRelative(p.value),
     tooltip: p => fmtDateTime(p.value),
@@ -1597,7 +1590,6 @@ function openManualEditModal(id) {
   setSelectValue(document.getElementById('edit-inp-grade'), m.grade);
   document.getElementById('edit-inp-model').value = m.modelNumber;
   document.getElementById('edit-inp-name').value  = m.productName;
-  document.getElementById('edit-inp-link').value  = m.link ?? '';
   document.getElementById('manual-edit-modal').classList.remove('hidden');
   setTimeout(() => document.getElementById('edit-inp-model').focus(), 50);
 }
@@ -1615,29 +1607,23 @@ document.getElementById('manual-edit-form').addEventListener('submit', async e =
   const grade       = document.getElementById('edit-inp-grade').value;
   const modelNumber = document.getElementById('edit-inp-model').value.trim();
   const productName = document.getElementById('edit-inp-name').value.trim();
-  const link        = document.getElementById('edit-inp-link').value.trim() || null;
   document.getElementById('edit-inp-model').value = modelNumber;
   document.getElementById('edit-inp-name').value  = productName;
-  document.getElementById('edit-inp-link').value  = link ?? '';
   if (!productName) { alert('제품명을 입력해주세요.'); return; }
-  if (link && !link.startsWith('https://')) { alert('링크는 https://로 시작해야 합니다.'); return; }
 
   const res = await fetch(`/api/admin/manuals/${editingManualId}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ grade, modelNumber, productName, link }),
+    body: JSON.stringify({ grade, modelNumber, productName }),
   });
   if (res.ok) {
-    // 링크는 서버에서 짧은 URL로 변환되어 저장되므로 응답 값으로 갱신한다
-    const savedLink = (await res.json()).link ?? null;
-    document.getElementById('edit-inp-link').value = savedLink ?? '';
     const cached = manualList.find(x => x.id === editingManualId);
-    if (cached) { cached.grade = grade; cached.modelNumber = modelNumber; cached.productName = productName; cached.link = savedLink; }
+    if (cached) { cached.grade = grade; cached.modelNumber = modelNumber; cached.productName = productName; }
     if (currentManual?.id === editingManualId) {
-      currentManual = { ...currentManual, grade, modelNumber, productName, link: savedLink };
+      currentManual = { ...currentManual, grade, modelNumber, productName };
       updatePdfTitle(currentManual);
     }
-    updateGridRow(editingManualId, { grade, modelNumber, productName, link: savedLink });
+    updateGridRow(editingManualId, { grade, modelNumber, productName });
     updateTabLabel(editingManualId, productName);
     await autoUnpublish();
     closeManualEditModal();
@@ -1823,7 +1809,7 @@ function fmtSize(b) {
 }
 
 function setFormLoading(loading) {
-  ['inp-grade', 'inp-model', 'inp-name', 'inp-link', 'btn-upload-cancel', 'file-input', 'inp-pdf-url', 'pdf-tab-file', 'pdf-tab-url', 'pdf-tab-number'].forEach(id => {
+  ['inp-grade', 'inp-model', 'inp-name', 'btn-upload-cancel', 'file-input', 'inp-pdf-url', 'pdf-tab-file', 'pdf-tab-url', 'pdf-tab-number'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     // Tom Select 를 붙인 콤보박스는 원본 select 대신 Tom Select 로 막아야 화면에도 반영된다
@@ -1847,7 +1833,6 @@ function openUploadModal() {
   setSelectValue(document.getElementById('inp-grade'), lastManualGrade);
   document.getElementById('inp-model').value = '';
   document.getElementById('inp-name').value  = '';
-  document.getElementById('inp-link').value  = '';
   document.getElementById('inp-pdf-url').value = '';
   document.getElementById('upload-modal').classList.remove('hidden');
   initDropZone();
@@ -1876,19 +1861,15 @@ document.getElementById('upload-form').addEventListener('submit', async e => {
   const grade       = document.getElementById('inp-grade').value;
   const modelNumber = document.getElementById('inp-model').value.trim();
   const productName = document.getElementById('inp-name').value.trim();
-  const link        = document.getElementById('inp-link').value.trim();
   document.getElementById('inp-model').value = modelNumber;
   document.getElementById('inp-name').value  = productName;
-  document.getElementById('inp-link').value  = link;
   if (!grade)       { alert('등급을 선택해주세요.'); return; }
   if (!productName) { alert('제품명을 입력해주세요.'); return; }
-  if (link && !link.startsWith('https://')) { alert('링크는 https://로 시작해야 합니다.'); return; }
 
   const fd = new FormData();
   fd.append('grade', grade);
   fd.append('modelNumber', modelNumber);
   fd.append('productName', productName);
-  if (link) fd.append('link', link);
 
   if (pdfUploadMode === 'file') {
     if (!selectedFile) { alert('PDF 파일을 선택해주세요.'); return; }

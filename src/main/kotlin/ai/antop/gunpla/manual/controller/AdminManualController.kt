@@ -68,13 +68,12 @@ class AdminManualController(
         @RequestParam("pdf", required = false) pdf: MultipartFile?,
         @RequestParam("pdfUrl", required = false) pdfUrl: String?,
         @RequestParam("pdfNumbers", required = false) pdfNumbers: List<String>?,
-        @RequestParam(required = false) link: String?,
     ) {
         val pdfBytes = pdf?.takeIf { !it.isEmpty }?.bytes
-        manualTaskService.createManual(grade, modelNumber, productName, pdfBytes, pdfUrl, pdfNumbers, link)
+        manualTaskService.createManual(grade, modelNumber, productName, pdfBytes, pdfUrl, pdfNumbers)
     }
 
-    // 메뉴얼 정보 수정 — 링크는 짧은 URL 로 저장되므로 저장된 결과를 응답한다
+    // 메뉴얼 정보 수정
     @PutMapping("/manuals/{manualId}")
     fun update(
         @PathVariable manualId: String,

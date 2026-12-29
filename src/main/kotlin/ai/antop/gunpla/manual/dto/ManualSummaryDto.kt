@@ -11,7 +11,6 @@ data class ManualSummaryDto(
     val productName: String,
     val pageCount: Int = 0,
     val fileSize: Long = 0,
-    val link: String? = null,
     val published: Boolean = false,
     // PDF·썸네일 URL 의 브라우저 캐시 무효화용 버전
     val resourceVersion: Int = 0,

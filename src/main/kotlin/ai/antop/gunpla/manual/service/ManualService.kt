@@ -3,7 +3,6 @@ package ai.antop.gunpla.manual.service
 import ai.antop.gunpla.common.config.AppProperties
 import ai.antop.gunpla.common.exception.BadRequestException
 import ai.antop.gunpla.common.exception.NotFoundException
-import ai.antop.gunpla.common.shorty.UrlShortenerService
 import ai.antop.gunpla.manual.dto.ManualSummaryDto
 import ai.antop.gunpla.manual.dto.ManualUpdateRequestDto
 import ai.antop.gunpla.manual.entity.Manual
@@ -32,7 +31,6 @@ class ManualService(
     private val manualRepository: ManualRepository,
     private val appProperties: AppProperties,
     private val eventPublisher: ApplicationEventPublisher,
-    private val urlShortenerService: UrlShortenerService,
     private val pdfPageRemovalService: PdfPageRemovalService,
 ) {
     private val uploadDir get() = appProperties.manual.uploadDir
@@ -125,7 +123,6 @@ class ManualService(
         productName: String,
         pdfPath: String,
         pageCount: Int,
-        link: String?,
     ): ManualSummaryDto {
         val manual =
             Manual(
@@ -135,7 +132,6 @@ class ManualService(
                 pdfPath = pdfPath,
                 pageCount = pageCount,
                 fileSize = pdfFileSize(pdfPath),
-                link = urlShortenerService.shorten(link),
             )
         return manualRepository.save(manual).toSummary()
     }
@@ -277,23 +273,16 @@ class ManualService(
         return "$name.pdf"
     }
 
-    // 메뉴얼 정보 수정 — 링크가 바뀌면 짧은 URL 로 저장하고, 비우면 제거한다
+    // 메뉴얼 정보 수정
     @Transactional
     fun updateManual(
         manualId: String,
         request: ManualUpdateRequestDto,
     ): ManualSummaryDto {
-        val newLink = request.link?.trim()?.takeIf { it.isNotEmpty() }
-        if (newLink != null && !newLink.startsWith("https://")) {
-            throw BadRequestException("링크는 https://로 시작해야 합니다.")
-        }
         val manual = getManualEntity(manualId)
         manual.grade = request.grade
         manual.modelNumber = request.modelNumber
         manual.productName = request.productName
-        if (newLink != manual.link) {
-            manual.link = urlShortenerService.shorten(newLink)
-        }
         return manual.toSummary()
     }
 
@@ -313,7 +302,6 @@ class ManualService(
             productName = productName,
             pageCount = pageCount,
             fileSize = fileSize,
-            link = link,
             published = published,
             resourceVersion = resourceVersion,
             createdAt = createdAt,

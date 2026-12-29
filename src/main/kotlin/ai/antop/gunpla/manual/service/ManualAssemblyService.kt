@@ -46,7 +46,6 @@ class ManualAssemblyService(
             published = manual.published,
             decals = decalService.getDecalsByManualId(manual.id),
             thumbnails = (1..manual.pageCount).map { "/resource/${manual.id}/thumbnails/$it?v=$version" },
-            link = manual.link,
             version = version,
         )
     }

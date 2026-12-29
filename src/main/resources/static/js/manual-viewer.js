@@ -93,11 +93,6 @@ async function loadManuals(q = '') {
         <div class="flex items-center gap-1 mb-0.5">
           <span class="grade-badge grade-${esc(m.grade)}">${esc(gradeLabel(m.grade))}</span>
           <span class="text-xs font-medium text-gray-200 leading-snug truncate flex-1">${esc(m.modelNumber)}</span>
-          ${m.link ? `<a class="gtm-manual-ext-link manual-link-btn opacity-0 group-hover:opacity-100 flex-shrink-0 text-gray-500 hover:text-white w-5 h-5 flex items-center justify-center"
-                  href="${esc(m.link)}" target="_blank" rel="noopener noreferrer" title="${window.i18n.manualLinkOpen}"
-                  data-gtm-id="${m.id}" data-gtm-url="${esc(m.link)}">
-            <i class="fas fa-link text-xs"></i>
-          </a>` : ''}
           <button class="gtm-pdf-download pdf-dl-btn opacity-0 group-hover:opacity-100 flex-shrink-0 text-gray-500 hover:text-white w-5 h-5 flex items-center justify-center"
                   data-id="${m.id}"
                   data-filename="${esc(gradeLabel(m.grade))}_${esc(m.modelNumber)}_${esc(m.productName)}.pdf"
@@ -111,7 +106,7 @@ async function loadManuals(q = '') {
       </div>`).join('');
     el.querySelectorAll('.manual-item').forEach(item =>
       item.addEventListener('click', e => {
-        if (e.target.closest('.manual-link-btn') || e.target.closest('.pdf-dl-btn')) return;
+        if (e.target.closest('.pdf-dl-btn')) return;
         selectManual(item.dataset.id);
       }));
 
