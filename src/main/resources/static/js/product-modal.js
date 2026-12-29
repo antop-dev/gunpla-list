@@ -333,7 +333,13 @@ const ProductModal = (function () {
         // 검색 팝업(ManualPicker)은 관리자 화면에서만 불러온다
         btn.addEventListener('click', () => {
             if (typeof ManualPicker === 'undefined') return;
-            ManualPicker.open(selectedManuals, setSelectedManuals);
+            // 수정 중인 폼의 값(저장 전 변경 포함) — 팝업이 등급을 미리 고르고 연관 메뉴얼을 하이라이트한다
+            const value = id => document.getElementById(id).value.trim();
+            ManualPicker.open(selectedManuals, setSelectedManuals, {
+                grade: value('field-grade'),
+                modelNumber: value('field-model'),
+                names: [value('field-name'), value('field-name-en'), value('field-name-ja')],
+            });
         });
     }
 
