@@ -668,7 +668,6 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         initGrid();
-        createColumnDropdown(document.getElementById('column-visibility'), gridApi);
         bindEvents();
         await Promise.all([loadCategories(), searchProducts()]);
         ProductModal.init({ categories: allCategories, onSaved: onProductSaved });

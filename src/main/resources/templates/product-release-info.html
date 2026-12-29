@@ -20,15 +20,6 @@
         <!-- Toolbar -->
         <div class="toolbar">
             <div class="toolbar-left">
-                <!-- 체크박스 항목은 그리드 컬럼 정의에서 만들어 채운다(common.js 의 createColumnDropdown) -->
-                <div id="column-visibility" class="check-dropdown">
-                    <button type="button" class="form-control check-dropdown-toggle"
-                            aria-haspopup="true" aria-expanded="false">
-                        <span>표시할 컬럼</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="check-dropdown-menu" hidden></div>
-                </div>
             </div>
             <div class="toolbar-right">
                 <select id="search-grade" class="form-control search-select">
@@ -91,6 +82,8 @@
 <script th:replace="~{fragments/i18n-script :: i18nScript}"></script>
 <script th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
 <script th:src="@{/js/common.js}"></script>
+<!-- 그리드 컬럼 헤더 ⋮ 메뉴(정렬·고정·이동·보일 컬럼) — common.js 다음, 그리드를 만드는 페이지 스크립트보다 먼저 -->
+<script th:src="@{/js/grid-header-menu.js}"></script>
 <script th:src="@{/js/admin-header.js}"></script>
 <script th:src="@{/vendor/sortablejs/Sortable.min.js}"></script>
 <script th:src="@{/js/manual-picker.js}"></script>

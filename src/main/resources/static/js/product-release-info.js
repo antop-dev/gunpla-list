@@ -514,7 +514,6 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         initGrid();
-        createColumnDropdown(document.getElementById('column-visibility'), gridApi);
         document.getElementById('btn-refresh').addEventListener('click', search);
         const applyFilter = () => gridApi.onFilterChanged();
         document.getElementById('search-name').addEventListener('input', debounce(applyFilter, 300));

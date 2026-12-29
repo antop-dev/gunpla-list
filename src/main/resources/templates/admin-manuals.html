@@ -550,6 +550,8 @@
 <script th:src="@{/vendor/tom-select/tom-select.complete.min.js}"></script>
 <!-- common.js: 공통 헤더 동작(Api·Toast)과 그리드 공통 설정(테마·마지막 클릭 행 표시) — admin-manuals.js 보다 먼저 -->
 <script th:src="@{/js/common.js}"></script>
+<!-- 그리드 컬럼 헤더 ⋮ 메뉴(정렬·고정·이동·보일 컬럼) — common.js 다음, 그리드를 만드는 페이지 스크립트보다 먼저 -->
+<script th:src="@{/js/grid-header-menu.js}"></script>
 <script th:src="@{/js/admin-header.js}"></script>
 <script th:src="@{/js/manual-common.js}"></script>
 <script th:inline="javascript">window.onnxAvailable = /*[[${hasOnnx}]]*/ false;</script>
