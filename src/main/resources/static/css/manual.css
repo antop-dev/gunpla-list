@@ -308,6 +308,9 @@ body { height: 100vh; overflow: hidden; min-width: 1000px; }
 /* ── 관리자 페이지: gunpla-list 공통 스타일과 함께 쓰기 ── */
 /* 공통 헤더(52px, admin.css) 아래부터 목록/편집 화면을 그린다 */
 .page-admin { --manual-top: 52px; }
+/* 위의 body 최소 폭 1000px 은 사용자 뷰어용 — 관리자 화면은 다른 어드민 화면(admin.css)과 같은 800px 로 맞춘다.
+   1000px 보다 좁은 창에서 페이지 전체에 가로 스크롤이 생겨 그리드 자체 스크롤과 겹치는 것을 막는다 */
+body.page-admin { min-width: 800px; }
 /* common.css 는 html 글자 크기를 14px 로 줄이는데, 이 화면의 tailwind 크기(rem)는 16px 기준이라 되돌린다 */
 html, body.page-admin { font-size: 16px; }
 /* common.css 는 body 글자색을 밝은 회색으로 바꾸는데, 이 화면은 기본 검은 글자를 전제로 흰 팝업의 제목·흰 버튼에 글자색을 따로 주지 않았다
