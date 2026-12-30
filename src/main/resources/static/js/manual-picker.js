@@ -73,6 +73,17 @@ const ManualPicker = (function () {
                     cellStyle: leftStyle,
                 },
                 { field: 'pageCount', headerName: '페이지수', width: 105, headerClass: 'header-center', cellStyle: centerStyle },
+                {
+                    colId: 'add', headerName: '추가', width: 90, sortable: false, resizable: false,
+                    headerClass: 'header-center', cellStyle: centerStyle,
+                    // 이미 선택한 메뉴얼은 다시 추가할 수 없게 막는다 — 제외는 아래 선택 목록의 '×' 로만 한다
+                    cellRenderer: p => isSelected(p.data.id)
+                        ? '<button type="button" class="btn btn-sm btn-secondary" disabled><i class="fa-solid fa-check"></i> 추가됨</button>'
+                        : '<button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> 추가</button>',
+                    onCellClicked: p => {
+                        if (p.event.target.closest('button:not([disabled])')) add(p.data);
+                    },
+                },
             ],
             rowData: [],
             rowHeight: 36,
@@ -80,15 +91,6 @@ const ManualPicker = (function () {
             defaultColDef: { resizable: true, sortable: true, filter: false },
             animateRows: false,
             getRowId: params => String(params.data.id),
-            // 행을 누르면 선택/해제된다 — 체크박스 열은 두지 않는다 (선택한 행은 강조 색으로 구분)
-            rowSelection: {
-                mode: 'multiRow',
-                checkboxes: false,
-                headerCheckbox: false,
-                enableClickSelection: true,
-                enableSelectionWithoutKeys: true,
-            },
-            onSelectionChanged: onGridSelectionChanged,
             overlayLoadingTemplate: GRID_LOADING_OVERLAY,
             overlayNoRowsTemplate: '<span style="color:var(--text-muted)">검색 결과가 없습니다.</span>',
             unSortIcon: true,
@@ -96,23 +98,18 @@ const ManualPicker = (function () {
         });
     }
 
-    // 사용자가 그리드에서 선택을 바꾸면 selected 에 반영한다 — 검색 결과에 없는 기존 선택과 선택 순서는 그대로 둔다
-    function onGridSelectionChanged(event) {
-        // 코드로 바꾼 선택(syncGridSelection)과 목록 교체로 풀린 선택은 사용자의 조작이 아니다
-        if (event.source === 'api' || event.source === 'rowDataChanged') return;
-        const checked = gridApi.getSelectedNodes().map(node => node.data);
-        const checkedIds = new Set(checked.map(m => m.id));
-        const resultIds = new Set(results.map(m => m.id));
-        selected = selected.filter(m => checkedIds.has(m.id) || !resultIds.has(m.id));
-        checked.filter(m => !isSelected(m.id)).forEach(m => selected.push({
+    function add(m) {
+        if (isSelected(m.id)) return;
+        selected.push({
             id: m.id, grade: m.grade, modelNumber: m.modelNumber, productName: m.productName, published: m.published,
-        }));
+        });
+        refreshAddButtons();
         renderSelected();
     }
 
-    // selected 를 그리드의 체크 상태에 반영한다
-    function syncGridSelection() {
-        gridApi.forEachNode(node => node.setSelected(isSelected(node.data.id), false, 'api'));
+    // selected 를 그리드의 '추가' 버튼 상태에 반영한다
+    function refreshAddButtons() {
+        gridApi.refreshCells({ columns: ['add'], force: true });
     }
 
     function renderSelected() {
@@ -139,7 +136,7 @@ const ManualPicker = (function () {
         if (productName) params.set('productName', productName);
         const qs = params.toString();
         const seq = ++searchSeq;
-        const stopLoading = startGridLoading(gridApi, el('manual-picker-search-btn'));
+        const stopLoading = startGridLoading(gridApi);
         let found = [];
         try {
             found = await Api.get('/api/admin/manuals' + (qs ? '?' + qs : ''));
@@ -149,7 +146,6 @@ const ManualPicker = (function () {
         if (seq !== searchSeq) return;
         results = found;
         gridApi.setGridOption('rowData', results);
-        syncGridSelection();
         stopLoading();
     }
 
@@ -189,13 +185,16 @@ const ManualPicker = (function () {
 
     document.addEventListener('DOMContentLoaded', () => {
         if (!el('modal-manual-picker')) return;
-        el('manual-picker-search').addEventListener('submit', search);
+        // 검색 버튼 없이 입력하는 대로 검색한다
+        const debouncedSearch = debounce(search, 300);
         el('manual-picker-grade').addEventListener('change', search);
+        el('manual-picker-model').addEventListener('input', debouncedSearch);
+        el('manual-picker-name').addEventListener('input', debouncedSearch);
         el('manual-picker-selected').addEventListener('click', e => {
             const btn = e.target.closest('.manual-picker-chip-remove');
             if (!btn) return;
             selected = selected.filter(m => m.id !== btn.dataset.id);
-            syncGridSelection();
+            refreshAddButtons();
             renderSelected();
         });
         el('manual-picker-close').addEventListener('click', close);

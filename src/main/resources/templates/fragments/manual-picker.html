@@ -7,7 +7,7 @@
             <button type="button" id="manual-picker-close" class="modal-close">×</button>
         </header>
         <div class="modal-body">
-            <!-- 검색 조건 — /api/admin/manuals 의 검색 조건과 같다 -->
+            <!-- 검색 조건 — /api/admin/manuals 의 검색 조건과 같다. 입력하면 바로 검색한다 -->
             <form id="manual-picker-search" class="toolbar manual-picker-search" onsubmit="return false">
                 <select id="manual-picker-grade" class="form-control search-select" aria-label="등급">
                     <option value="">등급 전체</option>
@@ -25,13 +25,10 @@
                 </select>
                 <input type="text" id="manual-picker-model" class="form-control search-input" placeholder="형식번호" autocomplete="off">
                 <input type="text" id="manual-picker-name" class="form-control search-input" placeholder="제품명" autocomplete="off">
-                <button type="submit" id="manual-picker-search-btn" class="btn btn-secondary btn-sm">
-                    <i class="fa-solid fa-magnifying-glass"></i> 검색
-                </button>
             </form>
-            <!-- 검색 결과 (AG Grid) — 행을 누르면 선택/해제된다 -->
+            <!-- 검색 결과 (AG Grid) — 오른쪽 '추가' 버튼으로만 선택한다 -->
             <div id="manual-picker-grid" class="ag-theme-alpine-dark manual-picker-grid"></div>
-            <!-- 선택한 메뉴얼 (제품 팝업에 반영될 순서) -->
+            <!-- 선택한 메뉴얼 (제품 팝업에 반영될 순서) — '×' 로만 제외한다 -->
             <div class="manual-picker-selected-title">선택한 메뉴얼 <span id="manual-picker-count">0</span>개</div>
             <div id="manual-picker-selected" class="manual-picker-selected"></div>
         </div>
