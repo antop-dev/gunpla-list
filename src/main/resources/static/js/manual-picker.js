@@ -60,11 +60,11 @@ const ManualPicker = (function () {
         gridApi = agGrid.createGrid(el('manual-picker-grid'), {
             columnDefs: [
                 {
-                    field: 'grade', headerName: '등급', width: 110, comparator: compareGrade,
+                    field: 'grade', headerName: '등급', width: 90, comparator: compareGrade,
                     cellRenderer: p => gradeHtml(p.value), headerClass: 'header-center', cellStyle: centerStyle,
                 },
                 {
-                    field: 'modelNumber', headerName: '형식번호', width: 150, cellStyle: leftStyle,
+                    field: 'modelNumber', headerName: '형식번호', width: 130, cellStyle: leftStyle,
                     cellRenderer: p => highlightText(p.value, modelKeyword),
                 },
                 {
@@ -72,10 +72,10 @@ const ManualPicker = (function () {
                     cellRenderer: p => `<div class="manual-picker-name">${unpublishedHtml(p.data)}<span>${highlightText(p.value, nameKeyword)}</span></div>`,
                     cellStyle: leftStyle,
                 },
-                { field: 'pageCount', headerName: '페이지수', width: 105, headerClass: 'header-center', cellStyle: centerStyle },
                 {
-                    colId: 'add', headerName: '추가', width: 90, sortable: false, resizable: false,
-                    headerClass: 'header-center', cellStyle: centerStyle,
+                    colId: 'add', headerName: '추가', width: 80, sortable: false, resizable: false,
+                    // 좁은 열에서도 '추가됨' 버튼이 잘리지 않도록 셀 좌우 여백을 없앤다
+                    headerClass: 'header-center', cellStyle: { ...centerStyle, paddingLeft: 0, paddingRight: 0 },
                     // 이미 선택한 메뉴얼은 다시 추가할 수 없게 막는다 — 제외는 아래 선택 목록의 '×' 로만 한다
                     cellRenderer: p => isSelected(p.data.id)
                         ? '<button type="button" class="btn btn-sm btn-secondary" disabled><i class="fa-solid fa-check"></i> 추가됨</button>'
