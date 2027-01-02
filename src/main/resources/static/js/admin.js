@@ -101,15 +101,39 @@
         return true;
     };
 
-    function ModelNumberRenderer() {}
-    ModelNumberRenderer.prototype.init = function (params) {
-        this.eGui = document.createElement('span');
+    // 값을 클립보드에 복사 (형식번호 / 품번 / JAN)
+    async function copyCellValue(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            Toast.success(`복사했습니다: ${text}`);
+        } catch (e) {
+            Toast.error('복사에 실패했습니다.');
+        }
+    }
+
+    // 값이 있으면 제품명처럼 옆에 복사 아이콘을 붙인다
+    // cellRendererParams: { label: 아이콘 툴팁용 이름, keyword: () => 하이라이트 키워드 }
+    function CopyableTextRenderer() {}
+    CopyableTextRenderer.prototype.init = function (params) {
+        this.eGui = document.createElement('div');
+        this.eGui.className = 'cell-copyable';
         this.refresh(params);
     };
-    ModelNumberRenderer.prototype.getGui = function () { return this.eGui; };
-    ModelNumberRenderer.prototype.refresh = function (params) {
-        const kw = appliedCriteria.modelNumber || '';
-        this.eGui.innerHTML = highlightText(params.data.modelNumber, kw);
+    CopyableTextRenderer.prototype.getGui = function () { return this.eGui; };
+    CopyableTextRenderer.prototype.refresh = function (params) {
+        const value = params.value == null ? '' : String(params.value).trim();
+        if (!value) {
+            this.eGui.innerHTML = '';
+            return true;
+        }
+        const kw = params.keyword ? params.keyword() : '';
+        const label = escHtml(`${params.label || ''} 복사`.trim());
+        this.eGui.innerHTML = `<span class="cell-copyable-text">${highlightText(value, kw)}</span>`
+            + `<button type="button" class="name-copy-icon" title="${label}" aria-label="${label}"><i class="fa-regular fa-copy"></i></button>`;
+        this.eGui.querySelector('.name-copy-icon').addEventListener('click', e => {
+            e.stopPropagation();
+            copyCellValue(value);
+        });
         return true;
     };
 
@@ -221,7 +245,8 @@
             },
             {
                 field: 'modelNumber', headerName: '형식번호', width: 161, minWidth: 100, filter: false,
-                cellRenderer: ModelNumberRenderer, comparator: serverOrder,
+                cellRenderer: CopyableTextRenderer, comparator: serverOrder,
+                cellRendererParams: { label: '형식번호', keyword: () => appliedCriteria.modelNumber || '' },
                 cellClass: 'col-model-number',
                 cellStyle: leftStyle,
             },
@@ -243,11 +268,13 @@
             },
             {
                 field: 'productNo', headerName: '품번', width: 110, minWidth: 80, filter: false,
+                cellRenderer: CopyableTextRenderer, cellRendererParams: { label: '품번' },
                 comparator: serverOrder,
                 cellStyle: leftStyle,
             },
             {
-                field: 'jan', headerName: 'JAN', width: 140, minWidth: 80, filter: false,
+                field: 'jan', headerName: 'JAN', width: 150, minWidth: 80, filter: false,
+                cellRenderer: CopyableTextRenderer, cellRendererParams: { label: 'JAN' },
                 comparator: serverOrder,
                 cellStyle: leftStyle,
             },

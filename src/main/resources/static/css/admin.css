@@ -1240,6 +1240,22 @@ body {
     color: var(--accent);
 }
 
+/* 형식번호 / 품번 / JAN 셀: 값 + 복사 아이콘 */
+.cell-copyable {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+}
+
+.cell-copyable-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
 /* ---- 제품 팝업: 연결된 메뉴얼 목록 (fragments/product-modal.html, 관리자 모드) ---- */
 .manual-link-list {
     display: flex;
