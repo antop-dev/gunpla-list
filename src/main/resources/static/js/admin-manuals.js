@@ -307,6 +307,8 @@ function updateGridRow(id, patch) {
 // SSE로 수신된 메뉴얼을 그리드 맨 위에 삽입 (검색 조건이 있으면 목록을 다시 조회)
 function prependManualToList(manual) {
   if (hasSearchFilter()) { loadManuals(); return; }
+  // 재연결 직후 다시 조회한 목록에 이미 들어 있으면 중복으로 넣지 않는다
+  if (manualList.some(m => m.id === manual.id)) return;
   manualList.unshift(manual);
   gridApi.applyTransaction({ add: [manual], addIndex: 0 });
 }
@@ -1886,17 +1888,22 @@ document.getElementById('upload-form').addEventListener('submit', async e => {
   }
 
   setFormLoading(true);
+  // 응답보다 SSE 결과가 먼저 올 수 있으므로 요청 전에 등록 중으로 표시한다
+  const pending = { grade, modelNumber, productName };
+  addPendingManual(pending);
   try {
     const res = await fetch('/api/admin/manuals', { method: 'POST', body: fd });
     if (res.status === 202) {
       lastManualGrade = grade;
       closeUploadModal();
     } else {
+      removePendingManual(pending);
       const body = await res.json().catch(() => ({}));
       alert(body.message || '등록에 실패했습니다.');
       setFormLoading(false);
     }
   } catch {
+    removePendingManual(pending);
     alert('등록 중 오류가 발생했습니다.');
     setFormLoading(false);
   }
@@ -1958,14 +1965,55 @@ const initialManualId = manualIdFromPath();
 renderTabs();
 if (initialManualId) openManualTab(initialManualId, initialManualId);
 
+/* ──────────── 등록 중 표시 ──────────── */
+
+// 이 화면에서 등록을 요청하고 아직 결과를 받지 못한 메뉴얼 (요청 순서)
+const pendingManuals = [];
+
+function renderPendingManuals() {
+  const box = document.getElementById('manual-pending');
+  box.hidden = pendingManuals.length === 0;
+  document.getElementById('manual-pending-count').textContent = pendingManuals.length;
+  box.title = pendingManuals.map(m => [m.modelNumber, m.productName].filter(Boolean).join(' ')).join('\n');
+}
+
+function addPendingManual(pending) {
+  pendingManuals.push(pending);
+  renderPendingManuals();
+}
+
+function removePendingManual(pending) {
+  const index = pendingManuals.indexOf(pending);
+  if (index < 0) return;
+  pendingManuals.splice(index, 1);
+  renderPendingManuals();
+}
+
 /* ──────────── SSE: 메뉴얼 등록 결과 수신 ──────────── */
 const sseSource = new EventSource(`${window.contextPath}/api/admin/manuals/sse`);
+let sseDisconnected = false;
+sseSource.addEventListener('error', () => { sseDisconnected = true; });
+// 재연결되면 끊긴 동안의 결과를 놓쳤을 수 있으므로 목록을 다시 조회한다
+sseSource.addEventListener('open', () => {
+  if (!sseDisconnected) return;
+  sseDisconnected = false;
+  loadManuals();
+  if (pendingManuals.length === 0) return;
+  // 끝났는지 알 수 없으므로 표시가 계속 남지 않게 비운다
+  pendingManuals.length = 0;
+  renderPendingManuals();
+  showToast('연결이 끊겨 등록 결과를 확인하지 못했습니다. 목록에서 확인해주세요.');
+});
 sseSource.addEventListener('manual-created', e => {
   const manual = JSON.parse(e.data);
+  removePendingManual(pendingManuals.find(m =>
+    m.grade === manual.grade && m.modelNumber === (manual.modelNumber ?? '') && m.productName === manual.productName));
   prependManualToList(manual);
   highlightManual(manual.id, 3000);
 });
 sseSource.addEventListener('manual-failed', e => {
   const { message } = JSON.parse(e.data);
+  // 실패 이벤트에는 메뉴얼 정보가 없다. 서버가 요청 순서대로 처리하므로 가장 오래된 것을 뺀다
+  removePendingManual(pendingManuals[0]);
   showToast(message || '메뉴얼 등록에 실패했습니다.');
 });

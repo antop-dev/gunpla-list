@@ -75,6 +75,10 @@
     <button id="btn-reset" class="btn btn-ghost btn-sm" title="새로고침 (검색 조건 초기화)" aria-label="새로고침">
       <i class="fa-solid fa-rotate"></i>
     </button>
+    <!-- 등록 중 표시 — 결과를 SSE 로 받을 때까지 보인다 (admin-manuals.js) -->
+    <span id="manual-pending" role="status" style="color:var(--text-muted)" hidden>
+      <i class="fa-solid fa-spinner fa-spin"></i> 메뉴얼 <span id="manual-pending-count">0</span>건 등록 중…
+    </span>
   </div>
 
   <!-- 그리드 -->

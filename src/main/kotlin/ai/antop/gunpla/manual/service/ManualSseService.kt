@@ -19,6 +19,8 @@ class ManualSseService {
         emitter.onCompletion { emitters.remove(emitter) }
         emitter.onTimeout { emitters.remove(emitter) }
         emitter.onError { emitters.remove(emitter) }
+        // 응답 헤더는 첫 전송 때 나가므로, 브라우저가 연결(open)을 바로 알 수 있게 주석을 하나 보낸다
+        emitter.send(SseEmitter.event().comment("connected"))
         return emitter
     }
 
